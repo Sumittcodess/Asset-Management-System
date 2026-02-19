@@ -1,10 +1,14 @@
 import React from 'react'
 import DashBoard from './_components/DashBoard'
+import { cookies } from 'next/headers'
 
-function page() {
+async function page() {
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get('session_token')?.value;
+
   return (
     <div>
-      <DashBoard/>
+      {sessionToken ? <DashBoard /> : <p>Unauthorized access</p>}
     </div>
   )
 }
