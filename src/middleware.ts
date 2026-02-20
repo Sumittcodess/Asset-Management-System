@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  const token = request.cookies.get('session_token')?.value;
+  const token = request.cookies.get('Access_token')?.value;
   const isLoginPage = request.nextUrl.pathname === '/signin';
 
   // If trying to access protected route without token -> Redirect to login

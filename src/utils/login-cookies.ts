@@ -6,7 +6,7 @@ import { cookies } from 'next/headers';
 export async function setAccessCookie(token: string) {
   const cookieStore = await cookies();
   
-  cookieStore.set('session_token', token, {
+  cookieStore.set('Access_token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -18,11 +18,11 @@ export async function setAccessCookie(token: string) {
 // Bonus: Function to delete the token (useful for your Logout functionality)
 export async function deleteAccessCookie() {
   const cookieStore = await cookies();
-  cookieStore.delete('session_token');
+  cookieStore.delete('Access_token');
 }
 
 // Bonus: Function to get the token (useful for checking if a user is logged in)
 export async function getAccessCookie() {
   const cookieStore = await cookies();
-  return cookieStore.get('session_token')?.value;
+  return cookieStore.get('Access_token')?.value;
 }

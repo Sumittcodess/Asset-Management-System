@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from 'next/navigation';
 import { Toaster, toast } from 'sonner';
 import loginSchema, { LoginFormType } from '@/schema/login-schema';
-import { loginAction } from '@/action/action';
+import { loginAction } from '@/action/login.action';
 
 function Form() {
     const router = useRouter();
@@ -26,7 +26,6 @@ function Form() {
     async function submitForm(data: LoginFormType) {
         // Call the Server Action
         const result = await loginAction(data);
-
         if (result.success) {
             toast.success(result.message || 'Login successful');
             router.push('/dashboard');

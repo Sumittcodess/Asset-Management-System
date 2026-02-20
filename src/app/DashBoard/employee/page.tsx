@@ -1,275 +1,515 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
+import { useForm, Controller } from "react-hook-form"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { toast, Toaster } from "sonner" 
+
 import { 
-  Users, UserCheck, HardHat, Calendar, Search, Plus, Mail, Phone, 
-  Briefcase, Box, Clock, X, CheckCircle2 
+  Users, UserCheck, HardHat, Search, Plus, Phone, 
+  Briefcase, Calendar as CalendarIcon, Filter, Eye, EyeOff, ChevronLeft, ChevronRight
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge" 
-import { Card, CardContent } from "@/components/ui/card"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-// Import Data
-import { globalEmployees, Employee } from "@/Data/employee-details/employees"
-import { globalAssets, Asset } from "@/Data/Asset/assets"
+import { fetchEmployeesAction } from "@/action/fetchEmployee.action"
+import { createEmployeeAction } from "@/action/employee.action"
+
+// ==========================================
+// TYPES & SCHEMAS
+// ==========================================
+
+type FetchedEmployeeItem = {
+  user: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    userType: string;
+    permissions: string[];
+    createdAt: string;
+  };
+  employee: {
+    _id: string;
+    designation: string;
+    dateOfJoining: string;
+    dateOfBirth: string;
+    gender: string;
+    salary?: {
+        basic_salary: string;
+    };
+  };
+}
+
+// Added type for Meta data
+type MetaData = {
+    page: number;
+    limit: number;
+    totalCount: number;
+    totalPages: number;
+}
+
+const staffSchema = z.object({
+  user: z.object({
+    firstName: z.string().min(1, "First name is required"),
+    lastName: z.string().min(1, "Last name is required"),
+    email: z.string().email("Invalid email"),
+    phone: z.string().min(10, "Phone number is too short"),
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    userType: z.string().min(1, "Select a user type"),
+    permissions: z.array(z.string()).default(["all"]),
+  }),
+  employee: z.object({
+    dateOfBirth: z.string().min(1, "Required"),
+    gender: z.string().min(1, "Required"),
+    designation: z.string().min(1, "Required"),
+    dateOfJoining: z.string().min(1, "Required"),
+    bankDetails: z.object({ 
+      account_holder_name: z.string().optional(), 
+      account_number: z.string().optional(), 
+      ifsc: z.string().optional(), 
+      account_type: z.string().optional() 
+    }),
+    salary: z.object({ 
+      basic_salary: z.string().optional(), 
+      hra: z.string().optional(), 
+      da: z.string().optional(), 
+      special_allowance: z.string().optional(), 
+      ta: z.string().optional(), 
+      medical_allowance: z.string().optional(), 
+      epf: z.string().optional(), 
+      pt: z.string().optional(), 
+      tds: z.string().optional() 
+    }),
+    document: z.object({ 
+      pan_card: z.string().optional(), 
+      aadhar_card: z.string().optional(), 
+      passport: z.string().optional(), 
+      driving_licence: z.string().optional(), 
+      other_document: z.string().optional() 
+    }),
+  }),
+})
+
+type StaffFormValues = z.infer<typeof staffSchema>
 
 export default function EmployeePage() {
-  const [employees, setEmployees] = useState<Employee[]>(globalEmployees)
-  const [assets, setAssets] = useState<Asset[]>(globalAssets) // Local state to trigger re-renders
-  
-  const [filterStatus, setFilterStatus] = useState("all")
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [meta, setMeta] = useState<MetaData | null>(null);
+
+  const [employeeList, setEmployeeList] = useState<FetchedEmployeeItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedDept, setSelectedDept] = useState("all")
+  const [filterType, setFilterType] = useState("all")
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+
+
+  const fetchEmployees = async (currentPage: number) => {
+    try {
+      setIsLoading(true);
+      // Pass page and limit to Server Action
+      const response = await fetchEmployeesAction(currentPage, limit);
+      
+      if (response?.success && response?.data?.items) {
+        setEmployeeList(response.data.items);
+        setMeta(response.data.meta); 
+        console.log(meta)
+      } else {
+        toast.error(response?.message);
+      }
+    } catch (error) {
+      console.error("Failed to fetch employees:", error);
+      toast.error("Could not load employee data.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // Refetch whenever the 'page' state changes
+  useEffect(() => {
+    fetchEmployees(page);
+  }, [page])
+
+  const handleNextPage = () => {
+      if (meta && page < meta.totalPages) {
+          setPage(prev => prev + 1);
+      }
+  }
+
+  const handlePrevPage = () => {
+      if (page > 1) {
+          setPage(prev => prev - 1);
+      }
+  }
+
+  // ==========================================
+  // FORM SETUP
+  // ==========================================
+  const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
+    resolver: zodResolver(staffSchema),
+    defaultValues: {
+      user: { firstName: "John", lastName: "Doe", email: "john.doe@example.com", phone: "+91-9876543210", password: "StrongPass@123", userType: "EMPLOYEE", permissions: ["all"] },
+      employee: { 
+        dateOfBirth: "2026-01-01", gender: "male", designation: "Welder", dateOfJoining: "2026-01-01", 
+        bankDetails: { account_holder_name: "string", account_number: "string", ifsc: "string", account_type: "string" }, 
+        salary: { basic_salary: "50000", hra: "5000", da: "5000", special_allowance: "5000", ta: "0", medical_allowance: "0", epf: "0", pt: "0", tds: "string" }, 
+        document: { pan_card: "1234567890", aadhar_card: "1234567890", passport: "string", driving_licence: "string", other_document: "string" } 
+      }
+    }
+  })
+
+  const onSubmit = async (data: StaffFormValues) => {
+    try {
+      const response = await createEmployeeAction(data);
+      if (response?.success) {
+        toast.success("Staff member added successfully!");
+        setIsDialogOpen(false);
+        reset();
+        
+        // Reset to page 1 and fetch after creating new user
+        if (page === 1) {
+            fetchEmployees(1);
+        } else {
+            setPage(1);
+        }
+
+      } else {
+        toast.error(response?.message || "Failed to add staff member.");
+      }
+    } catch (error: any) {
+      toast.error(error.message || "An unexpected error occurred.");
+    }
+  }
+
   
-  // Dialog States
-  const [isDialogOpen, setIsDialogOpen] = useState(false) // Add Employee
-  const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false) // Assign Asset
-  const [selectedEmployeeForAsset, setSelectedEmployeeForAsset] = useState<string | null>(null)
-  const [assetToAssign, setAssetToAssign] = useState<string>("")
-
-  // Form Data for New Employee
-  const [formData, setFormData] = useState({
-    name: "", role: "", dept: "", email: "", phone: "", level: ""
+  const filteredEmployees = employeeList.filter((item) => {
+    const fullName = `${item.user.firstName} ${item.user.lastName}`.toLowerCase();
+    const matchesSearch = fullName.includes(searchQuery.toLowerCase()) || item.user.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesType = filterType === "all" || item.user.userType === filterType;
+    return matchesSearch && matchesType;
   })
 
-  // --- ACTIONS ---
-
-  // 1. Add New Employee
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const names = formData.name.split(' ')
-    const initials = names.length > 1 ? `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase() : formData.name.substring(0, 2).toUpperCase()
-    
-    // Max ID Logic
-    const maxIdNumber = employees.reduce((max, emp) => {
-        const num = parseInt(emp.id.replace(/\D/g, ""), 10) || 0
-        return num > max ? num : max
-    }, 0)
-    const newId = `CON${String(maxIdNumber + 1).padStart(3, '0')}`
-
-    const newEmployee: Employee = {
-        id: newId, ...formData, initials, status: "present", color: "bg-orange-600"
-    }
-
-    globalEmployees.push(newEmployee)
-    setEmployees([...employees, newEmployee])
-    setIsDialogOpen(false)
-    setFormData({ name: "", role: "", dept: "", email: "", phone: "", level: "" })
+  const getInitials = (first: string, last: string) => `${first?.charAt(0) || ""}${last?.charAt(0) || ""}`.toUpperCase();
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "-";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
-
-  // 2. Assign Asset TO Employee (From Employee Card)
-  const handleAssignAsset = () => {
-    if (!selectedEmployeeForAsset || !assetToAssign) return
-
-    const assetIndex = globalAssets.findIndex(a => a.id === assetToAssign)
-    if (assetIndex !== -1) {
-        globalAssets[assetIndex].assignedTo = selectedEmployeeForAsset
-        globalAssets[assetIndex].assignedDate = new Date().toISOString().split('T')[0]
-        globalAssets[assetIndex].status = "In Use"
-    }
-    
-    // Force re-render
-    setAssets([...globalAssets])
-    setIsAssetDialogOpen(false)
-    setAssetToAssign("")
-  }
-
-  // 3. Unassign Asset (Return to Stock)
-  const handleUnassignAsset = (assetId: string) => {
-    const assetIndex = globalAssets.findIndex(a => a.id === assetId)
-    if (assetIndex !== -1) {
-        globalAssets[assetIndex].assignedTo = null
-        globalAssets[assetIndex].assignedDate = null
-        globalAssets[assetIndex].status = "Available"
-    }
-    setAssets([...globalAssets])
-  }
-
-  // --- FILTERS ---
-  const filteredEmployees = employees.filter((emp) => {
-    const matchesStatus = filterStatus === "all" || emp.status === filterStatus
-    const matchesSearch = emp.name.toLowerCase().includes(searchQuery.toLowerCase()) || emp.id.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesDept = selectedDept === "all" || emp.dept === selectedDept
-    return matchesStatus && matchesSearch && matchesDept
-  })
-
-  const availableAssets = assets.filter(a => a.status === "Available")
-
-  const stats = [
-    { label: "Total Workforce", value: employees.length, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
-    { label: "On Site (Present)", value: employees.filter(e => e.status === "present").length, icon: UserCheck, color: "text-green-600", bg: "bg-green-50" },
-    { label: "Departments", value: new Set(employees.map(e => e.dept)).size, icon: HardHat, color: "text-orange-600", bg: "bg-orange-50" },
-    { label: "On Leave", value: employees.filter(e => e.status === "on-leave").length, icon: Calendar, color: "text-red-500", bg: "bg-red-50" },
-  ]
-
-  const departments = ["Civil", "Site Operations", "Design & Planning", "Safety", "Labor Management", "MEP", "Management", "Logistics", "Procurement"]
 
   return (
-    <div className="space-y-6 px-5">
+    <div className="space-y-6 px-5 pb-10">
+      <Toaster position="top-center" richColors />
+
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b pb-6">
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col">
-            <h1 className="text-2xl font-bold text-slate-900">Workforce Management</h1>
-            <p className="text-slate-500 text-sm">Manage staff and allocate tools directly</p>
-          </div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div className="flex flex-col">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Staff Management</h1>
+          <p className="text-slate-500 text-sm mt-1">Manage employee records and administrative access.</p>
         </div>
         
+        {/* ADD STAFF DIALOG */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-                <Button className="gap-2 bg-slate-950 text-white hover:bg-slate-800 shadow-sm"><Plus className="h-4 w-4" /> Add Staff</Button>
+                <Button className="gap-2 bg-blue-600 text-white hover:bg-blue-700 shadow-sm rounded-md">
+                  <Plus className="h-4 w-4" /> Add Employee
+                </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader><DialogTitle>Add New Staff Member</DialogTitle></DialogHeader>
-                {/* (Form content same as before, simplified for brevity) */}
-                <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="grid gap-2"><Label>Full Name</Label><Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} /></div>
-                        <div className="grid gap-2"><Label>Role</Label><Input required value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})} /></div>
+            <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0">
+                <DialogHeader className="px-6 py-4 border-b">
+                  <DialogTitle>Add New Employee</DialogTitle>
+                </DialogHeader>
+                
+                <div className="overflow-y-auto px-6 py-4 flex-1">
+                  <form onSubmit={handleSubmit(onSubmit)} className="grid gap-8 pb-4">
+                    
+                    {/* --- 1. USER DETAILS --- */}
+                    <div className="space-y-4">
+                      <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. User Details</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2"><Label>First Name *</Label><Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-500" : ""} /></div>
+                        <div className="grid gap-2"><Label>Last Name *</Label><Input placeholder="Last Name" {...register("user.lastName")} className={errors.user?.lastName ? "border-red-500" : ""} /></div>
+                        <div className="grid gap-2"><Label>Email *</Label><Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-500" : ""} /></div>
+                        <div className="grid gap-2"><Label>Phone *</Label><Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-500" : ""} /></div>
+                        
+                        {/* TOGGLEABLE PASSWORD FIELD */}
+                        <div className="grid gap-2">
+                          <Label>Password *</Label>
+                          <div className="relative">
+                            <Input 
+                              placeholder="Create a Password" 
+                              type={showPassword ? "text" : "password"} 
+                              {...register("user.password")} 
+                              className={errors.user?.password ? "border-red-500 pr-10" : "pr-10"} 
+                            />
+                            <button 
+                              type="button" 
+                              onClick={() => setShowPassword(!showPassword)} 
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                            >
+                              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                          </div>
+                        </div>
+                        
+                        <div className="grid gap-2">
+                          <Label>User Type *</Label>
+                          <Controller
+                            control={control}
+                            name="user.userType"
+                            render={({ field }) => (
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <SelectTrigger className={errors.user?.userType ? "border-red-500" : ""}><SelectValue placeholder="Select Type" /></SelectTrigger>
+                                <SelectContent><SelectItem value="EMPLOYEE">Employee</SelectItem><SelectItem value="ADMIN">Admin</SelectItem></SelectContent>
+                              </Select>
+                            )}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="grid gap-2"><Label>Email</Label><Input required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} /></div>
-                        <div className="grid gap-2"><Label>Phone</Label><Input required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></div>
+
+                    {/* --- 2. EMPLOYEE INFO --- */}
+                    <div className="space-y-4 border-t pt-4">
+                      <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Employment Info</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2"><Label>Designation *</Label><Input placeholder="Designation / Role" {...register("employee.designation")} className={errors.employee?.designation ? "border-red-500" : ""} /></div>
+                        <div className="grid gap-2">
+                          <Label>Gender *</Label>
+                          <Controller
+                            control={control}
+                            name="employee.gender"
+                            render={({ field }) => (
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <SelectTrigger className={errors.employee?.gender ? "border-red-500" : ""}><SelectValue placeholder="Select Gender" /></SelectTrigger>
+                                <SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent>
+                              </Select>
+                            )}
+                          />
+                        </div>
+                        <div className="grid gap-2"><Label>Date of Birth *</Label><Input type="date" {...register("employee.dateOfBirth")} className={errors.employee?.dateOfBirth ? "border-red-500" : ""} /></div>
+                        <div className="grid gap-2"><Label>Date of Joining *</Label><Input type="date" {...register("employee.dateOfJoining")} className={errors.employee?.dateOfJoining ? "border-red-500" : ""} /></div>
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="grid gap-2"><Label>Department</Label><Select onValueChange={(val) => setFormData({...formData, dept: val})}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{departments.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select></div>
-                        <div className="grid gap-2"><Label>Level</Label><Select onValueChange={(val) => setFormData({...formData, level: val})}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent><SelectItem value="Junior">Junior</SelectItem><SelectItem value="Senior">Senior</SelectItem></SelectContent></Select></div>
+
+                    {/* --- 3. BANK DETAILS --- */}
+                    <div className="space-y-4 border-t pt-4">
+                      <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">3. Bank Details</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2"><Label>Account Holder Name</Label><Input placeholder="Account Holder Name" {...register("employee.bankDetails.account_holder_name")} /></div>
+                        <div className="grid gap-2"><Label>Account Number</Label><Input placeholder="Account Number" {...register("employee.bankDetails.account_number")} /></div>
+                        <div className="grid gap-2"><Label>IFSC Code</Label><Input placeholder="IFSC Code" {...register("employee.bankDetails.ifsc")} /></div>
+                        <div className="grid gap-2">
+                          <Label>Account Type</Label>
+                          <Controller
+                            control={control}
+                            name="employee.bankDetails.account_type"
+                            render={({ field }) => (
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <SelectTrigger><SelectValue placeholder="Select Type" /></SelectTrigger>
+                                <SelectContent><SelectItem value="Savings">Savings</SelectItem><SelectItem value="Current">Current</SelectItem><SelectItem value="Salary">Salary</SelectItem></SelectContent>
+                              </Select>
+                            )}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <Button type="submit" className="mt-4">Save Staff Member</Button>
-                </form>
+
+                    {/* --- 4. SALARY DETAILS --- */}
+                    <div className="space-y-4 border-t pt-4">
+                      <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="grid gap-2"><Label>Basic Salary</Label><Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} /></div>
+                        <div className="grid gap-2"><Label>HRA</Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
+                        <div className="grid gap-2"><Label>DA</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
+                        <div className="grid gap-2"><Label>Special Allowance</Label><Input type="number" placeholder="Special Allowance" {...register("employee.salary.special_allowance")} /></div>
+                        <div className="grid gap-2"><Label>TA</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
+                        <div className="grid gap-2"><Label>Medical</Label><Input type="number" placeholder="Medical Allowance" {...register("employee.salary.medical_allowance")} /></div>
+                        <div className="grid gap-2"><Label>EPF</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
+                        <div className="grid gap-2"><Label>PT</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
+                        <div className="grid gap-2"><Label>TDS</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
+                      </div>
+                    </div>
+
+                    {/* --- 5. DOCUMENTS --- */}
+                    <div className="space-y-4 border-t pt-4">
+                      <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">5. Documents</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2"><Label>PAN Card</Label><Input placeholder="PAN Number" {...register("employee.document.pan_card")} /></div>
+                        <div className="grid gap-2"><Label>Aadhar Card</Label><Input placeholder="Aadhar Number" {...register("employee.document.aadhar_card")} /></div>
+                        <div className="grid gap-2"><Label>Passport</Label><Input placeholder="Passport Number" {...register("employee.document.passport")} /></div>
+                        <div className="grid gap-2"><Label>Driving Licence</Label><Input placeholder="DL Number" {...register("employee.document.driving_licence")} /></div>
+                        <div className="grid gap-2 col-span-2"><Label>Other Document</Label><Input placeholder="Any other document info" {...register("employee.document.other_document")} /></div>
+                      </div>
+                    </div>
+
+                    <Button type="submit" disabled={isSubmitting} className="mt-6 w-full bg-blue-600 hover:bg-blue-700 h-12 text-md">
+                      {isSubmitting ? "Creating Profile..." : "Save Employee Profile"}
+                    </Button>
+                  </form>
+                </div>
             </DialogContent>
         </Dialog>
       </div>
 
-      {/* ASSET ASSIGNMENT DIALOG */}
-      <Dialog open={isAssetDialogOpen} onOpenChange={setIsAssetDialogOpen}>
-          <DialogContent className="sm:max-w-[400px]">
-              <DialogHeader>
-                  <DialogTitle>Assign Tool / Asset</DialogTitle>
-                  <DialogDescription>Assign equipment to <strong>{selectedEmployeeForAsset}</strong></DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
-                      <Label>Select Available Asset</Label>
-                      <Select onValueChange={setAssetToAssign}>
-                          <SelectTrigger><SelectValue placeholder="Choose tool..." /></SelectTrigger>
-                          <SelectContent>
-                              {availableAssets.length > 0 ? (
-                                  availableAssets.map((asset) => (
-                                      <SelectItem key={asset.id} value={asset.id}>
-                                          {asset.name} <span className="text-xs text-muted-foreground">({asset.id})</span>
-                                      </SelectItem>
-                                  ))
-                              ) : (
-                                  <div className="p-2 text-sm text-center text-muted-foreground">No available assets</div>
-                              )}
-                          </SelectContent>
-                      </Select>
-                  </div>
-                  <Button onClick={handleAssignAsset} disabled={!assetToAssign} className="w-full bg-slate-900 text-white">Confirm Assignment</Button>
+      {/* FILTER BAR */}
+      <div className="flex flex-col md:flex-row xl:flex-row justify-center items-start xl:items-center gap-5 bg-white p-4 border border-slate-200 rounded-xl shadow-sm">
+        <div className="flex p-1 pr-8 bg-slate-100 border border-slate-200 rounded-lg w-full md:w-auto">
+          {[{ id: "all", label: "All Staff" }, { id: "ADMIN", label: "Admins" }, { id: "EMPLOYEE", label: "Employees" }].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setFilterType(tab.id)}
+              className={`flex-1 md:flex-none px-4 py-1.5 text-sm font-medium rounded-md transition-all ${filterType === tab.id ? "bg-white text-slate-900 shadow-sm border border-slate-200" : "text-slate-500 hover:text-slate-700"
+                }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+          <div className="relative flex-grow md:flex-grow-0 md:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9 bg-white border-slate-200 focus-visible:ring-blue-500" />
+          </div>
+        </div>
+      </div>
+
+      {/* EMPLOYEES TABLE */}
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <div className="overflow-x-auto">
+          <Table className="min-w-[950px]">
+            <TableHeader className="bg-slate-50 border-b border-slate-100">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="font-medium text-slate-500 h-12 text-xs uppercase tracking-wider">Employee ID & Name</TableHead>
+                <TableHead className="font-medium text-slate-500 h-12 text-xs uppercase tracking-wider">Designation</TableHead>
+                <TableHead className="font-medium text-slate-500 h-12 text-xs uppercase tracking-wider">Contact Info</TableHead>
+                <TableHead className="font-medium text-slate-500 h-12 text-xs uppercase tracking-wider">Salary</TableHead>
+                <TableHead className="font-medium text-slate-500 h-12 text-xs uppercase tracking-wider">Role Type</TableHead>
+                <TableHead className="text-right font-medium text-slate-500 h-12 text-xs uppercase tracking-wider">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-slate-500">Loading employees...</TableCell>
+                </TableRow>
+              ) : filteredEmployees.length > 0 ? (
+                filteredEmployees.map((item) => (
+                  <TableRow key={item.user._id} className="hover:bg-slate-50/50 border-b border-slate-100 transition-colors">
+
+                    {/* Employee ID & Name */}
+                    <TableCell className="py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+                          <Briefcase className="h-5 w-5" />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-slate-900 text-[14px]">#{item.user._id.slice(-5).toUpperCase()}</span>
+                          <span className="text-[13px] text-slate-500 mt-0.5">{item.user.firstName} {item.user.lastName}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+
+
+                    <TableCell className="py-4 align-top pt-5">
+                      <div className="flex flex-col">
+                        <span className="text-[13px] text-slate-600 mt-0.5">{item.employee.designation}</span>
+                      </div>
+                    </TableCell>
+
+                    {/* Contact Info (Avatar layout) */}
+                    <TableCell className="py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-tr from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-700 font-bold text-xs">
+                          {getInitials(item.user.firstName, item.user.lastName)}
+                        </div>
+                        <div className="flex flex-col overflow-hidden">
+                          <span className="font-medium text-slate-900 text-[14px] truncate">{item.user.email}</span>
+                          <span className="text-[13px] text-slate-500 mt-0.5">{item.user.phone}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    {/* Salary */}
+                    <TableCell className="py-4 align-top pt-5">
+                      <span className="font-semibold text-slate-700 text-[14px]">
+                        SAR {Number(item.employee.salary?.basic_salary || 0).toLocaleString()}
+                      </span>
+                    </TableCell>
+
+                    {/* Role Type (Status badge) */}
+                    <TableCell className="py-4 align-top pt-5">
+                      <Badge variant="outline" className={`gap-1.5 font-medium px-2.5 py-1 text-[13px] border-transparent ${item.user.userType === "ADMIN" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${item.user.userType === "ADMIN" ? "bg-blue-500" : "bg-emerald-500"}`} />
+                        <span className="capitalize">{item.user.userType.toLowerCase()}</span>
+                      </Badge>
+                    </TableCell>
+
+                    {/* Action */}
+                    <TableCell className="py-4 text-right align-top pt-4">
+                      <Button variant="outline" size="sm" className="text-xs font-semibold h-8 px-4 bg-white border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 transition-all shadow-sm">
+                        View
+                      </Button>
+                    </TableCell>
+
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-slate-500">No employees found.</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        {/* PAGINATION CONTROLS */}
+        {!isLoading && meta && meta.totalPages > 0 && (
+          <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-white">
+            <span className="text-sm text-slate-500">
+              Showing <span className="font-medium text-slate-900">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-medium text-slate-900">
+                {Math.min(page * limit, meta.totalCount)}
+              </span>{' '}
+              of <span className="font-medium text-slate-900">{meta.totalCount}</span> results
+            </span>
+            
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handlePrevPage} 
+                disabled={page === 1 || isLoading}
+                className="h-8 px-2 text-slate-600"
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" /> Prev
+              </Button>
+              
+              <div className="text-sm font-medium text-slate-700 px-2">
+                Page {page} of {meta.totalPages}
               </div>
-          </DialogContent>
-      </Dialog>
-
-      {/* STATS & FILTER BAR (Same as previous) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
-          <Card key={index} className="shadow-none border border-slate-200 rounded-xl"><CardContent className="p-5 flex flex-col justify-between h-full"><div className="flex justify-between items-start"><span className="text-sm font-medium text-slate-500">{stat.label}</span><div className={`p-2 rounded-lg ${stat.bg}`}><stat.icon className={`h-4 w-4 ${stat.color}`} /></div></div><div className="mt-4"><span className="text-3xl font-bold text-slate-900">{stat.value}</span></div></CardContent></Card>
-        ))}
-      </div>
-
-      <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50/50 p-1 rounded-xl">
-        <div className="relative w-full md:w-96"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" /><Input placeholder="Search staff..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 bg-slate-100 border-none" /></div>
-        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto p-1"><Select onValueChange={setSelectedDept} defaultValue="all"><SelectTrigger className="w-[180px] bg-white border-none shadow-sm"><SelectValue placeholder="All Departments" /></SelectTrigger><SelectContent><SelectItem value="all">All Departments</SelectItem>{departments.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select>{["all", "present", "on-leave"].map((status) => (<Button key={status} size="sm" variant={filterStatus === status ? "default" : "outline"} className="capitalize border-none shadow-sm" onClick={() => setFilterStatus(status)}>{status.replace("-", " ")}</Button>))}</div>
-      </div>
-
-      {/* EMPLOYEE GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-5">
-        {filteredEmployees.map((emp) => {
-          // Find assets for this employee from globalAssets (which is kept in sync via state 'assets')
-          const assignedAssets = assets.filter(asset => asset.assignedTo === emp.name)
-
-          return (
-            <Card key={emp.id} className="shadow-none border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all">
-                <CardContent className="p-6 space-y-6">
-                    {/* Header */}
-                    <div className="flex justify-between items-start">
-                        <div className="flex items-center gap-4">
-                            <div className={`h-12 w-12 rounded-full flex items-center justify-center text-white font-semibold text-lg ${emp.color}`}>{emp.initials}</div>
-                            <div><h3 className="font-semibold text-slate-900">{emp.name}</h3><p className="text-xs text-slate-400 font-mono">{emp.id}</p></div>
-                        </div>
-                        <Badge variant="secondary" className="capitalize shadow-none">{emp.status.replace("-", " ")}</Badge>
-                    </div>
-
-                    {/* Info */}
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-slate-700 font-medium"><Briefcase className="h-4 w-4 text-slate-400" />{emp.role}</div>
-                        <Badge variant="outline" className="text-xs font-normal text-slate-500 bg-slate-50 border-slate-200 ml-6">{emp.level}</Badge>
-                    </div>
-
-                    {/* Contact */}
-                    <div className="space-y-3 pt-4 border-t border-slate-100">
-                        <div className="flex items-center gap-3 text-sm text-slate-600"><HardHat className="h-4 w-4 text-slate-400" /><span>{emp.dept}</span></div>
-                        <div className="flex items-center gap-3 text-sm text-slate-600"><Phone className="h-4 w-4 text-slate-400" /><span>{emp.phone}</span></div>
-                    </div>
-
-                    {/* ASSET SECTION */}
-                    <div className="pt-4 border-t border-slate-100">
-                        <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Allocated Assets</span>
-                                <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">{assignedAssets.length}</span>
-                            </div>
-                            <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                className="h-6 w-6 p-0 hover:bg-slate-100" 
-                                onClick={() => { setSelectedEmployeeForAsset(emp.name); setIsAssetDialogOpen(true); }}
-                            >
-                                <Plus className="h-4 w-4 text-blue-600" />
-                            </Button>
-                        </div>
-                        
-                        {assignedAssets.length > 0 ? (
-                            <div className="space-y-2">
-                                {assignedAssets.map(asset => (
-                                    <div key={asset.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-100 group">
-                                        <div className="flex items-center gap-3 overflow-hidden">
-                                            <div className="p-1.5 bg-white rounded-md border border-slate-200 text-slate-500 flex-shrink-0"><Box className="h-3.5 w-3.5" /></div>
-                                            <div className="flex flex-col overflow-hidden">
-                                                <span className="text-sm font-medium text-slate-700 truncate">{asset.name}</span>
-                                                <div className="flex items-center gap-1 text-[10px] text-slate-400">
-                                                    <Clock className="h-2.5 w-2.5" /> {asset.assignedDate}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {/* Unassign Button */}
-                                        <Button 
-                                            variant="ghost" 
-                                            size="icon" 
-                                            className="h-6 w-6 text-slate-300 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
-                                            onClick={() => handleUnassignAsset(asset.id)}
-                                        >
-                                            <X className="h-3.5 w-3.5" />
-                                        </Button>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-3 text-xs text-slate-400 italic bg-slate-50/50 rounded-lg border border-dashed border-slate-200">
-                                No assets assigned. Click + to add.
-                            </div>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
-          )
-        })}
+              
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleNextPage} 
+                disabled={page >= meta.totalPages || isLoading}
+                className="h-8 px-2 text-slate-600"
+              >
+                Next <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

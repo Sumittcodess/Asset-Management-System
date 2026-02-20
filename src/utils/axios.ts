@@ -1,12 +1,24 @@
-// src/utils/axios.ts
 import axios from 'axios';
-import { log } from 'console';
+import { getAccessCookie } from './login-cookies';
 
 const axiosInstance = axios.create({
-  headers: {
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  // withCredentials: true,
+   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+// axiosInstance.interceptors.request.use(
+//   async (config) => {
+//      const token = await getAccessCookie();
+//     config.headers.Authorization = `Bearer ${token}`;
+//     return config;
+//   },
+//   (error) => {
+//     return Promise.reject(error);
+//   }
+// );
 
 axiosInstance.interceptors.response.use(
   (response) => {

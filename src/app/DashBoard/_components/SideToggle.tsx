@@ -11,7 +11,7 @@ import {
   CalendarCheck,
   Users,
   X,
-  LogOut // <--- 1. Imported LogOut icon
+  LogOut
 } from "lucide-react"
 
 import {
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/sidebar"
 
 import { deleteAccessCookie } from "@/utils/login-cookies"
+// import { userInfo } from "@/api/api"
 
 const items = [
   {
@@ -60,23 +61,27 @@ const items = [
   },
 ]
 
+// const userData = userInfo()
+// console.log('User Info:', userData)
+
+
 export default function SideToggler() {
   const { isMobile, setOpenMobile } = useSidebar()
   const pathname = usePathname()
   const router = useRouter() // <--- 2. Added router for redirection
 
   // 3. Added Logout Handler
-  const handleLogout = () => { 
+  const handleLogout = () => {
     deleteAccessCookie().then(() => {
-      router.push('/signin'); 
+      router.push('/signin');
     }).catch((error) => {
       console.error('Error during logout:', error);
-      router.push('/signin'); 
+      router.push('/signin');
     });
   }
 
   return (
-    <Sidebar variant="sidebar" collapsible="icon">
+    <Sidebar variant="sidebar" collapsible="icon" >
       <SidebarHeader>
         <div className="flex items-center justify-between px-4 py-4">
           <span className="text-xl font-bold text-slate-900 truncate group-data-[collapsible=icon]:hidden">
@@ -126,7 +131,6 @@ export default function SideToggler() {
           </div>
         </div>
 
-        {/* 4. Logout Button */}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
