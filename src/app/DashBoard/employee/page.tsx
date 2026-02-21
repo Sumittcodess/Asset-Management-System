@@ -8,7 +8,7 @@ import { toast, Toaster } from "sonner"
 
 import {
     Search, Plus, Phone,
-    Briefcase, Calendar as CalendarIcon, Filter, Eye, EyeOff, ChevronLeft, ChevronRight, User, CreditCard, FileText, Banknote
+    Briefcase, Calendar as CalendarIcon, Filter, Eye, EyeOff, ChevronLeft, ChevronRight, User, CreditCard, FileText, Banknote, Image as ImageIcon
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -26,7 +26,6 @@ import { createEmployeeAction } from "@/action/employee.action"
 // TYPES & SCHEMAS
 // ==========================================
 
-// Updated to include all nested fields from the API response
 type FetchedEmployeeItem = {
     user: {
         _id: string;
@@ -44,6 +43,7 @@ type FetchedEmployeeItem = {
         dateOfJoining: string;
         dateOfBirth: string;
         gender: string;
+        image?: string; // <-- Added Image to fetched type
         bankDetails?: {
             account_holder_name: string;
             account_number: string;
@@ -91,10 +91,11 @@ const staffSchema = z.object({
         email: z.string().email("Invalid email"),
         phone: z.string().min(10, "Phone number is too short"),
         password: z.string().min(6, "Password must be at least 6 characters"),
-        userType: z.string().min(1, "Select a user type"),
+        userType: z.string().default("EMPLOYEE"), // Locked to EMPLOYEE only
         permissions: z.array(z.string()).default(["all"]),
     }),
     employee: z.object({
+        image: z.string().optional(), // <-- Added Image to Schema
         dateOfBirth: z.string().min(1, "Required"),
         gender: z.string().min(1, "Required"),
         designation: z.string().min(1, "Required"),
@@ -142,7 +143,7 @@ export default function EmployeePage() {
     const [isAddDialogOpen, setIsAddDialogOpen] = useState<boolean>(false)
     const [showPassword, setShowPassword] = useState<boolean>(false)
     
-    // NEW: View Dialog States
+    // View Dialog States
     const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
     const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null)
 
@@ -184,6 +185,7 @@ export default function EmployeePage() {
         defaultValues: {
             user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: ["all"] },
             employee: {
+                image: "", // <-- Added image default value
                 dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
                 bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
                 salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
@@ -246,7 +248,6 @@ export default function EmployeePage() {
         return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
-    // Reusable detail row component for the View Dialog
     const DetailRow = ({ label, value }: { label: string, value?: string }) => (
         <div className="flex flex-col gap-1">
             <span className="text-xs text-slate-500 font-medium">{label}</span>
@@ -272,15 +273,32 @@ export default function EmployeePage() {
                             <Plus className="h-4 w-4" /> Add Employee
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0">
+                    <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0"  onPointerDownOutside={(e) => e.preventDefault()}
+  onInteractOutside={(e) => e.preventDefault()}
+  onEscapeKeyDown={(e) => e.preventDefault()}>
                         <DialogHeader className="px-6 py-4 border-b">
                             <DialogTitle>Add New Employee</DialogTitle>
                         </DialogHeader>
 
                         <div className="overflow-y-auto px-6 py-4 flex-1">
                             <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="grid gap-8 pb-4">
-                                {/* --- 1. USER DETAILS --- */}
+                                
+                                {/* --- 0. PROFILE IMAGE (TODO) --- */}
+                                {/* TODO: Image data coming soon, leaving blank/disabled for now as requested */}
                                 <div className="space-y-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">Profile Image</h3>
+                                    <div className="grid gap-2">
+                                        <Label>Upload Photo</Label>
+                                        <Input 
+                                            type="file" 
+                                            className="cursor-not-allowed bg-slate-50 text-slate-400" 
+                                        />
+                                        <span className="text-xs text-slate-400 italic">Image upload logic will be added here once data structure is ready.</span>
+                                    </div>
+                                </div>
+
+                                {/* --- 1. USER DETAILS --- */}
+                                <div className="space-y-4 border-t pt-4">
                                     <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. User Details</h3>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="grid gap-2"><Label>First Name *</Label><Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-500" : ""} /></div>
@@ -288,6 +306,7 @@ export default function EmployeePage() {
                                         <div className="grid gap-2"><Label>Email *</Label><Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-500" : ""} /></div>
                                         <div className="grid gap-2"><Label>Phone *</Label><Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-500" : ""} /></div>
                                         
+                                        {/* TOGGLEABLE PASSWORD FIELD */}
                                         <div className="grid gap-2">
                                             <Label>Password *</Label>
                                             <div className="relative">
@@ -307,17 +326,13 @@ export default function EmployeePage() {
                                             </div>
                                         </div>
 
+                                        {/* LOCKED USER TYPE FIELD - Keeping it EMPLOYEE only as requested */}
                                         <div className="grid gap-2">
-                                            <Label>User Type *</Label>
-                                            <Controller
-                                                control={control}
-                                                name="user.userType"
-                                                render={({ field }) => (
-                                                    <Select onValueChange={field.onChange} value={field.value}>
-                                                        <SelectTrigger className={errors.user?.userType ? "border-red-500" : ""}><SelectValue placeholder="Select Type" /></SelectTrigger>
-                                                        <SelectContent><SelectItem value="EMPLOYEE">Employee</SelectItem><SelectItem value="ADMIN">Admin</SelectItem></SelectContent>
-                                                    </Select>
-                                                )}
+                                            <Label>User Type</Label>
+                                            <Input 
+                                                {...register("user.userType")} 
+                                                readOnly 
+                                                className="bg-slate-50 text-slate-500 font-medium cursor-not-allowed focus-visible:ring-0" 
                                             />
                                         </div>
                                     </div>
@@ -374,14 +389,14 @@ export default function EmployeePage() {
                                     <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
                                     <div className="grid grid-cols-3 gap-4">
                                         <div className="grid gap-2"><Label>Basic Salary</Label><Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} /></div>
-                                        <div className="grid gap-2"><Label>HRA</Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
-                                        <div className="grid gap-2"><Label>DA</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
+                                        <div className="grid gap-2"><Label>HRA-(House Rent Allowance)  </Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
+                                        <div className="grid gap-2"><Label>DA-(Dear Allowance)</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
                                         <div className="grid gap-2"><Label>Special Allowance</Label><Input type="number" placeholder="Special Allowance" {...register("employee.salary.special_allowance")} /></div>
-                                        <div className="grid gap-2"><Label>TA</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
+                                        <div className="grid gap-2"><Label>TA-(Travelling Allowance)</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
                                         <div className="grid gap-2"><Label>Medical</Label><Input type="number" placeholder="Medical Allowance" {...register("employee.salary.medical_allowance")} /></div>
-                                        <div className="grid gap-2"><Label>EPF</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
-                                        <div className="grid gap-2"><Label>PT</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
-                                        <div className="grid gap-2"><Label>TDS</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
+                                        <div className="grid gap-2"><Label>EPF-(Employee Provident Found)</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
+                                        <div className="grid gap-2"><Label>PT-(Property Tax)</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
+                                        <div className="grid gap-2"><Label>TDS-(Tax Deducted at Source)</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
                                     </div>
                                 </div>
 
@@ -412,16 +427,27 @@ export default function EmployeePage() {
                     {selectedEmployee && (
                         <>
                             <DialogHeader className="px-6 py-5 border-b bg-slate-50 flex flex-row items-center gap-4">
-                                <div className="h-14 w-14 shrink-0 rounded-full bg-gradient-to-tr from-blue-100 to-indigo-100 flex items-center justify-center text-blue-700 font-bold text-xl shadow-inner">
-                                    {getInitials(selectedEmployee.user.firstName, selectedEmployee.user.lastName)}
-                                </div>
+                                
+                                {/* TODO: Render actual image here once data is available. Fallback to Initials */}
+                                {selectedEmployee.employee.image ? (
+                                    <img 
+                                        src={selectedEmployee.employee.image} 
+                                        alt={`${selectedEmployee.user.firstName} profile`} 
+                                        className="h-14 w-14 rounded-full object-cover shadow-inner border border-slate-200" 
+                                    />
+                                ) : (
+                                    <div className="h-14 w-14 shrink-0 rounded-full bg-gradient-to-tr from-blue-100 to-indigo-100 flex items-center justify-center text-blue-700 font-bold text-xl shadow-inner">
+                                        {getInitials(selectedEmployee.user.firstName, selectedEmployee.user.lastName)}
+                                    </div>
+                                )}
+
                                 <div className="flex flex-col">
                                     <DialogTitle className="text-xl text-slate-900">
                                         {selectedEmployee.user.firstName} {selectedEmployee.user.lastName}
                                     </DialogTitle>
                                     <span className="text-sm font-medium text-slate-500 mt-0.5">{selectedEmployee.employee.designation}</span>
                                 </div>
-                                <div className="ml-auto">
+                                <div className="ml-auto pr-6">
                                     <Badge variant="outline" className={`px-3 py-1 ${selectedEmployee.user.userType === "ADMIN" ? "bg-blue-100 text-blue-800" : "bg-emerald-100 text-emerald-800"}`}>
                                         {selectedEmployee.user.userType}
                                     </Badge>
@@ -542,9 +568,15 @@ export default function EmployeePage() {
                                         {/* Employee ID & Name */}
                                         <TableCell className="py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
-                                                    <Briefcase className="h-5 w-5" />
-                                                </div>
+                                                {/* Table Image check */}
+                                                {item.employee.image ? (
+                                                    <img src={item.employee.image} alt="avatar" className="h-10 w-10 rounded-lg object-cover border border-slate-200" />
+                                                ) : (
+                                                    <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+                                                        <Briefcase className="h-5 w-5" />
+                                                    </div>
+                                                )}
+                                                
                                                 <div className="flex flex-col">
                                                     <span className="font-semibold text-slate-900 text-[14px]">#{item.user._id.slice(-5).toUpperCase()}</span>
                                                     <span className="text-[13px] text-slate-500 mt-0.5">{item.user.firstName} {item.user.lastName}</span>
@@ -554,7 +586,6 @@ export default function EmployeePage() {
 
                                         <TableCell className="py-4 align-top pt-5">
                                             <div className="flex flex-col">
-                                                <span className="font-medium text-slate-900 text-[14px]">{formatDate(item.employee.dateOfJoining)}</span>
                                                 <span className="text-[13px] text-slate-600 mt-0.5">{item.employee.designation}</span>
                                             </div>
                                         </TableCell>
@@ -579,7 +610,7 @@ export default function EmployeePage() {
                                             </span>
                                         </TableCell>
 
-                                        {/* Role Type (Status badge) */}
+                                        {/* Role Type */}
                                         <TableCell className="py-4 align-top pt-5">
                                             <Badge variant="outline" className={`gap-1.5 font-medium px-2.5 py-1 text-[13px] border-transparent ${item.user.userType === "ADMIN" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>
                                                 <span className={`h-1.5 w-1.5 rounded-full ${item.user.userType === "ADMIN" ? "bg-blue-500" : "bg-emerald-500"}`} />
