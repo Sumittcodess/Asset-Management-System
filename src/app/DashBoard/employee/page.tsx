@@ -18,11 +18,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { getAccessCookie } from "@/utils/login-cookies";
 
 // Import all actions from the file created above
 import { fetchPermissionsAction } from "@/action/fetchPermission.action";
 import { fetchEmployeesAction } from "@/action/fetchEmployee.action";
 import { createEmployeeAction } from "@/action/employee.action"
+import { uploadFileSubmitAction } from "@/action/uploadDocument.action"
 
 // ==========================================
 // TYPES & SCHEMAS
@@ -170,6 +172,112 @@ export default function EmployeePage() {
     } finally {
       setIsLoading(false);
     }
+
+    useEffect(() => {
+        fetchEmployees(page);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [page, limit])
+
+    // ==========================================
+    // FORM SETUP
+    // ==========================================
+    const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
+        resolver: zodResolver(staffSchema),
+        defaultValues: {
+            user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: ["all"] },
+            employee: {
+                image: "", // <-- Added image default value
+                dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
+                bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
+                salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
+                document: {  aadhar_card: "", passport: "", driving_licence: "", other_document: "" }
+            }
+        }
+    })
+
+    const [documents, setDocuments] = useState<Record<string, string | null>>({
+      pan_card: null,
+      aadhar_card: null,
+      passport: null,
+      driving_licence: null,
+      other_document: null,
+    });
+
+    const [uploading, setUploading] = useState<string | null>(null);
+
+    const handleFileUpload = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+        fieldName: string
+      ) => {
+        console.log("File change triggered");
+
+        const file = e.target.files?.[0];
+        console.log("Selected file:", file);
+
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        setUploading(fieldName);
+
+        try {
+          const response = await uploadFileSubmitAction(formData);
+
+          console.log("Upload response:", response);
+
+          if (response?.success) {
+            setDocuments((prev) => ({
+              ...prev,
+              [fieldName]: response.data,
+            }));
+
+            setValue(`employee.document.${fieldName}`, response.data);
+          }
+        } catch (err) {
+          console.error("Upload error:", err);
+        }
+
+        setUploading(null);
+      };
+    const handleDeleteFile = async (fieldName: keyof typeof documents) => {
+    try {
+      await fetch("https://res.cloudinary.com/dmtckm2ar/image/upload/", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: documents[fieldName] }),
+      });
+
+      setDocuments((prev) => ({
+        ...prev,
+        [fieldName]: null,
+      }));
+
+      setValue(`employee.document.${fieldName}`, "");
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+    const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
+        try {
+            const response = (await createEmployeeAction(data)) as ActionResponse;
+            if (response?.success) {
+                toast.success("Staff member added successfully!");
+                setIsAddDialogOpen(false);
+                reset();
+                if (page === 1) {
+                    fetchEmployees(1);
+                } else {
+                    setPage(1);
+                }
+            } else {
+                toast.error(response?.message || "Failed to add staff member.");
+            }
+        } catch (error: unknown) {
+            const errMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
+            toast.error(errMessage);
+        }
   }
 
   const fetchPermissions = async () => {
@@ -365,6 +473,197 @@ export default function EmployeePage() {
                 </div>
             </div>
 
+                {/* ADD STAFF DIALOG */}
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button className="gap-2 bg-blue-600 text-white hover:bg-blue-700 shadow-sm rounded-md">
+                            <Plus className="h-4 w-4" /> Add Employee
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0"  onPointerDownOutside={(e) => e.preventDefault()}
+                        onInteractOutside={(e) => e.preventDefault()}
+                        onEscapeKeyDown={(e) => e.preventDefault()}>
+                        <DialogHeader className="px-6 py-4 border-b">
+                            <DialogTitle>Add New Employee</DialogTitle>
+                        </DialogHeader>
+
+                        <div className="overflow-y-auto px-6 py-4 flex-1">
+                            <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="grid gap-8 pb-4">
+                                
+                                {/* --- 0. PROFILE IMAGE (TODO) --- */}
+                                {/* TODO: Image data coming soon, leaving blank/disabled for now as requested */}
+                                <div className="space-y-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">Profile Image</h3>
+                                    <div className="grid gap-2">
+                                        <Label>Upload Photo</Label>
+                                        <Input 
+                                            type="file" 
+                                            className="cursor-not-allowed bg-slate-50 text-slate-400" 
+                                        />
+                                        <span className="text-xs text-slate-400 italic">Image upload logic will be added here once data structure is ready.</span>
+                                    </div>
+                                </div>
+
+                                {/* --- 1. USER DETAILS --- */}
+                                <div className="space-y-4 border-t pt-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. User Details</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid gap-2">
+                                          <div className="flex items-center gap-1"><Label>First Name</Label>
+                                          <span className="text-red-500">*</span>
+                                          </div>
+                                          <Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-500" : ""} /></div>
+                                        <div className="grid gap-2"><Label>Last Name *</Label><Input placeholder="Last Name" {...register("user.lastName")} className={errors.user?.lastName ? "border-red-500" : ""} /></div>
+                                        <div className="grid gap-2"><Label>Email *</Label><Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-500" : ""} /></div>
+                                        <div className="grid gap-2"><Label>Phone *</Label><Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-500" : ""} /></div>
+                                        
+                                        {/* TOGGLEABLE PASSWORD FIELD */}
+                                        <div className="grid gap-2">
+                                            <Label>Password *</Label>
+                                            <div className="relative">
+                                                <Input
+                                                    placeholder="Create a Password"
+                                                    type={showPassword ? "text" : "password"}
+                                                    {...register("user.password")}
+                                                    className={errors.user?.password ? "border-red-500 pr-10" : "pr-10"}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowPassword(!showPassword)}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                                                >
+                                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/* LOCKED USER TYPE FIELD - Keeping it EMPLOYEE only as requested */}
+                                        <div className="grid gap-2">
+                                            <Label>User Type</Label>
+                                            <Input 
+                                                {...register("user.userType")} 
+                                                readOnly 
+                                                className="bg-slate-50 text-slate-500 font-medium cursor-not-allowed focus-visible:ring-0" 
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* --- 2. EMPLOYEE INFO --- */}
+                                <div className="space-y-4 border-t pt-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Employment Info</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid gap-2"><Label>Designation *</Label><Input placeholder="Designation / Role" {...register("employee.designation")} className={errors.employee?.designation ? "border-red-500" : ""} /></div>
+                                        <div className="grid gap-2">
+                                            <Label>Gender *</Label>
+                                            <Controller
+                                                control={control}
+                                                name="employee.gender"
+                                                render={({ field }) => (
+                                                    <Select onValueChange={field.onChange} value={field.value}>
+                                                        <SelectTrigger className={errors.employee?.gender ? "border-red-500" : ""}><SelectValue placeholder="Select Gender" /></SelectTrigger>
+                                                        <SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent>
+                                                    </Select>
+                                                )}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2"><Label>Date of Birth *</Label><Input type="date" {...register("employee.dateOfBirth")} className={errors.employee?.dateOfBirth ? "border-red-500" : ""} /></div>
+                                        <div className="grid gap-2"><Label>Date of Joining *</Label><Input type="date" {...register("employee.dateOfJoining")} className={errors.employee?.dateOfJoining ? "border-red-500" : ""} /></div>
+                                    </div>
+                                </div>
+
+                                {/* --- 3. BANK DETAILS --- */}
+                                <div className="space-y-4 border-t pt-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">3. Bank Details</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid gap-2"><Label>Account Holder Name</Label><Input placeholder="Account Holder Name" {...register("employee.bankDetails.account_holder_name")} /></div>
+                                        <div className="grid gap-2"><Label>Account Number</Label><Input placeholder="Account Number" {...register("employee.bankDetails.account_number")} /></div>
+                                        <div className="grid gap-2"><Label>IFSC Code</Label><Input placeholder="IFSC Code" {...register("employee.bankDetails.ifsc")} /></div>
+                                        <div className="grid gap-2">
+                                            <Label>Account Type</Label>
+                                            <Controller
+                                                control={control}
+                                                name="employee.bankDetails.account_type"
+                                                render={({ field }) => (
+                                                    <Select onValueChange={field.onChange} value={field.value}>
+                                                        <SelectTrigger><SelectValue placeholder="Select Type" /></SelectTrigger>
+                                                        <SelectContent><SelectItem value="Savings">Savings</SelectItem><SelectItem value="Current">Current</SelectItem><SelectItem value="Salary">Salary</SelectItem></SelectContent>
+                                                    </Select>
+                                                )}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* --- 4. SALARY DETAILS --- */}
+                                <div className="space-y-4 border-t pt-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
+                                    <div className="grid grid-cols-3 gap-4">
+                                        <div className="grid gap-2"><Label>Basic Salary</Label><Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} /></div>
+                                        <div className="grid gap-2"><Label>House Rent Allowance  </Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
+                                        <div className="grid gap-2"><Label>Dear Allowance</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
+                                        <div className="grid gap-2"><Label>Special Allowance</Label><Input type="number" placeholder="Special Allowance" {...register("employee.salary.special_allowance")} /></div>
+                                        <div className="grid gap-2"><Label>Travelling Allowance</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
+                                        <div className="grid gap-2"><Label>Medical</Label><Input type="number" placeholder="Medical Allowance" {...register("employee.salary.medical_allowance")} /></div>
+                                        <div className="grid gap-2"><Label>Employee Provident Found</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
+                                        <div className="grid gap-2"><Label>Property Tax</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
+                                        <div className="grid gap-2"><Label>Tax Deducted at Source</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
+                                    </div>
+                                </div>
+
+                                {/* --- 5. DOCUMENTS --- */}
+                                <div className="space-y-4 border-t pt-4">
+                                    <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">5. Documents</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid gap-2">
+                                            <Label>PAN Card</Label>
+
+                                            {!documents.pan_card && (
+                                              <Input
+                                                type="file"
+                                                 onChange={(e) => handleFileUpload(e, "pan_card")}
+                                                placeholder="PAN Card"
+                                              />
+                                            )}
+
+                                            {uploading === "pan_card" && (
+                                              <p className="text-sm text-blue-500">Uploading...</p>
+                                            )}
+
+                                            {documents.pan_card && (
+                                              <div className="flex justify-between items-center bg-gray-100 p-2 rounded">
+                                                <a
+                                                  href={documents.pan_card}
+                                                  target="_blank"
+                                                  className="text-blue-600 text-sm truncate"
+                                                >
+                                                  View File
+                                                </a>
+
+                                                <button
+                                                  type="button"
+                                                  onClick={() => handleDeleteFile("pan_card")}
+                                                  className="text-red-500 font-bold"
+                                                >
+                                                  ✕
+                                                </button>
+                                              </div>
+                                            )}
+                                          </div>
+                                        <div className="grid gap-2"><Label>Aadhar Card</Label><Input  type="file"  placeholder="Aadhar Number" {...register("employee.document.aadhar_card")} /></div>
+                                        <div className="grid gap-2"><Label>Passport</Label><Input  type="file"  placeholder="Passport Number" {...register("employee.document.passport")} /></div>
+                                        <div className="grid gap-2"><Label>Driving Licence</Label><Input  type="file"  placeholder="DL Number" {...register("employee.document.driving_licence")} /></div>
+                                        <div className="grid gap-2 col-span-2"><Label>Other Document</Label><Input  type="file"  placeholder="Any other document info" {...register("employee.document.other_document")} /></div>
+                                    </div>
+                                </div>
+
+                                <Button type="submit" disabled={isSubmitting} className="mt-6 w-full bg-blue-600 hover:bg-blue-700 h-12 text-md">
+                                    {isSubmitting ? "Creating Profile..." : "Save Employee Profile"}
+                                </Button>
+                            </form>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             {/* --- 2. EMPLOYEE INFO --- */}
             <div className="space-y-4 border-t pt-4">
               <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Employment Info</h3>
