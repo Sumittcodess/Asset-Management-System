@@ -18,9 +18,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { getAccessCookie } from "@/utils/login-cookies";
 
 import { fetchEmployeesAction } from "@/action/fetchEmployee.action"
 import { createEmployeeAction } from "@/action/employee.action"
+import { uploadFileSubmitAction } from "@/action/uploadDocument.action"
 
 // ==========================================
 // TYPES & SCHEMAS
@@ -189,10 +191,74 @@ export default function EmployeePage() {
                 dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
                 bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
                 salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
-                document: { pan_card: "", aadhar_card: "", passport: "", driving_licence: "", other_document: "" }
+                document: {  aadhar_card: "", passport: "", driving_licence: "", other_document: "" }
             }
         }
     })
+
+    const [documents, setDocuments] = useState<Record<string, string | null>>({
+      pan_card: null,
+      aadhar_card: null,
+      passport: null,
+      driving_licence: null,
+      other_document: null,
+    });
+
+    const [uploading, setUploading] = useState<string | null>(null);
+
+    const handleFileUpload = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+        fieldName: string
+      ) => {
+        console.log("File change triggered");
+
+        const file = e.target.files?.[0];
+        console.log("Selected file:", file);
+
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        setUploading(fieldName);
+
+        try {
+          const response = await uploadFileSubmitAction(formData);
+
+          console.log("Upload response:", response);
+
+          if (response?.success) {
+            setDocuments((prev) => ({
+              ...prev,
+              [fieldName]: response.data,
+            }));
+
+            setValue(`employee.document.${fieldName}`, response.data);
+          }
+        } catch (err) {
+          console.error("Upload error:", err);
+        }
+
+        setUploading(null);
+      };
+    const handleDeleteFile = async (fieldName: keyof typeof documents) => {
+    try {
+      await fetch("https://res.cloudinary.com/dmtckm2ar/image/upload/", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: documents[fieldName] }),
+      });
+
+      setDocuments((prev) => ({
+        ...prev,
+        [fieldName]: null,
+      }));
+
+      setValue(`employee.document.${fieldName}`, "");
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
     const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
         try {
@@ -274,8 +340,8 @@ export default function EmployeePage() {
                         </Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0"  onPointerDownOutside={(e) => e.preventDefault()}
-  onInteractOutside={(e) => e.preventDefault()}
-  onEscapeKeyDown={(e) => e.preventDefault()}>
+                        onInteractOutside={(e) => e.preventDefault()}
+                        onEscapeKeyDown={(e) => e.preventDefault()}>
                         <DialogHeader className="px-6 py-4 border-b">
                             <DialogTitle>Add New Employee</DialogTitle>
                         </DialogHeader>
@@ -301,7 +367,11 @@ export default function EmployeePage() {
                                 <div className="space-y-4 border-t pt-4">
                                     <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. User Details</h3>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div className="grid gap-2"><Label>First Name *</Label><Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-500" : ""} /></div>
+                                        <div className="grid gap-2">
+                                          <div className="flex items-center gap-1"><Label>First Name</Label>
+                                          <span className="text-red-500">*</span>
+                                          </div>
+                                          <Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-500" : ""} /></div>
                                         <div className="grid gap-2"><Label>Last Name *</Label><Input placeholder="Last Name" {...register("user.lastName")} className={errors.user?.lastName ? "border-red-500" : ""} /></div>
                                         <div className="grid gap-2"><Label>Email *</Label><Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-500" : ""} /></div>
                                         <div className="grid gap-2"><Label>Phone *</Label><Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-500" : ""} /></div>
@@ -389,14 +459,14 @@ export default function EmployeePage() {
                                     <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
                                     <div className="grid grid-cols-3 gap-4">
                                         <div className="grid gap-2"><Label>Basic Salary</Label><Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} /></div>
-                                        <div className="grid gap-2"><Label>HRA-(House Rent Allowance)  </Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
-                                        <div className="grid gap-2"><Label>DA-(Dear Allowance)</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
+                                        <div className="grid gap-2"><Label>House Rent Allowance  </Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
+                                        <div className="grid gap-2"><Label>Dear Allowance</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
                                         <div className="grid gap-2"><Label>Special Allowance</Label><Input type="number" placeholder="Special Allowance" {...register("employee.salary.special_allowance")} /></div>
-                                        <div className="grid gap-2"><Label>TA-(Travelling Allowance)</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
+                                        <div className="grid gap-2"><Label>Travelling Allowance</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
                                         <div className="grid gap-2"><Label>Medical</Label><Input type="number" placeholder="Medical Allowance" {...register("employee.salary.medical_allowance")} /></div>
-                                        <div className="grid gap-2"><Label>EPF-(Employee Provident Found)</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
-                                        <div className="grid gap-2"><Label>PT-(Property Tax)</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
-                                        <div className="grid gap-2"><Label>TDS-(Tax Deducted at Source)</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
+                                        <div className="grid gap-2"><Label>Employee Provident Found</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
+                                        <div className="grid gap-2"><Label>Property Tax</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
+                                        <div className="grid gap-2"><Label>Tax Deducted at Source</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
                                     </div>
                                 </div>
 
@@ -404,11 +474,45 @@ export default function EmployeePage() {
                                 <div className="space-y-4 border-t pt-4">
                                     <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">5. Documents</h3>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div className="grid gap-2"><Label>PAN Card</Label><Input placeholder="PAN Number" {...register("employee.document.pan_card")} /></div>
-                                        <div className="grid gap-2"><Label>Aadhar Card</Label><Input placeholder="Aadhar Number" {...register("employee.document.aadhar_card")} /></div>
-                                        <div className="grid gap-2"><Label>Passport</Label><Input placeholder="Passport Number" {...register("employee.document.passport")} /></div>
-                                        <div className="grid gap-2"><Label>Driving Licence</Label><Input placeholder="DL Number" {...register("employee.document.driving_licence")} /></div>
-                                        <div className="grid gap-2 col-span-2"><Label>Other Document</Label><Input placeholder="Any other document info" {...register("employee.document.other_document")} /></div>
+                                        <div className="grid gap-2">
+                                            <Label>PAN Card</Label>
+
+                                            {!documents.pan_card && (
+                                              <Input
+                                                type="file"
+                                                 onChange={(e) => handleFileUpload(e, "pan_card")}
+                                                placeholder="PAN Card"
+                                              />
+                                            )}
+
+                                            {uploading === "pan_card" && (
+                                              <p className="text-sm text-blue-500">Uploading...</p>
+                                            )}
+
+                                            {documents.pan_card && (
+                                              <div className="flex justify-between items-center bg-gray-100 p-2 rounded">
+                                                <a
+                                                  href={documents.pan_card}
+                                                  target="_blank"
+                                                  className="text-blue-600 text-sm truncate"
+                                                >
+                                                  View File
+                                                </a>
+
+                                                <button
+                                                  type="button"
+                                                  onClick={() => handleDeleteFile("pan_card")}
+                                                  className="text-red-500 font-bold"
+                                                >
+                                                  ✕
+                                                </button>
+                                              </div>
+                                            )}
+                                          </div>
+                                        <div className="grid gap-2"><Label>Aadhar Card</Label><Input  type="file"  placeholder="Aadhar Number" {...register("employee.document.aadhar_card")} /></div>
+                                        <div className="grid gap-2"><Label>Passport</Label><Input  type="file"  placeholder="Passport Number" {...register("employee.document.passport")} /></div>
+                                        <div className="grid gap-2"><Label>Driving Licence</Label><Input  type="file"  placeholder="DL Number" {...register("employee.document.driving_licence")} /></div>
+                                        <div className="grid gap-2 col-span-2"><Label>Other Document</Label><Input  type="file"  placeholder="Any other document info" {...register("employee.document.other_document")} /></div>
                                     </div>
                                 </div>
 
