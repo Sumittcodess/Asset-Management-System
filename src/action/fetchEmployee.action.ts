@@ -23,5 +23,3 @@ export async function fetchEmployeesAction(page: number = 1, limit: number = 10)
     }
 }
 
-
-// https://res.cloudinary.com/dmtckm2ar/image/upload/v1771644466/uploads/e2dqtskcasljpn2q1vik.png
