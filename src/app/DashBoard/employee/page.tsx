@@ -272,7 +272,9 @@ export default function EmployeePage() {
                             <Plus className="h-4 w-4" /> Add Employee
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0">
+                    <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0"  onPointerDownOutside={(e) => e.preventDefault()}
+  onInteractOutside={(e) => e.preventDefault()}
+  onEscapeKeyDown={(e) => e.preventDefault()}>
                         <DialogHeader className="px-6 py-4 border-b">
                             <DialogTitle>Add New Employee</DialogTitle>
                         </DialogHeader>
@@ -374,14 +376,14 @@ export default function EmployeePage() {
                                     <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
                                     <div className="grid grid-cols-3 gap-4">
                                         <div className="grid gap-2"><Label>Basic Salary</Label><Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} /></div>
-                                        <div className="grid gap-2"><Label>HRA</Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
-                                        <div className="grid gap-2"><Label>DA</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
+                                        <div className="grid gap-2"><Label>HRA-(House Rent Allowance)  </Label><Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} /></div>
+                                        <div className="grid gap-2"><Label>DA-(Dear Allowance)</Label><Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} /></div>
                                         <div className="grid gap-2"><Label>Special Allowance</Label><Input type="number" placeholder="Special Allowance" {...register("employee.salary.special_allowance")} /></div>
-                                        <div className="grid gap-2"><Label>TA</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
+                                        <div className="grid gap-2"><Label>TA-(Travelling Allowance)</Label><Input type="number" placeholder="TA Amount" {...register("employee.salary.ta")} /></div>
                                         <div className="grid gap-2"><Label>Medical</Label><Input type="number" placeholder="Medical Allowance" {...register("employee.salary.medical_allowance")} /></div>
-                                        <div className="grid gap-2"><Label>EPF</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
-                                        <div className="grid gap-2"><Label>PT</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
-                                        <div className="grid gap-2"><Label>TDS</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
+                                        <div className="grid gap-2"><Label>EPF-(Employee Provident Found)</Label><Input type="number" placeholder="EPF Deduction" {...register("employee.salary.epf")} /></div>
+                                        <div className="grid gap-2"><Label>PT-(Property Tax)</Label><Input type="number" placeholder="PT Deduction" {...register("employee.salary.pt")} /></div>
+                                        <div className="grid gap-2"><Label>TDS-(Tax Deducted at Source)</Label><Input type="text" placeholder="TDS Detail" {...register("employee.salary.tds")} /></div>
                                     </div>
                                 </div>
 
