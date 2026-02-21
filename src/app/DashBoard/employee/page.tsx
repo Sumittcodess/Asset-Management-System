@@ -101,7 +101,7 @@ const staffSchema = z.object({
     permissions: z.array(z.string()).min(1, "At least one permission is required"), // Mandatory
   }),
   employee: z.object({
-    image: z.string().optional(),
+    // image: z.string().optional(),  
     dateOfBirth: z.string().min(1, "Required"), // Mandatory
     gender: z.string().min(1, "Required"),      // Mandatory
     designation: z.string().min(1, "Required"), // Mandatory
@@ -124,8 +124,8 @@ const staffSchema = z.object({
       tds: z.string().optional()
     }),
     document: z.object({
-      pan_card: z.string().min(1, "Required"),    // Mandatory
-      aadhar_card: z.string().min(1, "Required"), // Mandatory
+      pan_card: z.string().optional(),   
+      aadhar_card: z.string().optional(),
       passport: z.string().optional(),
       driving_licence: z.string().optional(),
       other_document: z.string().optional()
@@ -172,11 +172,11 @@ export default function EmployeePage() {
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
       employee: {
-        image: "",
+        // image: "",
         dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
         bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
         salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
-        document: { pan_card: "", aadhar_card: "", passport: "", driving_licence: "", other_document: "" }
+        document: { pan_card: "true", aadhar_card: "true", passport: "", driving_licence: "", other_document: "" }
       }
     }
   })
@@ -352,6 +352,7 @@ export default function EmployeePage() {
                     <Label>Upload Photo</Label>
                     <Input
                       type="file"
+                      disabled
                       className="cursor-not-allowed bg-slate-50 text-slate-400"
                     />
                     <span className="text-xs text-slate-400 italic">Image upload logic will be added here once data structure is ready.</span>
@@ -517,7 +518,7 @@ export default function EmployeePage() {
                       {!documents.pan_card && (
                         <Input
                           type="file"
-                          onChange={(e) => handleFileUpload(e, "pan_card")}
+                          // onChange={(e) => handleFileUpload(e, "pan_card")}
                           className={errors.employee?.document?.pan_card ? "border-red-500 focus-visible:ring-red-500" : ""}
                         />
                       )}
@@ -529,7 +530,7 @@ export default function EmployeePage() {
                           <a href={documents.pan_card} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">
                             View File
                           </a>
-                          <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 font-bold ml-2">✕</button>
+                          {/* <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 font-bold ml-2">✕</button> */}
                         </div>
                       )}
                     </div>
