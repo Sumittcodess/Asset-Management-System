@@ -29,7 +29,7 @@ export async function loginAction(data: LoginFormType) {
       }
       return { success: true, message: result.message };
     } else {
-      return { success: false, message: result.message || 'Invalid credentials' };
+      return { success: false, message: result.message || 'Something went wrong. Please try again.' };
     }
     
   } catch (error: any) {

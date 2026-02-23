@@ -25,6 +25,7 @@ import { fetchPermissionsAction } from "@/action/fetchPermission.action";
 import { fetchEmployeesAction } from "@/action/fetchEmployee.action";
 import { createEmployeeAction } from "@/action/employee.action"
 import { uploadFileSubmitAction } from "@/action/uploadDocument.action"
+import axios from "axios"
 
 // ==========================================
 // TYPES & SCHEMAS
@@ -232,25 +233,136 @@ export default function EmployeePage() {
     formData.append("file", file);
 
     setUploading(fieldName as string);
-
     try {
-      const response = await uploadFileSubmitAction(formData);
+    const token = await getAccessCookie(); // if needed
 
-      if (response?.success) {
-        setDocuments((prev) => ({
-          ...prev,
-          [fieldName]: response.data,
-        }));
-        
-        // FIXED: Used type assertion to satisfy React Hook Form's strict literal string typing
-        setValue(`employee.document.${fieldName}` as any, response.data);
+    const response = await axios.post(
+      "http://localhost:3001/upload",
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    } catch (err) {
-      console.error("Upload error:", err);
+    );
+
+    if (response.data.success) {
+      setDocuments((prev) => ({
+        ...prev,
+        [fieldName]: response.data.data,
+      }));
+
+      setValue(
+        `employee.document.${fieldName}`,
+        response.data.data,
+        { shouldValidate: true }
+      );
     }
+  } catch (err) {
+    console.error("Upload error:", err);
+  }
 
     setUploading(null);
   };
+
+  const extractPublicId = (url: string) => {
+  return url
+    .replace(
+      /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/v\d+\//,
+      ""
+    )
+    .replace(/\.[^/.]+$/, "");
+};
+
+  const handleDeleteFile = async (
+  fieldName: keyof typeof documents
+) => {
+  const url = documents[fieldName];
+  console.log("documents",documents)
+  if (!url) return;
+
+  const publicId = extractPublicId(url);
+  console.log("Public ID to delete:", publicId);
+
+  try {
+    const token = await getAccessCookie();
+
+    const response = await axios.delete(
+      "http://localhost:3001/delete",
+      {
+        data: { publicId }, // must match backend DTO
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (response.data.success) {
+      setDocuments((prev) => ({
+        ...prev,
+        [fieldName]: null,
+      }));
+
+      setValue(
+        `employee.document.${fieldName}`,
+        "",
+        { shouldValidate: true }
+      );
+    }
+  } catch (err) {
+    console.error("Delete error:", err);
+  }
+};
+
+  const handleReuploadFile = async (
+  e: React.ChangeEvent<HTMLInputElement>,
+  fieldName: keyof typeof documents
+) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const existingUrl = documents[fieldName];
+  if (!existingUrl) return;
+
+  const publicId = extractPublicId(existingUrl);
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("publicId", publicId);
+
+  setUploading(fieldName as string);
+
+  try {
+    const token = await getAccessCookie();
+
+    const response = await axios.post(
+      "http://localhost:3001/update",
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (response.data.success) {
+      setDocuments((prev) => ({
+        ...prev,
+        [fieldName]: response.data.data,
+      }));
+
+      setValue(
+        `employee.document.${fieldName}`,
+        response.data.data,
+        { shouldValidate: true }
+      );
+    }
+  } catch (err) {
+    console.error("Reupload error:", err);
+  }
+
+  setUploading(null);
+};
 
 
   const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
@@ -518,7 +630,7 @@ export default function EmployeePage() {
                       {!documents.pan_card && (
                         <Input
                           type="file"
-                          // onChange={(e) => handleFileUpload(e, "pan_card")}
+                          onChange={(e) => handleFileUpload(e, "pan_card")}
                           className={errors.employee?.document?.pan_card ? "border-red-500 focus-visible:ring-red-500" : ""}
                         />
                       )}
@@ -529,8 +641,16 @@ export default function EmployeePage() {
                         <div className="flex justify-between items-center bg-gray-100 p-2 rounded border border-green-500">
                           <a href={documents.pan_card} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">
                             View File
-                          </a>
-                          {/* <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 font-bold ml-2">✕</button> */}
+                          </a> 
+                           <label className="cursor-pointer text-blue-600 text-sm font-medium">
+                              Reupload
+                              <input
+                                type="file"
+                                className="hidden"
+                                onChange={(e) => handleReuploadFile(e, "pan_card")}
+                              />
+                            </label>
+                          <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 font-bold ml-2">✕</button>
                         </div>
                       )}
                     </div>
