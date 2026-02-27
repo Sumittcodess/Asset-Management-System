@@ -19,13 +19,9 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-// Import all actions from the file created above
-import { fetchPermissionsAction } from "@/action/permission/fetchPermission.action";
-import { fetchEmployeesAction } from "@/action/employee/fetchEmployee.action";
-import { createEmployeeAction } from "@/action/employee/employee.action"
-import { uploadFileSubmitAction } from "@/action/uploads/uploadDocument.action"
-import { updateFileSubmitAction } from "@/action/uploads/reuploadDocument.action"
-import { deleteFileAction } from "@/action/uploads/deleteDocument.action"
+import { createEmployeeAction, fetchEmployeesAction } from "@/action/employee-user.action"
+import { deleteFileAction, updateFileSubmitAction, uploadFileSubmitAction } from "@/action/upload.action"
+import { fetchPermissionsAction } from "@/action/permission.action"
 
 // ==========================================
 // TYPES & SCHEMAS

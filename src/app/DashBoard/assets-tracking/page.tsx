@@ -20,8 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 // Import your server actions (make sure the path is correct)
-import { fetchAssetsAction } from "@/action/assest-tracking/fetchAssest.action";
-import { createAssetAction } from "@/action/assest-tracking/Assest.action";
+import { fetchAssetsAction , createAssetAction } from "@/action/Assest.action";
 
 // ==========================================
 // TYPES & SCHEMAS

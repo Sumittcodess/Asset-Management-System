@@ -19,9 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-// Import Server Actions (Adjust path as needed)
-import { fetchProjectsAction } from "@/action/project/fetchProject.action";
-import { createProjectAction } from "@/action/project/project.action"
+import { createProjectAction ,fetchProjectsAction } from "@/action/project.action";
 
 // ==========================================
 // TYPES & SCHEMAS
