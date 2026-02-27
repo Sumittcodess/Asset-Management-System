@@ -7,7 +7,6 @@ export async function fetchPermissionsAction() {
   try {
     const token = await getAccessCookie();
     
-    // IMPORTANT: Replace '/permissions' with your actual backend endpoint for permissions
     const result = await axiosInstance.get('/permissions', {
         headers: {
             'Authorization': `Bearer ${token}`,

@@ -19,9 +19,6 @@ export async function loginAction(data: LoginFormType) {
     const result = await axiosInstance.post(process.env.LOGIN_API as string, data) as AuthResponse;
 
     if (result.success === true) {
-
-      console.log('Login successful:', result.data?.accessToken);
-      
       const token = result.data?.accessToken || result.data?.access_token;
 
       if (token) {
@@ -33,8 +30,6 @@ export async function loginAction(data: LoginFormType) {
     }
     
   } catch (error: any) {
-    console.error('Login error:', error.message);
-
     return { 
         success: false, 
         message: error.message || 'Something went wrong. Please try again.' 

@@ -39,11 +39,11 @@ const items = [
     url: "/dashboard/projects",
     icon: Folder,
   },
-  {
-    title: "Role Allotted",
-    url: "/dashboard/role",
-    icon: UserCog,
-  },
+  // {
+  //   title: "Role Allotted",
+  //   url: "/dashboard/role",
+  //   icon: UserCog,
+  // },
   {
     title: "Assets",
     url: "/dashboard/assets-tracking",
