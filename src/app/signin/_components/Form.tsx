@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from 'next/navigation';
 import { Toaster, toast } from 'sonner';
 import loginSchema, { LoginFormType } from '@/schema/login-schema';
-import { loginAction } from '@/action/login.action';
+import { loginAction } from '@/action/login/login.action';
 
 function Form() {
     const router = useRouter();

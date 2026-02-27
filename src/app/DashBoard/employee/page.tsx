@@ -18,14 +18,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { getAccessCookie } from "@/utils/login-cookies";
 
 // Import all actions from the file created above
-import { fetchPermissionsAction } from "@/action/fetchPermission.action";
-import { fetchEmployeesAction } from "@/action/fetchEmployee.action";
-import { createEmployeeAction } from "@/action/employee.action"
-import { uploadFileSubmitAction } from "@/action/uploadDocument.action"
-import axios from "axios"
+import { fetchPermissionsAction } from "@/action/permission/fetchPermission.action";
+import { fetchEmployeesAction } from "@/action/employee/fetchEmployee.action";
+import { createEmployeeAction } from "@/action/employee/employee.action"
+import { uploadFileSubmitAction } from "@/action/uploads/uploadDocument.action"
+import { updateFileSubmitAction } from "@/action/uploads/reuploadDocument.action"
+import { deleteFileAction } from "@/action/uploads/deleteDocument.action"
 
 // ==========================================
 // TYPES & SCHEMAS
@@ -42,7 +42,7 @@ type FetchedEmployeeItem = {
     permissions: string[];
     createdAt: string;
   };
-  employee: {
+  employee?: { // <--- Added ? to make the entire employee object optional
     _id: string;
     designation: string;
     dateOfJoining: string;
@@ -73,14 +73,17 @@ type FetchedEmployeeItem = {
       driving_licence: string;
       other_document: string;
     };
-  };
+  } | null;
 }
 
 type MetaData = {
-  page: number;
-  limit: number;
-  totalCount: number;
-  totalPages: number;
+  page?: number;
+  limit?: number;
+  totalCount?: number;
+  total_count?: number; 
+  total?: number;
+  totalPages?: number;
+  total_pages?: number; 
 }
 
 type PermissionsData = Record<string, string[]>;
@@ -99,24 +102,24 @@ const staffSchema = z.object({
     phone: z.string().min(10, "Phone number is too short"),
     password: z.string().min(6, "Password must be at least 6 characters"),
     userType: z.string().default("EMPLOYEE"),
-    permissions: z.array(z.string()).min(1, "At least one permission is required"), // Mandatory
+    permissions: z.array(z.string()).min(1, "At least one permission is required"), 
   }),
   employee: z.object({
-    // image: z.string().optional(),  
-    dateOfBirth: z.string().min(1, "Required"), // Mandatory
-    gender: z.string().min(1, "Required"),      // Mandatory
-    designation: z.string().min(1, "Required"), // Mandatory
+    image: z.string().optional(),
+    dateOfBirth: z.string().min(1, "Required"), 
+    gender: z.string().min(1, "Required"),      
+    designation: z.string().min(1, "Required"), 
     dateOfJoining: z.string().min(1, "Required"),
     bankDetails: z.object({
-      account_holder_name: z.string().min(1, "Required"), // Mandatory
-      account_number: z.string().min(1, "Required"),      // Mandatory
-      ifsc: z.string().min(1, "Required").max(11, "IFSC code must be 11 characters"), // Mandatory
-      account_type: z.string().min(1, "Required")         // Mandatory
+      account_holder_name: z.string().min(1, "Required"), 
+      account_number: z.string().min(1, "Required"),      
+      ifsc: z.string().min(1, "Required").max(11, "IFSC code must be 11 characters"), 
+      account_type: z.string().min(1, "Required")         
     }),
     salary: z.object({
-      basic_salary: z.string().min(1, "Required"), // Mandatory
-      hra: z.string().min(1, "Required"),          // Mandatory
-      da: z.string().min(1, "Required"),           // Mandatory
+      basic_salary: z.string().min(1, "Required"), 
+      hra: z.string().min(1, "Required"),          
+      da: z.string().min(1, "Required"),           
       special_allowance: z.string().optional(),
       ta: z.string().optional(),
       medical_allowance: z.string().optional(),
@@ -125,8 +128,8 @@ const staffSchema = z.object({
       tds: z.string().optional()
     }),
     document: z.object({
-      pan_card: z.string().optional(),   
-      aadhar_card: z.string().optional(),
+      pan_card: z.string().min(1, "Required"),    
+      aadhar_card: z.string().min(1, "Required"), 
       passport: z.string().optional(),
       driving_licence: z.string().optional(),
       other_document: z.string().optional()
@@ -153,7 +156,6 @@ export default function EmployeePage() {
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
   const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null)
 
-  // Document states
   const [documents, setDocuments] = useState<Record<string, string | null>>({
     pan_card: null,
     aadhar_card: null,
@@ -164,34 +166,36 @@ export default function EmployeePage() {
 
   const [uploading, setUploading] = useState<string | null>(null);
 
-  // ==========================================
-  // FORM SETUP
-  // ==========================================
-  // FIXED: Destructured setValue from useForm
   const { register, handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
     resolver: zodResolver(staffSchema),
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
       employee: {
-        // image: "",
         dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
         bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
         salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
-        document: { pan_card: "true", aadhar_card: "true", passport: "", driving_licence: "", other_document: "" }
+        document: { pan_card: "", aadhar_card: "", passport: "", driving_licence: "", other_document: "" }
       }
     }
   })
 
+  // ==========================================
+  // FETCH DATA
+  // ==========================================
   const fetchEmployees = async (currentPage: number) => {
     try {
       setIsLoading(true);
-      const response = (await fetchEmployeesAction(currentPage, limit)) 
+      const response = (await fetchEmployeesAction(currentPage, limit)) as any;
+      const resData = response?.data?.success !== undefined ? response.data : response;
 
-      if (response?.success && response?.data?.items) {
-        setEmployeeList(response.data.items);
-        setMeta(response.data.meta);
+      if (resData?.success && resData?.data?.items) {
+        setEmployeeList(resData.data.items);
+        setMeta(resData.data.meta);
+      } else if (resData?.items) {
+        setEmployeeList(resData.items);
+        setMeta(resData.meta);
       } else {
-        toast.error(response?.message || "Failed to load records.");
+        toast.error(resData?.message || "Failed to load records.");
       }
     } catch (error: unknown) {
       console.error("Failed to fetch employees:", error);
@@ -199,13 +203,15 @@ export default function EmployeePage() {
     } finally {
       setIsLoading(false);
     }
-  } // FIXED: Added missing closing bracket here
+  }
 
   const fetchPermissions = async () => {
     try {
-      const response = (await fetchPermissionsAction())
-      if (response?.success && response?.data) {
-        setPermissionsMap(response.data);
+      const response = (await fetchPermissionsAction()) as any;
+      const resData = response?.data?.success !== undefined ? response.data : response;
+      
+      if (resData?.success && resData?.data) {
+        setPermissionsMap(resData.data);
       }
     } catch (error: unknown) {
       console.error("Failed to fetch permissions:", error);
@@ -221,12 +227,11 @@ export default function EmployeePage() {
     fetchPermissions();
   }, [])
 
-  const handleFileUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    fieldName: keyof typeof documents
-  ) => {
+  // ==========================================
+  // FILE HANDLERS
+  // ==========================================
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: keyof typeof documents) => {
     const file = e.target.files?.[0];
-    console.log("Selected file for upload:", file);
     if (!file) return;
 
     const formData = new FormData();
@@ -234,137 +239,66 @@ export default function EmployeePage() {
 
     setUploading(fieldName as string);
     try {
-    const token = await getAccessCookie(); // if needed
+      const response = await uploadFileSubmitAction(formData) as any;
+      const resData = response?.data?.success !== undefined ? response.data : response;
 
-    const response = await axios.post(
-      "http://localhost:3001/upload",
-      formData,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      if (resData?.success && resData?.data) {
+        setDocuments((prev) => ({ ...prev, [fieldName]: resData.data }));
+        setValue(`employee.document.${fieldName}` as any, resData.data, { shouldValidate: true });
       }
-    );
-
-    if (response.data.success) {
-      setDocuments((prev) => ({
-        ...prev,
-        [fieldName]: response.data.data,
-      }));
-
-      setValue(
-        `employee.document.${fieldName}`,
-        response.data.data,
-        { shouldValidate: true }
-      );
+    } catch (err) {
+      console.error("Upload error:", err);
     }
-  } catch (err) {
-    console.error("Upload error:", err);
-  }
-
     setUploading(null);
   };
 
-  const extractPublicId = (url: string) => {
-  return url
-    .replace(
-      /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/v\d+\//,
-      ""
-    )
-    .replace(/\.[^/.]+$/, "");
-};
+  const handleReuploadFile = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: keyof typeof documents) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  const handleDeleteFile = async (
-  fieldName: keyof typeof documents
-) => {
-  const url = documents[fieldName];
-  console.log("documents",documents)
-  if (!url) return;
+    const formData = new FormData();
+    formData.append("file", file);
 
-  const publicId = extractPublicId(url);
-  console.log("Public ID to delete:", publicId);
-
-  try {
-    const token = await getAccessCookie();
-
-    const response = await axios.delete(
-      "http://localhost:3001/delete",
-      {
-        data: { publicId }, // must match backend DTO
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (response.data.success) {
-      setDocuments((prev) => ({
-        ...prev,
-        [fieldName]: null,
-      }));
-
-      setValue(
-        `employee.document.${fieldName}`,
-        "",
-        { shouldValidate: true }
-      );
+    if (documents[fieldName]) {
+        formData.append("oldUrl", documents[fieldName]!);
     }
-  } catch (err) {
-    console.error("Delete error:", err);
-  }
-};
 
-  const handleReuploadFile = async (
-  e: React.ChangeEvent<HTMLInputElement>,
-  fieldName: keyof typeof documents
-) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+    setUploading(fieldName as string);
+    try {
+      const response = await updateFileSubmitAction(formData) as any;
+      const resData = response?.data?.success !== undefined ? response.data : response;
 
-  const existingUrl = documents[fieldName];
-  if (!existingUrl) return;
-
-  const publicId = extractPublicId(existingUrl);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("publicId", publicId);
-
-  setUploading(fieldName as string);
-
-  try {
-    const token = await getAccessCookie();
-
-    const response = await axios.post(
-      "http://localhost:3001/update",
-      formData,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      if (resData?.success && resData?.data) {
+        setDocuments((prev) => ({ ...prev, [fieldName]: resData.data }));
+        setValue(`employee.document.${fieldName}` as any, resData.data, { shouldValidate: true });
+        toast.success("File replaced successfully!");
       }
-    );
-
-    if (response.data.success) {
-      setDocuments((prev) => ({
-        ...prev,
-        [fieldName]: response.data.data,
-      }));
-
-      setValue(
-        `employee.document.${fieldName}`,
-        response.data.data,
-        { shouldValidate: true }
-      );
+    } catch (err) {
+      console.error("Reupload error:", err);
+    } finally {
+      setUploading(null);
+      e.target.value = ""; 
     }
-  } catch (err) {
-    console.error("Reupload error:", err);
-  }
+  };
 
-  setUploading(null);
-};
+  const handleDeleteFile = async (fieldName: keyof typeof documents) => {
+    const fileUrl = documents[fieldName];
+    if (!fileUrl) return;
 
+    try {
+      await deleteFileAction(fileUrl as any) as any;
+      setDocuments((prev) => ({ ...prev, [fieldName]: null }));
+      setValue(`employee.document.${fieldName}` as any, "", { shouldValidate: true });
+      toast.success("File removed!");
+    } catch (err) {
+      console.error("Delete error:", err);
+      toast.error("Failed to delete file.");
+    }
+  };
 
+  // ==========================================
+  // FORM SUBMISSION
+  // ==========================================
   const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
     try {
       const response = (await createEmployeeAction(data)) as ActionResponse;
@@ -372,10 +306,11 @@ export default function EmployeePage() {
         toast.success("Staff member added successfully!");
         setIsAddDialogOpen(false);
         reset();
+        
         if (page === 1) {
           fetchEmployees(1);
         } else {
-          setPage(1);
+          setPage(1); 
         }
       } else {
         toast.error(response?.message || "Failed to add staff member.");
@@ -394,8 +329,11 @@ export default function EmployeePage() {
     setIsViewDialogOpen(true);
   }
 
+  const totalPages = meta?.totalPages || meta?.total_pages || 1;
+  const totalCount = meta?.totalCount || meta?.total_count || meta?.total || 0;
+
   const handleNextPage = () => {
-    if (meta && page < meta.totalPages) setPage(prev => prev + 1);
+    if (page < totalPages) setPage(prev => prev + 1);
   }
 
   const handlePrevPage = () => {
@@ -410,13 +348,14 @@ export default function EmployeePage() {
   })
 
   const getInitials = (first?: string, last?: string) => `${first?.charAt(0) || ""}${last?.charAt(0) || ""}`.toUpperCase();
+  
   const formatDate = (dateString?: string) => {
     if (!dateString) return "-";
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  const DetailRow = ({ label, value }: { label: string, value?: string }) => (
+  const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-slate-500 font-medium">{label}</span>
       <span className="text-sm font-semibold text-slate-900">{value || "-"}</span>
@@ -490,17 +429,26 @@ export default function EmployeePage() {
                       <Input placeholder="Last Name" {...register("user.lastName")} className={errors.user?.lastName ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Email *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Email</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Phone *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Phone</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
 
                     {/* TOGGLEABLE PASSWORD FIELD */}
                     <div className="grid gap-2">
-                      <Label>Password *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Password</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <div className="relative">
                         <Input
                           placeholder="Create a Password"
@@ -535,11 +483,17 @@ export default function EmployeePage() {
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Employment Info</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                      <Label>Designation *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Designation</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input placeholder="Designation / Role" {...register("employee.designation")} className={errors.employee?.designation ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Gender *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Gender</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Controller
                         control={control}
                         name="employee.gender"
@@ -552,11 +506,17 @@ export default function EmployeePage() {
                       />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Date of Birth *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Date of Birth</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input type="date" {...register("employee.dateOfBirth")} className={errors.employee?.dateOfBirth ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Date of Joining *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Date of Joining</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input type="date" {...register("employee.dateOfJoining")} className={errors.employee?.dateOfJoining ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                   </div>
@@ -567,19 +527,31 @@ export default function EmployeePage() {
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">3. Bank Details</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                      <Label>Account Holder Name *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Account Holder Name</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input placeholder="Account Holder Name" {...register("employee.bankDetails.account_holder_name")} className={errors.employee?.bankDetails?.account_holder_name ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Account Number *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Account Number</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input placeholder="Account Number" {...register("employee.bankDetails.account_number")} className={errors.employee?.bankDetails?.account_number ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>IFSC Code *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>IFSC Code</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input placeholder="IFSC Code" {...register("employee.bankDetails.ifsc")} className={errors.employee?.bankDetails?.ifsc ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Account Type *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Account Type</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Controller
                         control={control}
                         name="employee.bankDetails.account_type"
@@ -599,15 +571,24 @@ export default function EmployeePage() {
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
                   <div className="grid grid-cols-3 gap-4">
                     <div className="grid gap-2">
-                      <Label>Basic Salary *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Basic Salary</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} className={errors.employee?.salary?.basic_salary ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>House Rent Allowance *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>House Rent Allowance</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} className={errors.employee?.salary?.hra ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
                     <div className="grid gap-2">
-                      <Label>Dear Allowance *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Dear Allowance</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       <Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} className={errors.employee?.salary?.da ? "border-red-500 focus-visible:ring-red-500" : ""} />
                     </div>
 
@@ -626,7 +607,10 @@ export default function EmployeePage() {
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">5. Documents</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                      <Label>PAN Card *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>PAN Card</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       {!documents.pan_card && (
                         <Input
                           type="file"
@@ -641,22 +625,21 @@ export default function EmployeePage() {
                         <div className="flex justify-between items-center bg-gray-100 p-2 rounded border border-green-500">
                           <a href={documents.pan_card} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">
                             View File
-                          </a> 
-                           <label className="cursor-pointer text-blue-600 text-sm font-medium">
-                              Reupload
-                              <input
-                                type="file"
-                                className="hidden"
-                                onChange={(e) => handleReuploadFile(e, "pan_card")}
-                              />
-                            </label>
+                          </a>
+                          <label className="cursor-pointer text-blue-600 text-sm font-medium">
+                            Reupload
+                            <input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "pan_card")} />
+                          </label>
                           <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 font-bold ml-2">✕</button>
                         </div>
                       )}
                     </div>
 
                     <div className="grid gap-2">
-                      <Label>Aadhar Card *</Label>
+                      <div className="flex items-center gap-1">
+                        <Label>Aadhar Card</Label>
+                        <span className="text-red-500">*</span>
+                      </div>
                       {!documents.aadhar_card && (
                         <Input
                           type="file"
@@ -672,6 +655,10 @@ export default function EmployeePage() {
                           <a href={documents.aadhar_card} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">
                             View File
                           </a>
+                          <label className="cursor-pointer text-blue-600 text-sm font-medium">
+                            Reupload
+                            <input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "aadhar_card")} />
+                          </label>
                           <button type="button" onClick={() => handleDeleteFile("aadhar_card")} className="text-red-500 font-bold ml-2">✕</button>
                         </div>
                       )}
@@ -685,6 +672,10 @@ export default function EmployeePage() {
                       {documents.passport && (
                         <div className="flex justify-between items-center bg-gray-100 p-2 rounded">
                           <a href={documents.passport} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">View File</a>
+                          <label className="cursor-pointer text-blue-600 text-sm font-medium">
+                            Reupload
+                            <input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "passport")} />
+                          </label>
                           <button type="button" onClick={() => handleDeleteFile("passport")} className="text-red-500 font-bold ml-2">✕</button>
                         </div>
                       )}
@@ -697,6 +688,10 @@ export default function EmployeePage() {
                       {documents.driving_licence && (
                         <div className="flex justify-between items-center bg-gray-100 p-2 rounded">
                           <a href={documents.driving_licence} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">View File</a>
+                          <label className="cursor-pointer text-blue-600 text-sm font-medium">
+                            Reupload
+                            <input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "driving_licence")} />
+                          </label>
                           <button type="button" onClick={() => handleDeleteFile("driving_licence")} className="text-red-500 font-bold ml-2">✕</button>
                         </div>
                       )}
@@ -709,6 +704,10 @@ export default function EmployeePage() {
                       {documents.other_document && (
                         <div className="flex justify-between items-center bg-gray-100 p-2 rounded">
                           <a href={documents.other_document} target="_blank" rel="noreferrer" className="text-blue-600 text-sm truncate">View File</a>
+                          <label className="cursor-pointer text-blue-600 text-sm font-medium">
+                            Reupload
+                            <input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "other_document")} />
+                          </label>
                           <button type="button" onClick={() => handleDeleteFile("other_document")} className="text-red-500 font-bold ml-2">✕</button>
                         </div>
                       )}
@@ -718,10 +717,13 @@ export default function EmployeePage() {
 
                 {/* --- 6. PERMISSIONS --- */}
                 <div className="space-y-4 border-t pt-4">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">
-                    6. System Permissions *
+                  <div className="flex items-center gap-2">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md m-0">
+                      6. System Permissions
+                    </h3>
+                    <span className="text-red-500 text-lg">*</span>
                     {errors.user?.permissions && <span className="text-red-500 text-xs normal-case ml-2">(Select at least one)</span>}
-                  </h3>
+                  </div>
 
                   <Controller
                     control={control}
@@ -777,7 +779,7 @@ export default function EmployeePage() {
           {selectedEmployee && (
             <>
               <DialogHeader className="px-6 py-5 border-b bg-slate-50 flex flex-row items-center gap-4">
-                {selectedEmployee.employee.image ? (
+                {selectedEmployee.employee?.image ? ( // FIXED: Optional chaining added
                   <img
                     src={selectedEmployee.employee.image}
                     alt={`${selectedEmployee.user.firstName} profile`}
@@ -793,7 +795,7 @@ export default function EmployeePage() {
                   <DialogTitle className="text-xl text-slate-900">
                     {selectedEmployee.user.firstName} {selectedEmployee.user.lastName}
                   </DialogTitle>
-                  <span className="text-sm font-medium text-slate-500 mt-0.5">{selectedEmployee.employee.designation}</span>
+                  <span className="text-sm font-medium text-slate-500 mt-0.5">{selectedEmployee.employee?.designation || "N/A"}</span>
                 </div>
                 <div className="ml-auto pr-6">
                   <Badge variant="outline" className={`px-3 py-1 ${selectedEmployee.user.userType === "ADMIN" ? "bg-blue-100 text-blue-800" : "bg-emerald-100 text-emerald-800"}`}>
@@ -811,9 +813,9 @@ export default function EmployeePage() {
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-y-6 gap-x-4">
                     <DetailRow label="Email Address" value={selectedEmployee.user.email} />
                     <DetailRow label="Phone Number" value={selectedEmployee.user.phone} />
-                    <DetailRow label="Gender" value={<span className="capitalize">{selectedEmployee.employee.gender}</span> as any} />
-                    <DetailRow label="Date of Birth" value={formatDate(selectedEmployee.employee.dateOfBirth)} />
-                    <DetailRow label="Date of Joining" value={formatDate(selectedEmployee.employee.dateOfJoining)} />
+                    {selectedEmployee.employee?.gender && <DetailRow label="Gender" value={<span className="capitalize">{selectedEmployee.employee.gender}</span>} />}
+                    <DetailRow label="Date of Birth" value={formatDate(selectedEmployee.employee?.dateOfBirth)} />
+                    <DetailRow label="Date of Joining" value={formatDate(selectedEmployee.employee?.dateOfJoining)} />
                   </div>
                 </div>
 
@@ -823,10 +825,10 @@ export default function EmployeePage() {
                     <Banknote className="h-4 w-4 text-blue-600" /> Bank Information
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4">
-                    <DetailRow label="Account Name" value={selectedEmployee.employee.bankDetails?.account_holder_name} />
-                    <DetailRow label="Account No." value={selectedEmployee.employee.bankDetails?.account_number} />
-                    <DetailRow label="IFSC Code" value={selectedEmployee.employee.bankDetails?.ifsc} />
-                    <DetailRow label="Account Type" value={selectedEmployee.employee.bankDetails?.account_type} />
+                    <DetailRow label="Account Name" value={selectedEmployee.employee?.bankDetails?.account_holder_name} />
+                    <DetailRow label="Account No." value={selectedEmployee.employee?.bankDetails?.account_number} />
+                    <DetailRow label="IFSC Code" value={selectedEmployee.employee?.bankDetails?.ifsc} />
+                    <DetailRow label="Account Type" value={selectedEmployee.employee?.bankDetails?.account_type} />
                   </div>
                 </div>
 
@@ -836,15 +838,15 @@ export default function EmployeePage() {
                     <CreditCard className="h-4 w-4 text-blue-600" /> Salary Breakdown (SAR)
                   </h3>
                   <div className="grid grid-cols-3 gap-y-6 gap-x-4 bg-slate-50 p-4 rounded-lg border border-slate-100">
-                    <DetailRow label="Basic Salary" value={selectedEmployee.employee.salary?.basic_salary} />
-                    <DetailRow label="HRA" value={selectedEmployee.employee.salary?.hra} />
-                    <DetailRow label="DA" value={selectedEmployee.employee.salary?.da} />
-                    <DetailRow label="Special Allowance" value={selectedEmployee.employee.salary?.special_allowance} />
-                    <DetailRow label="TA" value={selectedEmployee.employee.salary?.ta} />
-                    <DetailRow label="Medical" value={selectedEmployee.employee.salary?.medical_allowance} />
-                    <DetailRow label="EPF" value={selectedEmployee.employee.salary?.epf} />
-                    <DetailRow label="PT" value={selectedEmployee.employee.salary?.pt} />
-                    <DetailRow label="TDS" value={selectedEmployee.employee.salary?.tds} />
+                    <DetailRow label="Basic Salary" value={selectedEmployee.employee?.salary?.basic_salary} />
+                    <DetailRow label="HRA" value={selectedEmployee.employee?.salary?.hra} />
+                    <DetailRow label="DA" value={selectedEmployee.employee?.salary?.da} />
+                    <DetailRow label="Special Allowance" value={selectedEmployee.employee?.salary?.special_allowance} />
+                    <DetailRow label="TA" value={selectedEmployee.employee?.salary?.ta} />
+                    <DetailRow label="Medical" value={selectedEmployee.employee?.salary?.medical_allowance} />
+                    <DetailRow label="EPF" value={selectedEmployee.employee?.salary?.epf} />
+                    <DetailRow label="PT" value={selectedEmployee.employee?.salary?.pt} />
+                    <DetailRow label="TDS" value={selectedEmployee.employee?.salary?.tds} />
                   </div>
                 </div>
 
@@ -854,10 +856,11 @@ export default function EmployeePage() {
                     <FileText className="h-4 w-4 text-blue-600" /> Identity Documents
                   </h3>
                   <div className="grid grid-cols-2 gap-y-6 gap-x-4">
-                    <DetailRow label="PAN Card" value={selectedEmployee.employee.document?.pan_card} />
-                    <DetailRow label="Aadhar Card" value={selectedEmployee.employee.document?.aadhar_card} />
-                    <DetailRow label="Passport" value={selectedEmployee.employee.document?.passport} />
-                    <DetailRow label="Driving Licence" value={selectedEmployee.employee.document?.driving_licence} />
+                    {/* Fixed links to not crash if null */}
+                    <DetailRow label="PAN Card" value={selectedEmployee.employee?.document?.pan_card ? <a href={selectedEmployee.employee.document.pan_card} target="_blank" rel="noreferrer" className="text-blue-600 underline">View</a> : "-"} />
+                    <DetailRow label="Aadhar Card" value={selectedEmployee.employee?.document?.aadhar_card ? <a href={selectedEmployee.employee.document.aadhar_card} target="_blank" rel="noreferrer" className="text-blue-600 underline">View</a> : "-"} />
+                    <DetailRow label="Passport" value={selectedEmployee.employee?.document?.passport ? <a href={selectedEmployee.employee.document.passport} target="_blank" rel="noreferrer" className="text-blue-600 underline">View</a> : "-"} />
+                    <DetailRow label="Driving Licence" value={selectedEmployee.employee?.document?.driving_licence ? <a href={selectedEmployee.employee.document.driving_licence} target="_blank" rel="noreferrer" className="text-blue-600 underline">View</a> : "-"} />
                   </div>
                 </div>
 
@@ -886,22 +889,8 @@ export default function EmployeePage() {
 
       {/* FILTER BAR */}
       <div className="flex flex-col md:flex-row xl:flex-row justify-between items-start xl:items-center gap-5 bg-white p-4 border border-slate-200 rounded-xl shadow-sm">
-        <div className="flex p-1 bg-slate-100 border border-slate-200 rounded-lg w-full md:w-auto">
-          {[{ id: "all", label: "All Staff" }, { id: "ADMIN", label: "Admins" }, { id: "EMPLOYEE", label: "Employees" }].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilterType(tab.id)}
-              className={`flex-1 md:flex-none px-4 py-1.5 text-sm font-medium rounded-md transition-all ${filterType === tab.id ? "bg-white text-slate-900 shadow-sm border border-slate-200" : "text-slate-500 hover:text-slate-700"
-                }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
-          <div className="relative flex-grow md:flex-grow-0 md:w-64">
+          <div className="relative flex-grow md:flex-grow-0 md:w-64 ">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9 bg-white border-slate-200 focus-visible:ring-blue-500" />
           </div>
@@ -934,7 +923,7 @@ export default function EmployeePage() {
                     {/* Employee ID & Name */}
                     <TableCell className="py-4">
                       <div className="flex items-center gap-3">
-                        {item.employee.image ? (
+                        {item.employee?.image ? ( // FIXED: Added ? 
                           <img src={item.employee.image} alt="avatar" className="h-10 w-10 rounded-lg object-cover border border-slate-200" />
                         ) : (
                           <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
@@ -951,7 +940,7 @@ export default function EmployeePage() {
 
                     <TableCell className="py-4 align-top pt-5">
                       <div className="flex flex-col">
-                        <span className="text-[13px] text-slate-600 mt-0.5">{item.employee.designation}</span>
+                        <span className="text-[13px] text-slate-600 mt-0.5">{item.employee?.designation || "N/A"}</span> {/* FIXED: Added ? */}
                       </div>
                     </TableCell>
 
@@ -971,7 +960,7 @@ export default function EmployeePage() {
                     {/* Salary */}
                     <TableCell className="py-4 align-top pt-5">
                       <span className="font-semibold text-slate-700 text-[14px]">
-                        SAR {Number(item.employee.salary?.basic_salary || 0).toLocaleString()}
+                        {Number(item.employee?.salary?.basic_salary || 0).toLocaleString()}{/* FIXED: Added ? */}
                       </span>
                     </TableCell>
 
@@ -1007,44 +996,46 @@ export default function EmployeePage() {
         </div>
 
         {/* PAGINATION CONTROLS */}
-        {!isLoading && meta && meta.totalPages > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-white">
-            <span className="text-sm text-slate-500">
-              Showing <span className="font-medium text-slate-900">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-medium text-slate-900">
-                {Math.min(page * limit, meta.totalCount)}
-              </span>{' '}
-              of <span className="font-medium text-slate-900">{meta.totalCount}</span> results
-            </span>
+        {
+          !isLoading && meta && totalPages > 0 && (
+            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-white">
+              <span className="text-sm text-slate-500">
+                Showing <span className="font-medium text-slate-900">{(page - 1) * limit + 1}</span> to{' '}
+                <span className="font-medium text-slate-900">
+                  {Math.min(page * limit, totalCount)}
+                </span>{' '}
+                of <span className="font-medium text-slate-900">{totalCount}</span> results
+              </span>
 
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrevPage}
-                disabled={page === 1 || isLoading}
-                className="h-8 px-3 text-slate-600"
-              >
-                <ChevronLeft className="h-4 w-4 mr-1" /> Prev
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrevPage}
+                  disabled={page === 1 || isLoading}
+                  className="h-8 px-3 text-slate-600"
+                >
+                  <ChevronLeft className="h-4 w-4 mr-1" /> Prev
+                </Button>
 
-              <div className="text-sm font-medium text-slate-700 px-2">
-                Page {page} of {meta.totalPages}
+                <div className="text-sm font-medium text-slate-700 px-2">
+                  Page {page} of {totalPages}
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleNextPage}
+                  disabled={page >= totalPages || isLoading}
+                  className="h-8 px-3 text-slate-600"
+                >
+                  Next <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
               </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleNextPage}
-                disabled={page >= meta.totalPages || isLoading}
-                className="h-8 px-3 text-slate-600"
-              >
-                Next <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
             </div>
-          </div>
-        )}
-      </div>
-    </div>
+          )
+        }
+      </div >
+    </div >
   )
 }

@@ -8,24 +8,16 @@ const axiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
 });
-
-// axiosInstance.interceptors.request.use(
-//   async (config) => {
-//      const token = await getAccessCookie();
-//     config.headers.Authorization = `Bearer ${token}`;
-//     return config;
-//   },
-//   (error) => {
-//     return Promise.reject(error);
-//   }
-// );
+;
 
 axiosInstance.interceptors.response.use(
   (response) => {
+    console.log({response})
     // Automatically return the data object on success
     return response.data;
   },
   (error) => {
+    console.log('error',error.response)
     // Automatically format the error on failure
     if (error.response) {
       const message = error.response.data?.message || 'Invalid credentials';
