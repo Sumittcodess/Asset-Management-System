@@ -21,5 +21,5 @@ export function middleware(request: NextRequest) {
 
 // Only run middleware on these paths
 export const config = {
-  matcher: ['/dashboard/:path*', '/admin/:path*', '/signin/:path*', '/login'],
+  matcher: ['/((?!_next|api|favicon.ico).*)'],
 };
