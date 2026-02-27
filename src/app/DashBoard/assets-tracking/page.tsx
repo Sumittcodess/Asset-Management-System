@@ -20,11 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 // Import your server actions (make sure the path is correct)
-import { fetchAssetsAction , createAssetAction } from "@/action/Assest.action";
-
-// ==========================================
-// TYPES & SCHEMAS
-// ==========================================
+import { fetchAssetsAction , createAssetAction } from "@/action/assest.action";
 
 // Based exactly on your provided JSON
 type FetchedAssetItem = {
