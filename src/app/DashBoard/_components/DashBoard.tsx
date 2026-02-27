@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 "use client"
 
 import React from "react"
@@ -19,8 +20,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress" // Assuming you have this, otherwise use the custom div logic used in projects
-import { SidebarTrigger } from "@/components/ui/sidebar"
+// import { Progress } from "@/components/ui/progress" // Assuming you have this, otherwise use the custom div logic used in projects
+// import { SidebarTrigger } from "@/components/ui/sidebar"
 
 // IMPORT DATA
 import { globalEmployees } from "@/Data/employee-details/employees"
