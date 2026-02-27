@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { useForm, Controller, SubmitHandler } from "react-hook-form"
-import { z } from "zod"
+import z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast, Toaster } from "sonner"
 
@@ -94,10 +94,11 @@ const staffSchema = z.object({
   user: z.object({
     firstName: z.string().min(1, "First name is required"),
     lastName: z.string().min(1, "Last name is required"),
-    email: z.string().email("Invalid email"),
+    email: z.string(),
+    // email: z.email("Invalid email"),
     phone: z.string().min(10, "Phone number is too short"),
     password: z.string().min(6, "Password must be at least 6 characters"),
-    userType: z.string().default("EMPLOYEE"),
+    userType: z.string(),
     permissions: z.array(z.string()).min(1, "At least one permission is required"), 
   }),
   employee: z.object({
@@ -167,7 +168,7 @@ export default function EmployeePage() {
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
       employee: {
-        dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
+        dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "", image: "",
         bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
         salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
         document: { pan_card: "", aadhar_card: "", passport: "", driving_licence: "", other_document: "" }

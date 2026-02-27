@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react"
 import { useForm, Controller, SubmitHandler } from "react-hook-form"
-import { z } from "zod"
-import { zodResolver } from "@hookform/resolvers/zod"
+import z from "zod"
+import { zodResolver } from '@hookform/resolvers/zod';
 import { toast, Toaster } from "sonner"
 
 import {
@@ -63,7 +63,7 @@ const assetSchema = z.object({
   status: z.string().min(1, "Required"),
   category: z.string().min(1, "Required"),
   description: z.string().optional(),
-  value: z.coerce.number().min(0, "Must be a positive number"), // coerce converts string to number
+  value: z.number().min(0, "Must be a positive number"), // coerce converts string to number
   ownership: z.object({
     ownedBy: z.string().min(1, "Required"),
     vendor: z.string().optional(),
