@@ -62,8 +62,6 @@ const items = [
 ]
 
 // const userData = userInfo()
-// console.log('User Info:', userData)
-
 
 export default function SideToggler() {
   const { isMobile, setOpenMobile } = useSidebar()

@@ -19,7 +19,6 @@ export async function fetchProjectsAction(page: number = 1, limit: number = 10) 
     const result = await axiosInstance.get(`/projects?page=${page}&limit=${limit}`, {
         headers: { 'Authorization': `Bearer ${token}` }
     });
-    console.log("Fetched Projects:", result); // Debug log
     return result.data || result;
   } catch (error: any) {
     return { success: false, message: 'Failed to fetch projects', data: null };
