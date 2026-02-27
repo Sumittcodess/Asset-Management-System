@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { getAccessCookie } from './login-cookies';
 
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -12,12 +11,10 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.response.use(
   (response) => {
-    console.log({response})
     // Automatically return the data object on success
     return response.data;
   },
   (error) => {
-    console.log('error',error.response)
     // Automatically format the error on failure
     if (error.response) {
       const message = error.response.data?.message || 'Invalid credentials';
