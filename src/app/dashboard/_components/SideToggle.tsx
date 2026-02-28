@@ -106,7 +106,12 @@ export default function SideToggler() {
                   tooltip={item.title}
                   className="data-[active=true]:bg-blue-50 data-[active=true]:text-blue-600 data-[active=true]:font-medium py-5"
                 >
-                  <Link href={item.url}>
+                  <Link href={item.url} 
+                  onClick={() => {
+                      if (isMobile) {
+                        setOpenMobile(false);
+                      }
+                    }}>
                     <item.icon className="!h-5 !w-5" />
                     <span className="text-base">{item.title}</span>
                   </Link>

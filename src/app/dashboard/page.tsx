@@ -1,6 +1,10 @@
-import DashBoard from './_components/DashBoard'
+import React from 'react'
+import Dashboard from './_components/DashBoard'
 
-export default function page() {
-  return <DashBoard />;
+function page() {
+  return (
+    <Dashboard />
+  )
 }
 
+export default page

@@ -1,4 +1,4 @@
-"use server"; 
+"use server";
 
 import { LoginFormType } from '@/schema/login-schema';
 import axiosInstance from '@/utils/axios';
@@ -9,7 +9,7 @@ interface AuthResponse {
   message: string;
   data?: {
     accessToken?: string;
-    access_token?: string; 
+    access_token?: string;
   };
 }
 
@@ -22,17 +22,17 @@ export async function loginAction(data: LoginFormType) {
       const token = result.data?.accessToken || result.data?.access_token;
 
       if (token) {
-        await setAccessCookie(token); 
+        await setAccessCookie(token);
       }
       return { success: true, message: result.message };
     } else {
       return { success: false, message: result.message || 'Something went wrong. Please try again.' };
     }
-    
+
   } catch (error: any) {
-    return { 
-        success: false, 
-        message: error.message || 'Something went wrong. Please try again.' 
+    return {
+      success: false,
+      message: error.message || 'Something went wrong. Please try again.'
     };
   }
 }

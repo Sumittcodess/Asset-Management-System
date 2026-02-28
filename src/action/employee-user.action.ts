@@ -11,9 +11,7 @@ export async function createEmployeeAction(data: any) {
             'Authorization': `Bearer ${token}`,
         }
     });
-
     return result;
-    
   } catch (error: any) {
 
     return { 
