@@ -123,30 +123,28 @@ export default function SideToggler() {
       </SidebarContent>
 
       <SidebarFooter className="border-t p-2">
-        {/* User Info Block */}
-        <div className="flex items-center gap-3 p-2 mb-1">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
-            <span className="font-semibold text-sm">SK</span>
-          </div>
-          <div className="flex flex-col overflow-hidden transition-all group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold text-slate-900">Sumit Soni</span>
-            <span className="text-xs text-slate-500">Administrator</span>
-          </div>
-        </div>
+  <div className="flex items-center gap-3 p-2">
+    
+    {/* 1. Avatar */}
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
+      <span className="font-semibold text-sm">SK</span>
+    </div>
+    {/* 2. User Details (flex-1 pushes the button to the right) */}
+    <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:hidden">
+      <span className="text-sm font-semibold text-slate-900 truncate">Sumit Soni</span>
+      <span className="text-xs text-slate-500 truncate">Administrator</span>
+    </div>
+    {/* 3. Logout Button */}
+    <SidebarMenuButton
+      onClick={handleLogout}
+      tooltip="Logout"
+      className="flex h-9 w-9 shrink-0 items-center justify-center p-0 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors group-data-[collapsible=icon]:hidden"
+    >
+      <LogOut className="h-5 w-5" />
+    </SidebarMenuButton>
 
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={handleLogout}
-              tooltip="Logout"
-              className="text-red-600 hover:bg-red-50 hover:text-red-700 py-5 transition-colors"
-            >
-              <LogOut className="!h-5 !w-5" />
-              <span className="text-base font-medium">Logout</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+  </div>
+</SidebarFooter>
     </Sidebar>
   )
 }
