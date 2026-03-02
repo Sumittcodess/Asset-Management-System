@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/sidebar"
 
 import { deleteAccessCookie } from "@/utils/login-cookies"
-// import { userInfo } from "@/api/api"
+import UserInfoAction from "@/action/UserInfoAction"
+
 
 const items = [
   {
@@ -61,14 +62,40 @@ const items = [
   },
 ]
 
-// const userData = userInfo()
+export interface UserProfile {
+  firstName: string;
+  lastName: string;
+  designation: string;
+}
 
 export default function SideToggler() {
   const { isMobile, setOpenMobile } = useSidebar()
   const pathname = usePathname()
-  const router = useRouter() // <--- 2. Added router for redirection
+  const router = useRouter()
 
-  // 3. Added Logout Handler
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await UserInfoAction();
+        if ('firstName' in response && response.firstName) {
+          // console.log("User Profile Data:", response._id);
+          setUserProfile({
+          firstName: response.firstName,
+          lastName: response.lastName,
+          designation: response.userType 
+        });
+      }
+      } catch (error) {
+        console.error("Failed to fetch user profile:", error);
+      }
+    }
+
+    fetchUserData();
+  }, [])
+
+
   const handleLogout = () => {
     deleteAccessCookie().then(() => {
       router.push('/signin');
@@ -77,6 +104,10 @@ export default function SideToggler() {
       router.push('/signin');
     });
   }
+
+  const initials = userProfile
+    ? `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase()
+    : "U"; 
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" >
@@ -106,7 +137,14 @@ export default function SideToggler() {
                   tooltip={item.title}
                   className="data-[active=true]:bg-blue-50 data-[active=true]:text-blue-600 data-[active=true]:font-medium py-5"
                 >
-                  <Link href={item.url}>
+                  <Link
+                    href={item.url}
+                    onClick={() => {
+                      if (isMobile) {
+                        setOpenMobile(false);
+                      }
+                    }}
+                  >
                     <item.icon className="!h-5 !w-5" />
                     <span className="text-base">{item.title}</span>
                   </Link>
@@ -118,29 +156,29 @@ export default function SideToggler() {
       </SidebarContent>
 
       <SidebarFooter className="border-t p-2">
-        {/* User Info Block */}
-        <div className="flex items-center gap-3 p-2 mb-1">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
-            <span className="font-semibold text-sm">SK</span>
-          </div>
-          <div className="flex flex-col overflow-hidden transition-all group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold text-slate-900">Sumit Soni</span>
-            <span className="text-xs text-slate-500">Administrator</span>
-          </div>
-        </div>
+        <div className="flex items-center gap-3 p-2">
 
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={handleLogout}
-              tooltip="Logout"
-              className="text-red-600 hover:bg-red-50 hover:text-red-700 py-5 transition-colors"
-            >
-              <LogOut className="!h-5 !w-5" />
-              <span className="text-base font-medium">Logout</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
+            <span className="font-semibold text-sm">{initials}</span>
+          </div>
+
+          <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:hidden">
+            <span className="text-sm font-semibold text-slate-900 truncate">
+              {userProfile ? `${userProfile.firstName} ${userProfile.lastName}` : "Loading..."}
+            </span>
+            <span className="text-xs text-slate-500 truncate capitalize">
+              {userProfile ? userProfile.designation.toLowerCase() : "..."}
+            </span>
+          </div>
+
+          <SidebarMenuButton
+            onClick={handleLogout}
+            tooltip="Logout"
+            className="flex h-9 w-9 shrink-0 items-center justify-center p-0 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors group-data-[collapsible=icon]:hidden">
+            <LogOut className="h-5 w-5" />
+          </SidebarMenuButton>
+
+        </div>
       </SidebarFooter>
     </Sidebar>
   )

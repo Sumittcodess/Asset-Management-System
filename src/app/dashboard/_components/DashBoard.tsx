@@ -28,8 +28,7 @@ import { globalEmployees } from "@/Data/employee-details/employees"
 import { globalProjects } from "@/Data/Project-Detail/Projects"
 import { globalAssets } from "@/Data/Asset/assets"
 
-export default function DashboardOverview() {
-  
+export default function Dashboard() {
   // --- REAL-TIME CALCULATIONS ---
 
   // 1. Employee Stats

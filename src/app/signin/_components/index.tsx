@@ -19,7 +19,7 @@ export default function Index() {
 
             {/* Right Side - Form */}
             <div className="w-full lg:w-1/2 flex items-center justify-center p-6 bg-[#f5f6fa]">
-                <div className="w-full max-w-md rounded-3xl  p-10">
+                <div className="w-full max-w-md rounded-3xl md:p-10 p-5">
 
                     {/* Header */}
                     <div className="text-center mb-4">
@@ -32,7 +32,7 @@ export default function Index() {
                     <Form />
 
                     {/* Social Login */}
-                    <div className="mt-8">
+                    {/* <div className="mt-8">
                         <div className="relative flex py-2 items-center">
                             <div className="flex-grow border-t border-gray-200"></div>
                             <span className="flex-shrink-0 mx-4 text-gray-400 text-xs uppercase">Or login with</span>
@@ -41,7 +41,7 @@ export default function Index() {
 
                         <Button />
 
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </div>
