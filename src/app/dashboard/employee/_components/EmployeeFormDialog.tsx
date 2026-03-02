@@ -44,7 +44,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
       employee: {
-        dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "", image: "",
+        dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
         bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
         salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
         document: { pan_card: "", aadhar_card: "", passport: "", driving_licence: "", other_document: "" }
@@ -121,6 +121,12 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
 
   const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
     try {
+      data.employee.document = {
+      ...data.employee.document,
+      ...documents,
+    };
+
+    console.log("Final Data:", data);
       const response = (await createEmployeeAction(data)) as ActionResponse;
       if (response?.success) {
         toast.success("Staff member added successfully!");
