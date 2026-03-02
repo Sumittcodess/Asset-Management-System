@@ -16,7 +16,7 @@ export async function uploadFileSubmitAction(formData: FormData) {
     const result = await axiosInstance.post('/upload', formData, {
       headers: {
         'Authorization': `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data', // Axios usually handles the boundary automatically, but it's safe to declare
+        'Content-Type': 'multipart/form-data', 
       }
     }) as UploadResponse;
 

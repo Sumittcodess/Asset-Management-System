@@ -1,4 +1,4 @@
-// middleware.ts (in your root or src folder)
+
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
