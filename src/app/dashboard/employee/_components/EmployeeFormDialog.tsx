@@ -126,7 +126,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
       ...documents,
     };
 
-    console.log("Final Data:", data);
+    // console.log("Final Data:", data);
       const response = (await createEmployeeAction(data)) as ActionResponse;
       if (response?.success) {
         toast.success("Staff member added successfully!");
