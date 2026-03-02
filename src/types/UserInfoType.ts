@@ -12,10 +12,20 @@ export interface UserProfileData {
 }
 
 
-export interface UserInfoAPIResponse {
-  success: boolean;
-  data: UserProfileData;
-  message?: string;
+export type UserInfoAPIResponse = UserProfileData | IAPIErrorResponse;
+
+
+// export type UserInfoAPIResponse = IAPISuccessResponse<UserProfileData> | IAPIErrorResponse;
+
+export interface IAPISuccessResponse<T> {
+  success: true;
+  data: T;
+  message: string;
+}
+
+export interface IAPIErrorResponse {
+  success: false;
+  message: string;
 }
 
 

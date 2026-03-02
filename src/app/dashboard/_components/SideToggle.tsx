@@ -79,8 +79,7 @@ export default function SideToggler() {
     const fetchUserData = async () => {
       try {
         const response = await UserInfoAction();
-        // console.log("User Info Action Response in Component:", response);
-        if (response) {
+        if ('firstName' in response && response.firstName) {
           // console.log("User Profile Data:", response._id);
           setUserProfile({
           firstName: response.firstName,
@@ -88,7 +87,6 @@ export default function SideToggler() {
           designation: response.userType 
         });
       }
-      return response;
       } catch (error) {
         console.error("Failed to fetch user profile:", error);
       }

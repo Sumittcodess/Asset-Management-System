@@ -6,10 +6,9 @@ import { getAccessCookie } from '@/utils/login-cookies';
 import { cookies } from 'next/headers';
 
 
-export async function UserInfoAction() {
-  try {
+export default async function UserInfoAction(): Promise<UserInfoAPIResponse> {
     const token = await getAccessCookie();
-    const response = await axiosInstance.get<UserInfoAPIResponse>(
+      const { data } = await axiosInstance.get(
       '/user',
       {
         headers: {
@@ -17,26 +16,6 @@ export async function UserInfoAction() {
         }
       }
     );
-    if(response?.data){
-      console.log("User Info API Response:", response.data)
-      return response.data;
-    }else{
-      console.error("Error fetching user profile:");
-      return {
-        success: false,
-        message: 'Failed to fetch user profile.',
-        data: null
-      };
-    }
-}catch
-  (error: any) { 
-    console.error("User Info Action Error:", error.message);
-    return {
-      success: false,
-      message: error.message || 'Failed to fetch user info.',
-      data: null
-    };
-  }
+    console.log('response.data: ', data);
+    return data;
 }
-
-export default UserInfoAction;
