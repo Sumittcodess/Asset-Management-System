@@ -1,6 +1,6 @@
 "use server";
 
-import { LoginFormType } from '@/schema/login-schema';
+import { LoginFormType } from '@/validation/LoginSchema';
 import axiosInstance from '@/utils/axios';
 import { setAccessCookie } from '@/utils/login-cookies';
 

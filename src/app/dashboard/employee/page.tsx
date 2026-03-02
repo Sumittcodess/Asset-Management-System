@@ -5,26 +5,31 @@ import { toast, Toaster } from "sonner"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
-import { fetchEmployeesAction } from "@/action/employee-user.action"
-import { fetchPermissionsAction } from "@/action/permission.action"
+import { fetchEmployeesAction } from "@/action/EmployeeUserAction"
+import { fetchPermissionsAction } from "@/action/PermissionAction"
 import EmployeeFormDialog from "./_components/EmployeeFormDialog"
 import EmployeeTable from "./_components/EmployeeTable"
 import EmployeePagination from "./_components/EmployeePagination"
 import EmployeeViewDialog from "./_components/EmployeeViewDialog"
+import { MetaData } from "@/types/UniversalType"
+import { FetchedEmployeeItem, PermissionsData } from "@/types/EmployeeType"
 
 export default function EmployeePage() {
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
-  const [meta, setMeta] = useState<any>(null);
+  
+  const [meta, setMeta] = useState<MetaData | null>(null);
 
-  const [employeeList, setEmployeeList] = useState<any[]>([])
-  const [permissionsMap, setPermissionsMap] = useState<any>({})
+  const [employeeList, setEmployeeList] = useState<FetchedEmployeeItem[]>([])
+  
+  const [permissionsMap, setPermissionsMap] = useState<PermissionsData>({})
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [filterType, setFilterType] = useState<string>("all")
 
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
-  const [selectedEmployee, setSelectedEmployee] = useState<any | null>(null)
+  
+  const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null)
 
   const fetchEmployees = async (currentPage: number) => {
     try {
@@ -118,7 +123,8 @@ export default function EmployeePage() {
         <EmployeeTable 
             isLoading={isLoading} 
             filteredEmployees={filteredEmployees} 
-            onView={(emp: any) => { setSelectedEmployee(emp); setIsViewDialogOpen(true); }} 
+            // FIXED: Typed 'emp' as 'FetchedEmployeeItem' instead of 'any'
+            onView={(emp: FetchedEmployeeItem) => { setSelectedEmployee(emp); setIsViewDialogOpen(true); }} 
             getInitials={getInitials} 
         />
         <EmployeePagination 

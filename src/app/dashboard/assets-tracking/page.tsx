@@ -6,23 +6,30 @@ import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 // Import Server Actions
-import { fetchAssetsAction } from "@/action/assest.action"
+import { fetchAssetsAction } from "@/action/AssestAction"
+
+// Import Types
+import { MetaData } from "@/types/UniversalType"
+// Import Components
 import AssetViewDialog from "./_components/AssetViewDialog"
 import AssetTable from "./_components/AssetTable"
 import AssetPagination from "./_components/AssetPagination"
 import AssetFormDialog from "./_components/AssetFormDialog"
+import { FetchedAssetItem } from "@/types/AssestType"
 
 export default function AssetsPage() {
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
-  const [meta, setMeta] = useState<any>(null);
+  
+  const [meta, setMeta] = useState<MetaData | null>(null);
 
-  const [assets, setAssets] = useState<any[]>([])
+  const [assets, setAssets] = useState<FetchedAssetItem[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [searchQuery, setSearchQuery] = useState("")
+  const [searchQuery, setSearchQuery] = useState<string>("")
 
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
-  const [selectedAsset, setSelectedAsset] = useState<any | null>(null)
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
+  
+  const [selectedAsset, setSelectedAsset] = useState<FetchedAssetItem | null>(null)
 
   const fetchAssets = async (currentPage: number) => {
     try {
@@ -96,7 +103,8 @@ export default function AssetsPage() {
         <AssetTable 
             isLoading={isLoading} 
             filteredAssets={filteredAssets} 
-            onView={(asset: any) => { setSelectedAsset(asset); setIsViewDialogOpen(true); }} 
+            // FIXED: Typed asset as 'FetchedAssetItem'
+            onView={(asset: FetchedAssetItem) => { setSelectedAsset(asset); setIsViewDialogOpen(true); }} 
         />
         <AssetPagination 
             isLoading={isLoading} 

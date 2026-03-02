@@ -13,29 +13,15 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-import { createAssetAction } from "@/action/assest.action"
-
-const assetSchema = z.object({
-  name: z.string().min(1, "Required"),
-  code: z.string().min(1, "Required"),
-  type: z.string().min(1, "Required"),
-  status: z.string().min(1, "Required"),
-  category: z.string().min(1, "Required"),
-  description: z.string().optional(),
-  value: z.number().min(0, "Must be a positive number"),
-  ownership: z.object({
-    ownedBy: z.string().min(1, "Required"),
-    vendor: z.string().optional(),
-  }),
-  siteId: z.string().optional(),
-})
-
-type AssetFormValues = z.infer<typeof assetSchema>
+import { createAssetAction } from "@/action/AssestAction"
+import { assetSchema } from "@/validation/AssestFormSc"
+import { AssetFormType } from "@/types/AssestType"
+import { ActionResponse } from "@/types/UniversalType"
 
 export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<AssetFormValues>({
+  const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<AssetFormType>({
     resolver: zodResolver(assetSchema),
     defaultValues: {
       name: "Bosch Rotary Hammer",
@@ -50,14 +36,14 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
     }
   })
 
-  const onSubmit: SubmitHandler<AssetFormValues> = async (data) => {
+  const onSubmit: SubmitHandler<AssetFormType> = async (data) => {
     try {
       const payload = { ...data };
       if (!payload.siteId || payload.siteId.trim() === "") {
         delete payload.siteId;
       }
 
-      const response = await createAssetAction(payload) as any;
+      const response = await createAssetAction(payload) as ActionResponse;
       console.log("Create Asset Response:", response);
       if (response?.success === false) {
         toast.error(response?.message || "Failed to add asset.");
@@ -94,21 +80,33 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
             <div className="space-y-4">
               <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. Asset Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="grid gap-2 md:col-span-2">
-                  <div className="flex items-center gap-1"><Label>Asset Name</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="Ex: Bosch Rotary Hammer" {...register("name")} className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                
+                <div className="flex flex-col gap-1 md:col-span-2">
+                  <div className="flex items-center gap-1">
+                    <Label>Asset Name</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
+                  <Input placeholder="Ex: Bosch Rotary Hammer" {...register("name")} className={errors.name ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  {errors.name && <span className="text-[11px] font-medium text-red-500">{errors.name.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Asset Code</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="Ex: AST-DRL-001" {...register("code")} className={errors.code ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Asset Code</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
+                  <Input placeholder="Ex: AST-DRL-001" {...register("code")} className={errors.code ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  {errors.code && <span className="text-[11px] font-medium text-red-500">{errors.code.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Asset Type</Label><span className="text-red-500">*</span></div>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Asset Type</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
                   <Controller control={control} name="type" render={({ field }) => (
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className={errors.type ? "border-red-500" : ""}><SelectValue placeholder="Select Type" /></SelectTrigger>
+                      <SelectTrigger className={errors.type ? "border-red-400 focus-visible:ring-red-400" : ""}><SelectValue placeholder="Select Type" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="tool">Tool</SelectItem>
                         <SelectItem value="machinery">Machinery</SelectItem>
@@ -117,18 +115,26 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                       </SelectContent>
                     </Select>
                   )} />
+                  {errors.type && <span className="text-[11px] font-medium text-red-500">{errors.type.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Category</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="Ex: drilling" {...register("category")} className={errors.category ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Category</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
+                  <Input placeholder="Ex: drilling" {...register("category")} className={errors.category ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  {errors.category && <span className="text-[11px] font-medium text-red-500">{errors.category.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Status</Label><span className="text-red-500">*</span></div>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Status</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
                   <Controller control={control} name="status" render={({ field }) => (
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className={errors.status ? "border-red-500" : ""}><SelectValue placeholder="Select Status" /></SelectTrigger>
+                      <SelectTrigger className={errors.status ? "border-red-400 focus-visible:ring-red-400" : ""}><SelectValue placeholder="Select Status" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="available">Available</SelectItem>
                         <SelectItem value="in_use">In Use</SelectItem>
@@ -137,9 +143,10 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                       </SelectContent>
                     </Select>
                   )} />
+                  {errors.status && <span className="text-[11px] font-medium text-red-500">{errors.status.message}</span>}
                 </div>
 
-                <div className="grid gap-2 md:col-span-2">
+                <div className="flex flex-col gap-1 md:col-span-2">
                   <Label>Description</Label>
                   <textarea
                     rows={2}
@@ -147,6 +154,7 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                     {...register("description")}
                     className="flex min-h-[60px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
                   />
+                  {errors.description && <span className="text-[11px] font-medium text-red-500">{errors.description.message}</span>}
                 </div>
               </div>
             </div>
@@ -155,21 +163,32 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
             <div className="space-y-4 border-t pt-4">
               <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Operational Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Project Site ID</Label></div>
-                  <Input placeholder="Ex: 64f12c9... (Optional)" {...register("siteId")} className={errors.siteId ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Project Site ID</Label>
+                  </div>
+                  <Input placeholder="Ex: 64f12c9... (Optional)" {...register("siteId")} className={errors.siteId ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  {errors.siteId && <span className="text-[11px] font-medium text-red-500">{errors.siteId.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Asset Value (SAR)</Label><span className="text-red-500">*</span></div>
-                  <Input type="number" placeholder="25000" {...register("value", { valueAsNumber: true })} className={errors.value ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Asset Value (SAR)</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
+                  <Input type="number" placeholder="25000" {...register("value", { valueAsNumber: true })} className={errors.value ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  {errors.value && <span className="text-[11px] font-medium text-red-500">{errors.value.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1"><Label>Owned By</Label><span className="text-red-500">*</span></div>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <Label>Owned By</Label>
+                    <span className="text-red-500">*</span>
+                  </div>
                   <Controller control={control} name="ownership.ownedBy" render={({ field }) => (
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className={errors.ownership?.ownedBy ? "border-red-500" : ""}><SelectValue placeholder="Ownership" /></SelectTrigger>
+                      <SelectTrigger className={errors.ownership?.ownedBy ? "border-red-400 focus-visible:ring-red-400" : ""}><SelectValue placeholder="Ownership" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="company">Company</SelectItem>
                         <SelectItem value="rented">Rented / Leased</SelectItem>
@@ -177,12 +196,15 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                       </SelectContent>
                     </Select>
                   )} />
+                  {errors.ownership?.ownedBy && <span className="text-[11px] font-medium text-red-500">{errors.ownership.ownedBy.message}</span>}
                 </div>
 
-                <div className="grid gap-2">
+                <div className="flex flex-col gap-1">
                   <Label>Vendor / Supplier</Label>
-                  <Input placeholder="Vendor name (Optional)" {...register("ownership.vendor")} />
+                  <Input placeholder="Vendor name (Optional)" {...register("ownership.vendor")} className={errors.ownership?.vendor ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  {errors.ownership?.vendor && <span className="text-[11px] font-medium text-red-500">{errors.ownership.vendor.message}</span>}
                 </div>
+
               </div>
             </div>
 

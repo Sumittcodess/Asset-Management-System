@@ -4,8 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from 'next/navigation';
 import { Toaster, toast } from 'sonner';
-import loginSchema, { LoginFormType } from '@/schema/login-schema';
-import { loginAction } from '@/action/login.action';
+import loginSchema, { LoginFormType } from '@/validation/LoginSchema';
+import { loginAction } from '@/action/LoginAction';
 
 function Form() {
     const router = useRouter();

@@ -2,6 +2,7 @@ import React from "react"
 import { Wrench, Tag, MapPin, Building } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FetchedAssetItem } from "@/types/AssestType"
 
 const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
   <div className="flex flex-col gap-1">
@@ -10,7 +11,13 @@ const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode })
   </div>
 )
 
-export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: any) {
+interface AssetViewDialogProps {
+  selectedAsset: FetchedAssetItem | null;
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+}
+
+export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: AssetViewDialogProps) {
   if (!selectedAsset) return null;
 
   return (

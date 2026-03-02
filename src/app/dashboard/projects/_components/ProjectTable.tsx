@@ -3,8 +3,18 @@ import { Briefcase, Clock } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FetchedProjectItem } from "@/types/ProjectType"
 
-export default function ProjectTable({ isLoading, filteredProjects, onView, formatDate }: any) {
+
+interface ProjectTableProps {
+  isLoading: boolean;
+  filteredProjects: FetchedProjectItem[];
+  onView: (project: FetchedProjectItem) => void;
+  formatDate: (dateString?: string) => string;
+}
+
+
+export default function ProjectTable({ isLoading, filteredProjects, onView, formatDate }: ProjectTableProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-t-xl shadow-sm overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
@@ -25,7 +35,8 @@ export default function ProjectTable({ isLoading, filteredProjects, onView, form
                 <TableCell colSpan={6} className="h-32 text-center text-slate-500">Loading projects...</TableCell>
               </TableRow>
             ) : filteredProjects.length > 0 ? (
-              filteredProjects.map((item: any) => (
+              // FIXED: typed 'item' properly
+              filteredProjects.map((item: FetchedProjectItem) => (
                 <TableRow key={item._id} className="hover:bg-slate-50/50 border-b border-slate-100 transition-colors">
                   
                   {/* Project Info */}

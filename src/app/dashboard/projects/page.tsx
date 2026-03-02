@@ -6,14 +6,15 @@ import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 // Import Server Actions 
-import { fetchProjectsAction } from "@/action/project.action"
-import { FetchedProjectItem, MetaData } from "@/types/types"
+import { fetchProjectsAction } from "@/action/ProjectAction"
 
 // Import Components
 import ProjectFormDialog from "./_components/ProjectFormDialog"
 import ProjectTable from "./_components/ProjectTable"
 import ProjectPagination from "./_components/ProjectPagination"
 import ProjectViewDialog from "./_components/ProjectViewDialog"
+import { MetaData } from "@/types/UniversalType"
+import { FetchedProjectItem } from "@/types/ProjectType"
 
 export default function ProjectsPage() {
   const [page, setPage] = useState<number>(1);

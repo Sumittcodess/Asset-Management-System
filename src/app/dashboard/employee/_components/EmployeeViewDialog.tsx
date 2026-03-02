@@ -2,6 +2,7 @@ import React from "react"
 import { Briefcase, User, Banknote, CreditCard, FileText, ShieldCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FetchedEmployeeItem } from "@/types/EmployeeType"
 
 const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
   <div className="flex flex-col gap-1">
@@ -10,7 +11,17 @@ const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode })
   </div>
 )
 
-export default function EmployeeViewDialog({ selectedEmployee, isOpen, onOpenChange, formatDate, getInitials }: any) {
+
+interface EmployeeViewDialogProps {
+  selectedEmployee: FetchedEmployeeItem | null;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  formatDate: (dateString?: string) => string;
+  getInitials: (first?: string, last?: string) => string;
+}
+
+
+export default function EmployeeViewDialog({ selectedEmployee, isOpen, onOpenChange, formatDate, getInitials }: EmployeeViewDialogProps) {
   if (!selectedEmployee) return null;
 
   return (

@@ -2,6 +2,8 @@ import React from "react"
 import { Briefcase, Building, Calendar, Users, MapPin } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FetchedProjectItem } from "@/types/ProjectType"
+
 
 const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
   <div className="flex flex-col gap-1">
@@ -10,7 +12,16 @@ const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode })
   </div>
 )
 
-export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, formatDate }: any) {
+
+interface ProjectViewDialogProps {
+  selectedProject: FetchedProjectItem | null;
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+  formatDate: (dateString?: string) => string;
+}
+
+
+export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, formatDate }: ProjectViewDialogProps) {
   if (!selectedProject) return null;
 
   return (

@@ -3,8 +3,15 @@ import { Wrench } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FetchedAssetItem } from "@/types/AssestType"
 
-export default function AssetTable({ isLoading, filteredAssets, onView }: any) {
+interface AssetTableProps {
+  isLoading: boolean;
+  filteredAssets: FetchedAssetItem[];
+  onView: (asset: FetchedAssetItem) => void;
+}
+
+export default function AssetTable({ isLoading, filteredAssets, onView }: AssetTableProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-t-xl shadow-sm overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
@@ -22,7 +29,8 @@ export default function AssetTable({ isLoading, filteredAssets, onView }: any) {
             {isLoading ? (
               <TableRow><TableCell colSpan={5} className="h-32 text-center text-slate-500">Loading assets...</TableCell></TableRow>
             ) : filteredAssets.length > 0 ? (
-              filteredAssets.map((item: any) => (
+              // FIXED: typed 'item' properly
+              filteredAssets.map((item: FetchedAssetItem) => (
                 <TableRow key={item._id || item.code} className="hover:bg-slate-50/50 border-b border-slate-100 transition-colors">
                   <TableCell className="py-4">
                     <div className="flex items-center gap-3">
@@ -49,7 +57,7 @@ export default function AssetTable({ isLoading, filteredAssets, onView }: any) {
                   </TableCell>
                   <TableCell className="py-4 align-top pt-5">
                     <span className="font-semibold text-slate-700 text-[14px] whitespace-nowrap">
-                      {Number(item.value || 0).toLocaleString()}
+                      SAR {Number(item.value || 0).toLocaleString()}
                     </span>
                   </TableCell>
                   <TableCell className="py-4 text-right align-top pt-4">

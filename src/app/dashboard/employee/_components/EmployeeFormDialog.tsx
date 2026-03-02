@@ -13,55 +13,20 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-import { createEmployeeAction } from "@/action/employee-user.action"
-import { uploadFileSubmitAction, updateFileSubmitAction, deleteFileAction } from "@/action/upload.action"
+import { createEmployeeAction } from "@/action/EmployeeUserAction"
+import { uploadFileSubmitAction, updateFileSubmitAction, deleteFileAction } from "@/action/UploadAction"
+import { EmployeeSchema } from "@/validation/EmployeeFormSchema"
+import { PermissionsData } from "@/types/EmployeeType"
+import { ActionResponse } from "@/types/UniversalType"
 
-const staffSchema = z.object({
-  user: z.object({
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
-    email: z.string(),
-    phone: z.string().min(10, "Phone number is too short"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    userType: z.string(),
-    permissions: z.array(z.string()).min(1, "At least one permission is required"), 
-  }),
-  employee: z.object({
-    image: z.string().optional(),
-    dateOfBirth: z.string().min(1, "Required"), 
-    gender: z.string().min(1, "Required"),      
-    designation: z.string().min(1, "Required"), 
-    dateOfJoining: z.string().min(1, "Required"),
-    bankDetails: z.object({
-      account_holder_name: z.string().min(1, "Required"), 
-      account_number: z.string().min(1, "Required"),      
-      ifsc: z.string().min(1, "Required").max(11, "IFSC code must be 11 characters"), 
-      account_type: z.string().min(1, "Required")         
-    }),
-    salary: z.object({
-      basic_salary: z.string().min(1, "Required"), 
-      hra: z.string().min(1, "Required"),          
-      da: z.string().min(1, "Required"),           
-      special_allowance: z.string().optional(),
-      ta: z.string().optional(),
-      medical_allowance: z.string().optional(),
-      epf: z.string().optional(),
-      pt: z.string().optional(),
-      tds: z.string().optional()
-    }),
-    document: z.object({
-      pan_card: z.string().min(1, "Required"),    
-      aadhar_card: z.string().min(1, "Required"), 
-      passport: z.string().optional(),
-      driving_licence: z.string().optional(),
-      other_document: z.string().optional()
-    }),
-  }),
-})
+type StaffFormValues = z.infer<typeof EmployeeSchema>
 
-type StaffFormValues = z.infer<typeof staffSchema>
+interface EmployeeFormDialogProps {
+  onSuccess: () => void;
+  permissionsMap: PermissionsData;
+}
 
-export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSuccess: () => void, permissionsMap: Record<string, string[]> }) {
+export default function EmployeeFormDialog({ onSuccess, permissionsMap }: EmployeeFormDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [uploading, setUploading] = useState<string | null>(null)
@@ -75,7 +40,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
   });
 
   const { register, handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
-    resolver: zodResolver(staffSchema),
+    resolver: zodResolver(EmployeeSchema),
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
       employee: {
@@ -156,7 +121,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
 
   const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
     try {
-      const response = (await createEmployeeAction(data)) as any;
+      const response = (await createEmployeeAction(data)) as ActionResponse;
       if (response?.success) {
         toast.success("Staff member added successfully!");
         setIsOpen(false);
@@ -205,36 +170,40 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. User Details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>First Name</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="First Name" {...register("user.firstName")} className={errors.user?.firstName ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.user?.firstName && <span className="text-[11px] font-medium text-red-500">{errors.user.firstName.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Last Name</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="Last Name" {...register("user.lastName")} className={errors.user?.lastName ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="Last Name" {...register("user.lastName")} className={errors.user?.lastName ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.user?.lastName && <span className="text-[11px] font-medium text-red-500">{errors.user.lastName.message}</span>}
                     </div>
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <div className="flex items-center gap-1">
                         <Label>Email</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="Email Address" type="email" {...register("user.email")} className={errors.user?.email ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.user?.email && <span className="text-[11px] font-medium text-red-500">{errors.user.email.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Phone</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="Phone Number" {...register("user.phone")} className={errors.user?.phone ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.user?.phone && <span className="text-[11px] font-medium text-red-500">{errors.user.phone.message}</span>}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Password</Label>
                         <span className="text-red-500">*</span>
@@ -244,7 +213,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                           placeholder="Create a Password"
                           type={showPassword ? "text" : "password"}
                           {...register("user.password")}
-                          className={errors.user?.password ? "border-red-500 focus-visible:ring-red-500 pr-10" : "pr-10"}
+                          className={errors.user?.password ? "border-red-400 focus-visible:ring-red-400 pr-10" : "pr-10"}
                         />
                         <button
                           type="button"
@@ -254,9 +223,10 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
+                      {errors.user?.password && <span className="text-[11px] font-medium text-red-500">{errors.user.password.message}</span>}
                     </div>
 
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <Label>User Type</Label>
                       <Input
                         {...register("user.userType")}
@@ -271,14 +241,15 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Employment Info</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <div className="flex items-center gap-1">
                         <Label>Designation</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="Designation / Role" {...register("employee.designation")} className={errors.employee?.designation ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="Designation / Role" {...register("employee.designation")} className={errors.employee?.designation ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.designation && <span className="text-[11px] font-medium text-red-500">{errors.employee.designation.message}</span>}
                     </div>
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <div className="flex items-center gap-1">
                         <Label>Gender</Label>
                         <span className="text-red-500">*</span>
@@ -288,25 +259,28 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                         name="employee.gender"
                         render={({ field }) => (
                           <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger className={errors.employee?.gender ? "border-red-500 focus-visible:ring-red-500" : ""}><SelectValue placeholder="Select Gender" /></SelectTrigger>
+                            <SelectTrigger className={errors.employee?.gender ? "border-red-400 focus-visible:ring-red-400" : ""}><SelectValue placeholder="Select Gender" /></SelectTrigger>
                             <SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent>
                           </Select>
                         )}
                       />
+                      {errors.employee?.gender && <span className="text-[11px] font-medium text-red-500">{errors.employee.gender.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Date of Birth</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input type="date" {...register("employee.dateOfBirth")} className={errors.employee?.dateOfBirth ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input type="date" {...register("employee.dateOfBirth")} className={errors.employee?.dateOfBirth ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.dateOfBirth && <span className="text-[11px] font-medium text-red-500">{errors.employee.dateOfBirth.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Date of Joining</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input type="date" {...register("employee.dateOfJoining")} className={errors.employee?.dateOfJoining ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input type="date" {...register("employee.dateOfJoining")} className={errors.employee?.dateOfJoining ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.dateOfJoining && <span className="text-[11px] font-medium text-red-500">{errors.employee.dateOfJoining.message}</span>}
                     </div>
                   </div>
                 </div>
@@ -315,28 +289,31 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">3. Bank Details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <div className="flex items-center gap-1">
                         <Label>Account Holder Name</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="Account Holder Name" {...register("employee.bankDetails.account_holder_name")} className={errors.employee?.bankDetails?.account_holder_name ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="Account Holder Name" {...register("employee.bankDetails.account_holder_name")} className={errors.employee?.bankDetails?.account_holder_name ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.bankDetails?.account_holder_name && <span className="text-[11px] font-medium text-red-500">{errors.employee.bankDetails.account_holder_name.message}</span>}
                     </div>
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <div className="flex items-center gap-1">
                         <Label>Account Number</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="Account Number" {...register("employee.bankDetails.account_number")} className={errors.employee?.bankDetails?.account_number ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="Account Number" {...register("employee.bankDetails.account_number")} className={errors.employee?.bankDetails?.account_number ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.bankDetails?.account_number && <span className="text-[11px] font-medium text-red-500">{errors.employee.bankDetails.account_number.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>IFSC Code</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input placeholder="IFSC Code" {...register("employee.bankDetails.ifsc")} className={errors.employee?.bankDetails?.ifsc ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input placeholder="IFSC Code" {...register("employee.bankDetails.ifsc")} className={errors.employee?.bankDetails?.ifsc ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.bankDetails?.ifsc && <span className="text-[11px] font-medium text-red-500">{errors.employee.bankDetails.ifsc.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Account Type</Label>
                         <span className="text-red-500">*</span>
@@ -346,11 +323,12 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                         name="employee.bankDetails.account_type"
                         render={({ field }) => (
                           <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger className={errors.employee?.bankDetails?.account_type ? "border-red-500 focus-visible:ring-red-500" : ""}><SelectValue placeholder="Select Type" /></SelectTrigger>
+                            <SelectTrigger className={errors.employee?.bankDetails?.account_type ? "border-red-400 focus-visible:ring-red-400" : ""}><SelectValue placeholder="Select Type" /></SelectTrigger>
                             <SelectContent><SelectItem value="Savings">Savings</SelectItem><SelectItem value="Current">Current</SelectItem><SelectItem value="Salary">Salary</SelectItem></SelectContent>
                           </Select>
                         )}
                       />
+                      {errors.employee?.bankDetails?.account_type && <span className="text-[11px] font-medium text-red-500">{errors.employee.bankDetails.account_type.message}</span>}
                     </div>
                   </div>
                 </div>
@@ -359,34 +337,37 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">4. Salary Structure</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Basic Salary</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} className={errors.employee?.salary?.basic_salary ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input type="number" placeholder="Basic Amount" {...register("employee.salary.basic_salary")} className={errors.employee?.salary?.basic_salary ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.salary?.basic_salary && <span className="text-[11px] font-medium text-red-500">{errors.employee.salary.basic_salary.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>House Rent Allowance</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} className={errors.employee?.salary?.hra ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input type="number" placeholder="HRA Amount" {...register("employee.salary.hra")} className={errors.employee?.salary?.hra ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.salary?.hra && <span className="text-[11px] font-medium text-red-500">{errors.employee.salary.hra.message}</span>}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Dear Allowance</Label>
                         <span className="text-red-500">*</span>
                       </div>
-                      <Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} className={errors.employee?.salary?.da ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                      <Input type="number" placeholder="DA Amount" {...register("employee.salary.da")} className={errors.employee?.salary?.da ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                      {errors.employee?.salary?.da && <span className="text-[11px] font-medium text-red-500">{errors.employee.salary.da.message}</span>}
                     </div>
 
-                    <div className="grid gap-2"><Label>Special Allowance</Label><Input type="number" placeholder="Optional" {...register("employee.salary.special_allowance")} /></div>
-                    <div className="grid gap-2"><Label>Travelling Allowance</Label><Input type="number" placeholder="Optional" {...register("employee.salary.ta")} /></div>
-                    <div className="grid gap-2"><Label>Medical</Label><Input type="number" placeholder="Optional" {...register("employee.salary.medical_allowance")} /></div>
-                    <div className="grid gap-2"><Label>Employee Provident Fund</Label><Input type="number" placeholder="Optional" {...register("employee.salary.epf")} /></div>
-                    <div className="grid gap-2"><Label>Property Tax</Label><Input type="number" placeholder="Optional" {...register("employee.salary.pt")} /></div>
-                    <div className="grid gap-2"><Label>Tax Deducted at Source</Label><Input type="text" placeholder="Optional" {...register("employee.salary.tds")} /></div>
+                    <div className="flex flex-col gap-1"><Label>Special Allowance</Label><Input type="number" placeholder="Optional" {...register("employee.salary.special_allowance")} /></div>
+                    <div className="flex flex-col gap-1"><Label>Travelling Allowance</Label><Input type="number" placeholder="Optional" {...register("employee.salary.ta")} /></div>
+                    <div className="flex flex-col gap-1"><Label>Medical</Label><Input type="number" placeholder="Optional" {...register("employee.salary.medical_allowance")} /></div>
+                    <div className="flex flex-col gap-1"><Label>Employee Provident Fund</Label><Input type="number" placeholder="Optional" {...register("employee.salary.epf")} /></div>
+                    <div className="flex flex-col gap-1"><Label>Property Tax</Label><Input type="number" placeholder="Optional" {...register("employee.salary.pt")} /></div>
+                    <div className="flex flex-col gap-1"><Label>Tax Deducted at Source</Label><Input type="text" placeholder="Optional" {...register("employee.salary.tds")} /></div>
                   </div>
                 </div>
 
@@ -394,13 +375,13 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">5. Documents</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>PAN Card</Label>
                         <span className="text-red-500">*</span>
                       </div>
                       {!documents.pan_card && (
-                        <Input type="file" onChange={(e) => handleFileUpload(e, "pan_card")} className={errors.employee?.document?.pan_card ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                        <Input type="file" onChange={(e) => handleFileUpload(e, "pan_card")} className={errors.employee?.document?.pan_card ? "border-red-400 focus-visible:ring-red-400" : ""} />
                       )}
                       {uploading === "pan_card" && <p className="text-sm text-blue-500">Uploading...</p>}
                       {documents.pan_card && (
@@ -410,15 +391,16 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                           <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 font-bold ml-3 mr-1">✕</button>
                         </div>
                       )}
+                      {errors.employee?.document?.pan_card && <span className="text-[11px] font-medium text-red-500">{errors.employee.document.pan_card.message}</span>}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <Label>Aadhar Card</Label>
                         <span className="text-red-500">*</span>
                       </div>
                       {!documents.aadhar_card && (
-                        <Input type="file" onChange={(e) => handleFileUpload(e, "aadhar_card")} className={errors.employee?.document?.aadhar_card ? "border-red-500 focus-visible:ring-red-500" : ""} />
+                        <Input type="file" onChange={(e) => handleFileUpload(e, "aadhar_card")} className={errors.employee?.document?.aadhar_card ? "border-red-400 focus-visible:ring-red-400" : ""} />
                       )}
                       {uploading === "aadhar_card" && <p className="text-sm text-blue-500">Uploading...</p>}
                       {documents.aadhar_card && (
@@ -428,9 +410,10 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                           <button type="button" onClick={() => handleDeleteFile("aadhar_card")} className="text-red-500 font-bold ml-3 mr-1">✕</button>
                         </div>
                       )}
+                      {errors.employee?.document?.aadhar_card && <span className="text-[11px] font-medium text-red-500">{errors.employee.document.aadhar_card.message}</span>}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <Label>Passport</Label>
                       {!documents.passport && <Input type="file" onChange={(e) => handleFileUpload(e, "passport")} />}
                       {uploading === "passport" && <p className="text-sm text-blue-500">Uploading...</p>}
@@ -443,7 +426,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                       )}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="flex flex-col gap-1">
                       <Label>Driving Licence</Label>
                       {!documents.driving_licence && <Input type="file" onChange={(e) => handleFileUpload(e, "driving_licence")} />}
                       {uploading === "driving_licence" && <p className="text-sm text-blue-500">Uploading...</p>}
@@ -456,7 +439,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                       )}
                     </div>
 
-                    <div className="grid gap-2 md:col-span-2">
+                    <div className="flex flex-col gap-1 md:col-span-2">
                       <Label>Other Document</Label>
                       {!documents.other_document && <Input type="file" onChange={(e) => handleFileUpload(e, "other_document")} />}
                       {uploading === "other_document" && <p className="text-sm text-blue-500">Uploading...</p>}
@@ -478,7 +461,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: { onSu
                       6. System Permissions
                     </h3>
                     <span className="text-red-500 text-lg">*</span>
-                    {errors.user?.permissions && <span className="text-red-500 text-xs normal-case ml-2 w-full md:w-auto">(Select at least one)</span>}
+                    {errors.user?.permissions && <span className="text-red-500 text-xs normal-case ml-2 w-full md:w-auto">{errors.user.permissions.message || "(Select at least one)"}</span>}
                   </div>
 
                   <Controller

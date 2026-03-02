@@ -3,8 +3,17 @@ import { Briefcase } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FetchedEmployeeItem } from "@/types/EmployeeType"
 
-export default function EmployeeTable({ isLoading, filteredEmployees, onView, getInitials }: any) {
+interface EmployeeTableProps {
+  isLoading: boolean;
+  filteredEmployees: FetchedEmployeeItem[];
+  onView: (employee: FetchedEmployeeItem) => void;
+  getInitials: (first?: string, last?: string) => string;
+}
+
+
+export default function EmployeeTable({ isLoading, filteredEmployees, onView, getInitials }: EmployeeTableProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-t-xl shadow-sm overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
@@ -23,7 +32,8 @@ export default function EmployeeTable({ isLoading, filteredEmployees, onView, ge
             {isLoading ? (
               <TableRow><TableCell colSpan={6} className="h-32 text-center text-slate-500">Loading employees...</TableCell></TableRow>
             ) : filteredEmployees.length > 0 ? (
-              filteredEmployees.map((item: any) => (
+              // FIXED: typed 'item' properly
+              filteredEmployees.map((item: FetchedEmployeeItem) => (
                 <TableRow key={item.user._id} className="hover:bg-slate-50/50 border-b border-slate-100 transition-colors">
                   <TableCell className="py-4">
                     <div className="flex items-center gap-3">
