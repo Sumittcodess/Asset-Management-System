@@ -16,6 +16,6 @@ export default async function UserInfoAction(): Promise<UserInfoAPIResponse> {
         }
       }
     );
-    console.log('response.data: ', data);
+    // console.log('response.data: ', data);
     return data;
 }
