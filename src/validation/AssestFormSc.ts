@@ -8,7 +8,7 @@ export const assetSchema = z.object({
   code: z.string().min(1, "Required"),
   type: z.string().min(1, "Required"),
   status: z.string().min(1, "Required"),
-  category: z.string().min(1, "Required"),
+  category: z.string().min(1, "Required").refine(isOnlyLetters, "Category can only contain letters"),
   description: z.string().optional(),
   value: z.number().min(0, "Must be a positive number"),
   ownership: z.object({

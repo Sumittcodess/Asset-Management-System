@@ -1,20 +1,7 @@
 "use server"
+import { TeamMemberAPIResponse } from '@/types/TeamMemberType';
 import axiosInstance from '@/utils/axios';
 import { getAccessCookie } from '@/utils/login-cookies';
-
-export interface TeamMemberData {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-}
-
-interface TeamMemberAPIResponse {
-  success: boolean;
-  message: string;
-  data?: TeamMemberData[];
-}
 
 export async function fetchTeamMembersAction(searchTerm?: string): Promise<TeamMemberAPIResponse> {
     const token = await getAccessCookie();

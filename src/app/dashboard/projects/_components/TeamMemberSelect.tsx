@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import { X, Search, Loader2 } from "lucide-react"
-import { fetchTeamMembersAction, TeamMemberData } from "@/action/TeamMemberAction";
+import { fetchTeamMembersAction } from "@/action/TeamMemberAction";
 import { useDebounce } from "@/hooks/UseDebounce";
-// --- TYPES EXPLICITLY DEFINED HERE ---
+import { TeamMemberData } from "@/types/TeamMemberType";
+
+
 interface TeamMemberSelectProps {
-  value: string; // React-hook-form passes down a comma-separated string
+  value: string; 
   onChange: (value: string) => void;
   error?: boolean;
 }
@@ -15,7 +17,6 @@ interface SelectedUser {
   id: string;
   name: string;
 }
-// -------------------------------------
 
 export default function TeamMemberSelect({ value, onChange, error }: TeamMemberSelectProps) {
   const [query, setQuery] = useState("")
