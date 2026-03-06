@@ -17,6 +17,8 @@ import { createProjectAction } from "@/action/ProjectAction"
 import { ActionResponse } from "@/types/UniversalType"
 import { projectSchema } from "@/validation/ProjectFormSchema"
 
+import TeamMemberSelect from "./TeamMemberSelect" 
+
 type ProjectFormValues = z.infer<typeof projectSchema>
 
 interface ProjectFormDialogProps {
@@ -33,7 +35,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       clientName: "Infosys",
       startDate: "2026-01-01",
       endDate: "2026-06-01",
-      teamMembers: "64f12c9a1c9d440000a1b2c3, 64f12c9a1c9d440000a1b2c4", 
+      teamMembers: "", // Start blank so placeholder shows
       projectStatus: "in_progress",
       address: {
         address_line_1: "123 Main Street",
@@ -54,7 +56,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       }
 
       const response = (await createProjectAction(payload)) as ActionResponse;
-      
+      console.log("Create Project Response:", response);
       if (response?.success) {
         toast.success("Project created successfully!");
         setIsOpen(false);
@@ -115,9 +117,20 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
                   {errors.endDate && <span className="text-[11px] font-medium text-red-500">{errors.endDate.message}</span>}
                 </div>
 
+                {/* TEAM MEMBERS USING NEW COMPONENT */}
                 <div className="flex flex-col gap-1 md:col-span-2">
-                  <div className="flex items-center gap-1"><Label>Team Members (Comma separated IDs)</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="id1, id2, id3" {...register("teamMembers")} className={errors.teamMembers ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  <div className="flex items-center gap-1"><Label>Team Members</Label><span className="text-red-500">*</span></div>
+                  <Controller 
+                    control={control} 
+                    name="teamMembers" 
+                    render={({ field }) => (
+                      <TeamMemberSelect 
+                        value={field.value} 
+                        onChange={field.onChange} 
+                        error={!!errors.teamMembers} 
+                      />
+                    )} 
+                  />
                   {errors.teamMembers && <span className="text-[11px] font-medium text-red-500">{errors.teamMembers.message}</span>}
                 </div>
 
