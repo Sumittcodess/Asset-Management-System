@@ -51,6 +51,7 @@ export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: As
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-4">
               <DetailRow label="Asset Type" value={<span className="capitalize">{selectedAsset.type}</span>} />
               <DetailRow label="Category" value={<span className="capitalize">{selectedAsset.category}</span>} />
+              <DetailRow label="Asset ID" value={<span className="font-mono text-slate-500">{selectedAsset._id}</span>} />
               <div className="md:col-span-2">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs text-slate-500 font-medium">Description</span>
