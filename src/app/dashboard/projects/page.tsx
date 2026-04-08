@@ -24,8 +24,8 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<FetchedProjectItem[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [searchQuery, setSearchQuery] = useState("")
-  const [filterStatus, setFilterStatus] = useState("all")
-  
+  const [filterStatus] = useState("all")
+
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<FetchedProjectItem | null>(null)
 
@@ -63,13 +63,13 @@ export default function ProjectsPage() {
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  const filteredProjects = projects.filter((p) => {
+  const filteredProjects = projects.filter((project) => {
     const query = searchQuery.toLowerCase();
-    const matchesSearch = p.projectName?.toLowerCase().includes(query) || 
-                          p.clientName?.toLowerCase().includes(query) ||
-                          p.address?.city?.toLowerCase().includes(query) ||
-                          p._id?.toLowerCase().includes(query); 
-    const matchesStatus = filterStatus === "all" || p.projectStatus === filterStatus;
+    const matchesSearch = project.projectName?.toLowerCase().includes(query) ||
+      project.clientName?.toLowerCase().includes(query) ||
+      project.address?.city?.toLowerCase().includes(query) ||
+      project._id?.toLowerCase().includes(query);
+    const matchesStatus = filterStatus === "all" || project.projectStatus === filterStatus;
     return matchesSearch && matchesStatus;
   })
 
@@ -87,42 +87,42 @@ export default function ProjectsPage() {
       </div>
 
       {/* VIEW DETAILS DIALOG */}
-      <ProjectViewDialog 
-        selectedProject={selectedProject} 
-        isOpen={isViewDialogOpen} 
-        setIsOpen={setIsViewDialogOpen} 
+      <ProjectViewDialog
+        selectedProject={selectedProject}
+        isOpen={isViewDialogOpen}
+        setIsOpen={setIsViewDialogOpen}
         formatDate={formatDate}
       />
 
       {/* FILTER BAR */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 border border-slate-200 rounded-xl shadow-sm"> 
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 border border-slate-200 rounded-xl shadow-sm">
 
         <div className="relative w-full md:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input 
-            placeholder="Search projects by name, client, city..." 
-            value={searchQuery} 
-            onChange={(e) => setSearchQuery(e.target.value)} 
-            className="pl-9 bg-white border-slate-200 focus-visible:ring-blue-500 shadow-sm rounded-md w-full" 
+          <Input
+            placeholder="Search projects by name, client, city..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 bg-white border-slate-200 focus-visible:ring-blue-500 shadow-sm rounded-md w-full"
           />
         </div>
       </div>
 
       {/* TABLE & PAGINATION CONTAINER */}
       <div>
-        <ProjectTable 
-          isLoading={isLoading} 
-          filteredProjects={filteredProjects} 
-          onView={(project: any) => { setSelectedProject(project); setIsViewDialogOpen(true); }} 
+        <ProjectTable
+          isLoading={isLoading}
+          filteredProjects={filteredProjects}
+          onView={(project: any) => { setSelectedProject(project); setIsViewDialogOpen(true); }}
           formatDate={formatDate}
         />
-        <ProjectPagination 
-          isLoading={isLoading} 
-          meta={meta} 
-          page={page} 
-          limit={limit} 
-          onPrev={() => setPage(p => p - 1)} 
-          onNext={() => setPage(p => p + 1)} 
+        <ProjectPagination
+          isLoading={isLoading}
+          meta={meta}
+          page={page}
+          limit={limit}
+          onPrev={() => setPage(p => p - 1)}
+          onNext={() => setPage(p => p + 1)}
         />
       </div>
 

@@ -2,7 +2,7 @@ import React from "react"
 import { Briefcase, Building, Calendar, Users, MapPin } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FetchedProjectItem } from "@/types/ProjectType"
+import { FetchedProjectItem, TeamMember } from "@/types/ProjectType"
 
 
 const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
@@ -23,6 +23,7 @@ interface ProjectViewDialogProps {
 
 export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, formatDate }: ProjectViewDialogProps) {
   if (!selectedProject) return null;
+  console.log('selectedProject: ', selectedProject);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -41,12 +42,11 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
             </span>
           </div>
           <div className="ml-auto pl-2">
-            <Badge variant="outline" className={`px-3 py-1 capitalize whitespace-nowrap ${
-              selectedProject.projectStatus === 'completed' ? 'bg-emerald-100 text-emerald-800' : 
-              selectedProject.projectStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' : 
-              selectedProject.projectStatus === 'planning' ? 'bg-purple-100 text-purple-800' : 
-              'bg-red-100 text-red-800'
-            }`}>
+            <Badge variant="outline" className={`px-3 py-1 capitalize whitespace-nowrap ${selectedProject.projectStatus === 'completed' ? 'bg-emerald-100 text-emerald-800' :
+                selectedProject.projectStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                  selectedProject.projectStatus === 'planning' ? 'bg-purple-100 text-purple-800' :
+                    'bg-red-100 text-red-800'
+              }`}>
               {selectedProject.projectStatus.replace('_', ' ')}
             </Badge>
           </div>
@@ -73,9 +73,14 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
             </h3>
             <div className="flex flex-wrap gap-2">
               {selectedProject.teamMembers && selectedProject.teamMembers.length > 0 ? (
-                selectedProject.teamMembers.map((member: string, idx: number) => (
-                  <Badge key={idx} variant="secondary" className="bg-slate-100 text-slate-600 font-medium font-mono text-xs">
-                    {member}
+                selectedProject.teamMembers.map((member: TeamMember) => ( 
+                  <Badge
+                    key={member._id}
+                    variant="secondary"
+                    className="bg-slate-100 text-slate-600 font-medium px-3 py-1 text-xs flex items-center gap-1.5"
+                  >
+                    <div className="h-2 w-2 rounded-full bg-blue-400" />
+                    {member.firstName} {member.lastName}
                   </Badge>
                 ))
               ) : (
@@ -91,7 +96,7 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-4">
               <div className="md:col-span-2">
-                  <DetailRow label="Street Address" value={`${selectedProject.address?.address_line_1 || ''} ${selectedProject.address?.address_line_2 || ''}`.trim() || "-"} />
+                <DetailRow label="Street Address" value={`${selectedProject.address?.address_line_1 || ''} ${selectedProject.address?.address_line_2 || ''}`.trim() || "-"} />
               </div>
               <DetailRow label="City" value={selectedProject.address?.city} />
               <DetailRow label="State" value={selectedProject.address?.state} />

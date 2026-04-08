@@ -28,3 +28,17 @@ export async function fetchAssetsAction(page: number = 1, limit: number = 10) {
     return { success: false, message: 'Failed to fetch assets', data: null };
   }
 }
+
+
+
+export async function fetchAssetsHistoryAction(assetId: string) {
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.get(`assets/${assetId}/history`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    return result.data || result;
+  } catch (error: any) {
+    return { success: false, message: 'Failed to fetch assets', data: null };
+  }
+}

@@ -7,7 +7,7 @@ export const projectSchema = z.object({
   clientName: z.string().min(1, "Required").refine(isOnlyLetters, "Client name can only contain letters"),
   startDate: z.string().min(1, "Required"),
   endDate: z.string().min(1, "Required"),
-  teamMembers: z.string().min(1, "Required").refine(isOnlyLetters, "Team members can only contain letters"), 
+  teamMembers: z.string().min(1, "Required"),
   projectStatus: z.string().min(1, "Required"),
   address: z.object({
     address_line_1: z.string().min(1, "Required"),
