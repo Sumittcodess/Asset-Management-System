@@ -1,10 +1,9 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { toast, Toaster } from "sonner"
+import { toast } from "sonner"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import { useRouter } from "next/navigation"
 
 // Actions
 import { fetchAssetsAction } from "@/action/AssestAction"
@@ -18,7 +17,6 @@ import { FetchedAssetItem } from "@/types/AssestType"
 import { MetaData } from "@/types/UniversalType"
 
 export default function AssetsPage() {
-  const router = useRouter();
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
   const [meta, setMeta] = useState<MetaData | null>(null);
@@ -26,7 +24,6 @@ export default function AssetsPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [searchQuery, setSearchQuery] = useState<string>("")
 
-  // Dialog States
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
   const [selectedAsset, setSelectedAsset] = useState<FetchedAssetItem | null>(null)
 
@@ -48,10 +45,6 @@ export default function AssetsPage() {
     }
   }
 
-  const handleViewHistory = (asset: FetchedAssetItem) => {
-    router.push(`/dashboard/assets-tracking/history?id=${asset._id}`);
-  }
-
   useEffect(() => {
     fetchAssets(page);
   }, [page, limit])
@@ -63,9 +56,7 @@ export default function AssetsPage() {
   })
 
   return (
-    <div className="space-y-4 px-4 md:px-5 pb-10">
-      <Toaster position="top-center" richColors />
-
+    <div className="space-y-4 px-4 md:px-5 pb-10"> 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 pt-5">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Asset Tracking</h1>
@@ -97,7 +88,6 @@ export default function AssetsPage() {
           isLoading={isLoading}
           filteredAssets={filteredAssets}
           onView={(asset) => { setSelectedAsset(asset); setIsViewDialogOpen(true); }}
-          onHistory={handleViewHistory}
         />
         <AssetPagination
           isLoading={isLoading}

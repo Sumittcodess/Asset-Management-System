@@ -11,7 +11,8 @@ import {
   CalendarCheck,
   Users,
   X,
-  LogOut
+  LogOut,
+  ClipboardList 
 } from "lucide-react"
 
 import {
@@ -59,6 +60,11 @@ const items = [
     title: "Attendance",
     url: "/dashboard/attendance",
     icon: CalendarCheck,
+  },
+  {
+    title: "AssetsAssignment",
+    url: "/dashboard/assets-assignment",
+    icon: ClipboardList,
   },
 ]
 

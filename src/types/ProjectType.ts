@@ -1,5 +1,5 @@
 
-export type TeamMember = {
+export type ProjectTeamMember = {
   _id: string;
   firstName: string;
   lastName: string;
@@ -7,12 +7,12 @@ export type TeamMember = {
 };
 
 export type FetchedProjectItem = {
-  _id: string; 
+  _id: string;
   projectName: string;
   clientName: string;
   startDate: string;
   endDate: string;
-  teamMembers: TeamMember[]; 
+  teamMembers: ProjectTeamMember[];
   projectStatus: string;
   address: {
     address_line_1: string;
@@ -21,5 +21,22 @@ export type FetchedProjectItem = {
     state: string;
     country: string;
     pincode: string;
+    latitude: number;
+    longitude: number;
+    attendanceRadius: number;
   };
+}
+
+
+
+export type SearchProjectAPIResponse = {
+  success: boolean;
+  message: string;
+  data?: SearchProjectResult[];
+}
+
+export type SearchProjectResult = {
+  _id: string;
+  projectName: string;
+  clientName: string;
 }

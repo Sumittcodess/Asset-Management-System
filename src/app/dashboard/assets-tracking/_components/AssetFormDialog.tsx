@@ -2,7 +2,6 @@
 
 import React, { useState } from "react"
 import { useForm, Controller, SubmitHandler } from "react-hook-form"
-import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
@@ -14,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 import { createAssetAction } from "@/action/AssestAction"
-import { assetSchema } from "@/validation/AssestFormSc"
+import { assetSchema } from "@/validation/AssestFormSchema"
 import { AssetFormType } from "@/types/AssestType"
 import { ActionResponse } from "@/types/UniversalType"
 

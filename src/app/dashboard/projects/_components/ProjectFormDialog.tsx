@@ -5,7 +5,7 @@ import { useForm, Controller, SubmitHandler } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus } from "lucide-react"
+import { Plus, MapPin, Target } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -31,19 +31,22 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
   const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
-      projectName: "ERP System",
-      clientName: "Infosys",
-      startDate: "2026-01-01",
-      endDate: "2026-06-01",
-      teamMembers: "", // Start blank so placeholder shows
-      projectStatus: "in_progress",
+      projectName: "",
+      clientName: "",
+      startDate: "",
+      endDate: "",
+      teamMembers: "",  
+      projectStatus: "planning",
       address: {
-        address_line_1: "123 Main Street",
-        address_line_2: "Apt 4B",
-        city: "New York",
-        state: "Michigan",
-        country: "USA",
-        pincode: "400083"
+        address_line_1: "",
+        address_line_2: "",
+        city: "",
+        state: "",
+        country: "",
+        pincode: "",
+        latitude: 0,
+        longitude: 0,
+        attendanceRadius: 100
       }
     }
   })
@@ -56,7 +59,6 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       }
 
       const response = (await createProjectAction(payload)) as ActionResponse;
-      console.log("Create Project Response:", response);
       if (response?.success) {
         toast.success("Project created successfully!");
         setIsOpen(false);
@@ -80,7 +82,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
           <Plus className="h-4 w-4" /> Create Project
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[700px] max-h-[85vh] overflow-hidden flex flex-col p-0" onPointerDownOutside={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col p-0" onPointerDownOutside={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader className="px-6 py-4 border-b">
           <DialogTitle>Create New Project</DialogTitle>
         </DialogHeader>
@@ -88,36 +90,36 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
         <div className="overflow-y-auto px-6 py-4 flex-1">
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-8 pb-4">
             
-            {/* Basic Info */}
+            {/* 1. Basic Info */}
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">1. Core Details</h3>
+              <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md flex items-center gap-2">
+                1. Core Details
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1"><Label>Project Name</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="Ex: ERP System" {...register("projectName")} className={errors.projectName ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  <Input placeholder="Ex: ERP System" {...register("projectName")} className={errors.projectName ? "border-red-400" : ""} />
                   {errors.projectName && <span className="text-[11px] font-medium text-red-500">{errors.projectName.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1"><Label>Client Name</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="Ex: Infosys" {...register("clientName")} className={errors.clientName ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  <Input placeholder="Ex: Infosys" {...register("clientName")} className={errors.clientName ? "border-red-400" : ""} />
                   {errors.clientName && <span className="text-[11px] font-medium text-red-500">{errors.clientName.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1"><Label>Start Date</Label><span className="text-red-500">*</span></div>
-                  <Input type="date" {...register("startDate")} className={errors.startDate ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  <Input type="date" {...register("startDate")} className={errors.startDate ? "border-red-400" : ""} />
                   {errors.startDate && <span className="text-[11px] font-medium text-red-500">{errors.startDate.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1"><Label>End Date</Label><span className="text-red-500">*</span></div>
-                  <Input type="date" {...register("endDate")} className={errors.endDate ? "border-red-400 focus-visible:ring-red-400" : ""} />
+                  <Input type="date" {...register("endDate")} className={errors.endDate ? "border-red-400" : ""} />
                   {errors.endDate && <span className="text-[11px] font-medium text-red-500">{errors.endDate.message}</span>}
                 </div>
 
-                {/* TEAM MEMBERS USING NEW COMPONENT */}
                 <div className="flex flex-col gap-1 md:col-span-2">
                   <div className="flex items-center gap-1"><Label>Team Members</Label><span className="text-red-500">*</span></div>
                   <Controller 
@@ -149,51 +151,89 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
                   )} />
                   {errors.projectStatus && <span className="text-[11px] font-medium text-red-500">{errors.projectStatus.message}</span>}
                 </div>
-
               </div>
             </div>
 
-            {/* Address Details */}
+            {/* 2. Address Details */}
             <div className="space-y-4 border-t pt-4">
               <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md">2. Site Address</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
                 <div className="flex flex-col gap-1 md:col-span-2">
                   <div className="flex items-center gap-1"><Label>Address Line 1</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="123 Main Street" {...register("address.address_line_1")} className={errors.address?.address_line_1 ? "border-red-400 focus-visible:ring-red-400" : ""} />
-                  {errors.address?.address_line_1 && <span className="text-[11px] font-medium text-red-500">{errors.address.address_line_1.message}</span>}
+                  <Input placeholder="123 Main Street" {...register("address.address_line_1")} className={errors.address?.address_line_1 ? "border-red-400" : ""} />
                 </div>
-
                 <div className="flex flex-col gap-1 md:col-span-2">
-                  <Label>Address Line 2</Label>
-                  <Input placeholder="Apt 4B (Optional)" {...register("address.address_line_2")} />
-                  {errors.address?.address_line_2 && <span className="text-[11px] font-medium text-red-500">{errors.address.address_line_2.message}</span>}
+                  <Label>Address Line 2 (Optional)</Label>
+                  <Input placeholder="Apt 4B" {...register("address.address_line_2")} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label>City</Label>
+                  <Input placeholder="New York" {...register("address.city")} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label>State</Label>
+                  <Input placeholder="Michigan" {...register("address.state")} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label>Country</Label>
+                  <Input placeholder="USA" {...register("address.country")} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label>Pincode</Label>
+                  <Input placeholder="400083" {...register("address.pincode")} />
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Geofencing & Coordinates */}
+            <div className="space-y-4 border-t pt-4">
+              <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md flex items-center gap-2">
+                3. Attendance Settings
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-slate-500" />
+                    <Label>Latitude</Label>
+                  </div>
+                  <Input 
+                    type="number" 
+                    step="any" 
+                    placeholder="40.7128" 
+                    {...register("address.latitude", { valueAsNumber: true })} 
+                    className={errors.address?.latitude ? "border-red-400" : ""}
+                  />
+                  {errors.address?.latitude && <span className="text-[11px] font-medium text-red-500">{errors.address.latitude.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1"><Label>City</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="New York" {...register("address.city")} className={errors.address?.city ? "border-red-400 focus-visible:ring-red-400" : ""} />
-                  {errors.address?.city && <span className="text-[11px] font-medium text-red-500">{errors.address.city.message}</span>}
+                  <div className="flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-slate-500" />
+                    <Label>Longitude</Label>
+                  </div>
+                  <Input 
+                    type="number" 
+                    step="any" 
+                    placeholder="-74.0060" 
+                    {...register("address.longitude", { valueAsNumber: true })} 
+                    className={errors.address?.longitude ? "border-red-400" : ""}
+                  />
+                  {errors.address?.longitude && <span className="text-[11px] font-medium text-red-500">{errors.address.longitude.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1"><Label>State</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="Michigan" {...register("address.state")} className={errors.address?.state ? "border-red-400 focus-visible:ring-red-400" : ""} />
-                  {errors.address?.state && <span className="text-[11px] font-medium text-red-500">{errors.address.state.message}</span>}
+                  <div className="flex items-center gap-1">
+                    <Target className="h-3 w-3 text-slate-500" />
+                    <Label>Radius (Meters)</Label>
+                  </div>
+                  <Input 
+                    type="number" 
+                    placeholder="100" 
+                    {...register("address.attendanceRadius", { valueAsNumber: true })} 
+                    className={errors.address?.attendanceRadius ? "border-red-400" : ""}
+                  />
+                  {errors.address?.attendanceRadius && <span className="text-[11px] font-medium text-red-500">{errors.address.attendanceRadius.message}</span>}
                 </div>
-
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1"><Label>Country</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="USA" {...register("address.country")} className={errors.address?.country ? "border-red-400 focus-visible:ring-red-400" : ""} />
-                  {errors.address?.country && <span className="text-[11px] font-medium text-red-500">{errors.address.country.message}</span>}
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1"><Label>Pincode / Zip</Label><span className="text-red-500">*</span></div>
-                  <Input placeholder="400083" {...register("address.pincode")} className={errors.address?.pincode ? "border-red-400 focus-visible:ring-red-400" : ""} />
-                  {errors.address?.pincode && <span className="text-[11px] font-medium text-red-500">{errors.address.pincode.message}</span>}
-                </div>
-
               </div>
             </div>
 

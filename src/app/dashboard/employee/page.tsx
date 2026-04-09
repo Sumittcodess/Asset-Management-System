@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { toast, Toaster } from "sonner"
+import { toast } from "sonner"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
@@ -88,9 +88,7 @@ export default function EmployeePage() {
   }
 
   return (
-    <div className="space-y-6 px-4 md:px-5 pb-10">
-      <Toaster position="top-center" richColors />
-
+    <div className="space-y-6 px-4 md:px-5 pb-10"> 
       {/* Header & Add Form Dialog */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div className="flex flex-col">
@@ -123,7 +121,6 @@ export default function EmployeePage() {
         <EmployeeTable 
             isLoading={isLoading} 
             filteredEmployees={filteredEmployees} 
-            // FIXED: Typed 'emp' as 'FetchedEmployeeItem' instead of 'any'
             onView={(emp: FetchedEmployeeItem) => { setSelectedEmployee(emp); setIsViewDialogOpen(true); }} 
             getInitials={getInitials} 
         />

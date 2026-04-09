@@ -42,3 +42,32 @@ export async function fetchAssetsHistoryAction(assetId: string) {
     return { success: false, message: 'Failed to fetch assets', data: null };
   }
 }
+
+
+
+
+export async function assignAssetAction(data: any) {
+  try {
+    const token = await getAccessCookie(); 
+    const { assetId, ...body } = data;
+    console.log('assetId: ', assetId);
+
+    const result = await axiosInstance.post(
+      `assets/${assetId}/assign`,
+      body,  
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      }
+    );
+
+    return result ;
+  } catch (error: any) {
+    console.error("Assign Asset Error Details:", error?.response?.data || error.message);
+    return {
+      success: false,
+      message: error?.message  
+    };
+  }
+}

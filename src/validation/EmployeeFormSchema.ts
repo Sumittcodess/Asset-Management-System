@@ -18,8 +18,7 @@ export const EmployeeSchema = z.object({
       .min(10, "Phone number must be at least 10 digits")
       .regex(/^\d+$/, "Phone number must contain ONLY numbers"),
       
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    userType: z.string(),
+    password: z.string().min(6, "Password must be at least 6 characters"), 
     permissions: z.array(z.string()).min(1, "At least one permission is required"), 
   }),
   

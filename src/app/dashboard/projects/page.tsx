@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { toast, Toaster } from "sonner"
+import { toast } from "sonner"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
@@ -75,7 +75,6 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-4 px-4 md:px-5 pb-10">
-      <Toaster position="top-center" richColors />
 
       {/* HEADER & FORM DIALOG */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">

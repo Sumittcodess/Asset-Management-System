@@ -26,5 +26,8 @@ export const projectSchema = z.object({
       .refine(isOnlyLetters, "Country name can only contain letters"),
       
     pincode: z.string().min(1, "Required"),
+    latitude: z.number().refine(val => val >= -90 && val <= 90, "Latitude must be between -90 and 90"),
+    longitude: z.number().refine(val => val >= -180 && val <= 180, "Longitude must be between -180 and 180"),
+    attendanceRadius: z.number().min(0, "Attendance radius must be a positive number")
   })
 })

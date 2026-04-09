@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from 'next/navigation';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
 import loginSchema, { LoginFormType } from '@/validation/LoginSchema';
 import { loginAction } from '@/action/LoginAction';
 
@@ -36,8 +36,7 @@ function Form() {
 
     return (
         <div>
-            <Toaster position="top-center" richColors />
-
+            
             <form onSubmit={handleSubmit(submitForm)} className="space-y-5">
                 {/* ... (Keep your existing JSX exactly as it was) ... */}
                 

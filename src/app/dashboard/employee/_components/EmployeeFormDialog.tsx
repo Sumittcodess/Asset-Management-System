@@ -42,7 +42,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
   const { register, handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
     resolver: zodResolver(EmployeeSchema),
     defaultValues: {
-      user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
+      user: { firstName: "", lastName: "", email: "", phone: "", password: "", permissions: [] },
       employee: {
         dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
         bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
@@ -126,7 +126,6 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
       ...documents,
     };
 
-    // console.log("Final Data:", data);
       const response = (await createEmployeeAction(data)) as ActionResponse;
       if (response?.success) {
         toast.success("Staff member added successfully!");
@@ -230,15 +229,6 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
                         </button>
                       </div>
                       {errors.user?.password && <span className="text-[11px] font-medium text-red-500">{errors.user.password.message}</span>}
-                    </div>
-
-                    <div className="flex flex-col gap-1 md:col-span-2">
-                      <Label>User Type</Label>
-                      <Input
-                        {...register("user.userType")}
-                        readOnly
-                        className="bg-slate-50 text-slate-500 font-medium cursor-not-allowed focus-visible:ring-0"
-                      />
                     </div>
                   </div>
                 </div>

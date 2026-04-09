@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import { X, Search, Loader2 } from "lucide-react"
-import { fetchTeamMembersAction } from "@/action/TeamMemberAction";
+import { fetchTeamMembersAction } from "@/action/SearchAction";
 import { useDebounce } from "@/hooks/UseDebounce";
 import { TeamMemberData } from "@/types/TeamMemberType";
 

@@ -1,6 +1,8 @@
 "use client"
 
 import React from "react"
+// 1. Import Link from next/link
+import Link from "next/link"
 import { Wrench, History, Eye } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -11,7 +13,7 @@ interface AssetTableProps {
   isLoading: boolean;
   filteredAssets: FetchedAssetItem[];
   onView: (asset: FetchedAssetItem) => void;
-  onHistory: (asset: FetchedAssetItem) => void;
+  onHistory?: (asset: FetchedAssetItem) => void; 
 }
 
 export default function AssetTable({ isLoading, filteredAssets, onView, onHistory }: AssetTableProps) {
@@ -67,11 +69,14 @@ export default function AssetTable({ isLoading, filteredAssets, onView, onHistor
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        onClick={() => onHistory(item)} 
+                        asChild
                         className="text-xs font-semibold h-8 bg-white border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 transition-all"
                       >
-                        <History className="h-3.5 w-3.5 mr-1.5" /> History
+                        <Link href={`/dashboard/assets-tracking/${item._id}`}>
+                          <History className="h-3.5 w-3.5 mr-1.5" /> History
+                        </Link>
                       </Button>
+
                       <Button 
                         variant="outline" 
                         size="sm" 
