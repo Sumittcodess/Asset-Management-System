@@ -1,148 +1,197 @@
-"use client"
+"use client";
 
-import { useEffect, useState, useCallback } from "react"
-import { format, subMonths } from "date-fns"
-import { CalendarIcon, Loader2, Search, Settings2 } from "lucide-react"
-import { toast } from "sonner"
-import { RangeCalendar, Button as HeroButton } from "@heroui/react"
-import { parseDate } from "@internationalized/date"
+import { useState } from "react";
+import { Loader2, CalendarCheck } from "lucide-react";
+import { toast } from "sonner";
+import { RangeCalendar, Modal, Button } from "@heroui/react";
 
-// ACTIONS
-import { fetchAttendanceAction } from "@/action/AttendanceAction"
-import { Button } from "@/components/ui/button" // Keeping your shadcn button for the search row
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { fetchAttendanceAction } from "@/action/AttendanceAction";
+
+// ✅ ZOD
+const schema = z.object({
+  start: z.string().min(1, "Start date required"),
+  end: z.string().min(1, "End date required"),
+});
+
+type FormData = z.infer<typeof schema>;
 
 export default function AttendancePage() {
-  const today = new Date();
-  const lastMonth = subMonths(today, 1);
-
-  // 1. Logic: Syncing HeroUI state with your API strings
-  const [apiDates, setApiDates] = useState({
-    start: format(lastMonth, "yyyy-MM-dd"),
-    end: format(today, "yyyy-MM-dd"),
-  });
-
-  // This state controls the actual HeroUI Calendar component
-  const [calendarValue, setCalendarValue] = useState({
-    start: parseDate(format(lastMonth, "yyyy-MM-dd")),
-    end: parseDate(format(today, "yyyy-MM-dd")),
-  });
-
+  const [calendarValue, setCalendarValue] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
+  const [openModal, setOpenModal] = useState(false);
 
-  // 2. The API Caller
-  const fetchLogs = useCallback(async (start: string, end: string) => {
+  // ✅ FORM
+  const {
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      start: "",
+      end: "",
+    },
+  });
+
+  const start = watch("start");
+  const end = watch("end");
+
+  // ✅ FIXED API CALL
+  const onSubmit = async (data: FormData) => {
     setLoading(true);
+
     try {
-      const res = await fetchAttendanceAction(null, start, end, 1, 10);
+      const res = await fetchAttendanceAction(
+        undefined,
+        data.start,
+        data.end,
+        1,
+        10
+      );
+
       if (res?.success) {
         setAttendanceData(res.data || []);
+        setOpenModal(true);
       } else {
-        toast.error(res?.message || "Failed to fetch records");
+        toast.error(res?.message || "Failed to fetch");
       }
-    } catch (error) {
-      toast.error("An error occurred");
+    } catch (error: any) {
+      toast.error(error.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
-  useEffect(() => {
-    fetchLogs(apiDates.start, apiDates.end);
-  }, [fetchLogs]);
+  // ✅ CALENDAR CHANGE
+  const handleRangeChange = (range: any) => {
+    setCalendarValue(range);
 
-  // 3. Proper Selection Logic for your RangeCalendar
-  const handleRangeChange = (newRange: any) => {
-    setCalendarValue(newRange);
-    if (newRange.start && newRange.end) {
-      setApiDates({
-        start: newRange.start.toString(), // Converts HeroUI date to "yyyy-MM-dd"
-        end: newRange.end.toString(),
-      });
+    if (range?.start && range?.end) {
+      setValue("start", range.start.toString());
+      setValue("end", range.end.toString());
     }
   };
 
   return (
-    <div className="space-y-8 px-6 py-10 max-w-[1200px] mx-auto">
-      {/* HEADER */}
-      <div className="flex justify-between items-end border-b pb-6">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Site Attendance</h1>
-          <p className="text-slate-500 font-medium">
-            Currently viewing: <span className="text-blue-600">{apiDates.start}</span> to <span className="text-blue-600">{apiDates.end}</span>
+    <div className="w-full min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center pt-10">
+      
+      {/* SAME DESIGN CARD */}
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="bg-white/90 backdrop-blur p-10 rounded-3xl border shadow-xl w-full max-w-5xl flex flex-col items-center"
+      >
+        {/* HEADER */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold flex items-center gap-2 justify-center">
+            <CalendarCheck className="h-6 w-6 text-blue-600" />
+            Attendance Range
+          </h1>
+          <p className="text-gray-500 text-sm mt-2">
+            Select range and click fetch
           </p>
         </div>
-        <Button 
-          onClick={() => fetchLogs(apiDates.start, apiDates.end)}
-          disabled={loading}
-          className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-8 shadow-lg"
+
+        {/* CALENDAR (UNCHANGED DESIGN) */}
+        <RangeCalendar
+          aria-label="Attendance range"
+          firstDayOfWeek="mon"
+          value={calendarValue}
+          onChange={handleRangeChange}
+          visibleMonths={1}
+          className="w-full flex justify-center"
         >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          Refresh Data
+          <RangeCalendar.Header className="flex justify-between items-center w-full mb-6 px-4">
+            <RangeCalendar.NavButton slot="previous" />
+            <RangeCalendar.Heading className="text-xl font-semibold" />
+            <RangeCalendar.NavButton slot="next" />
+          </RangeCalendar.Header>
+
+          <RangeCalendar.Grid className="gap-3">
+            <RangeCalendar.GridHeader>
+              {(day) => (
+                <RangeCalendar.HeaderCell className="text-gray-400 text-sm">
+                  {day}
+                </RangeCalendar.HeaderCell>
+              )}
+            </RangeCalendar.GridHeader>
+
+            <RangeCalendar.GridBody>
+              {(date) => (
+                <RangeCalendar.Cell
+                  date={date}
+                  className="w-14 h-14 flex items-center justify-center text-sm rounded-xl 
+                  hover:bg-blue-100 
+                  data-[selected=true]:bg-blue-600 data-[selected=true]:text-white
+                  data-[range-selection=true]:bg-blue-200"
+                />
+              )}
+            </RangeCalendar.GridBody>
+          </RangeCalendar.Grid>
+        </RangeCalendar>
+
+        {/* ERROR */}
+        {(errors.start || errors.end) && (
+          <p className="text-red-500 text-sm mt-3">
+            Please select valid date range
+          </p>
+        )}
+
+        {/* SELECTED */}
+        {start && end && (
+          <p className="mt-4 text-sm text-gray-600">
+            Selected:{" "}
+            <span className="text-blue-600 font-semibold">
+              {start} → {end}
+            </span>
+          </p>
+        )}
+
+        {/* ✅ BUTTON (WORKING NOW) */}
+        <Button
+          type="submit"
+          isDisabled={!start || !end || loading}
+          className="mt-6 px-8 py-3 bg-blue-600 text-white rounded-xl shadow-md hover:bg-blue-700"
+        >
+          {loading ? (
+            <Loader2 className="animate-spin h-5 w-5" />
+          ) : (
+            "Fetch Attendance"
+          )}
         </Button>
-      </div>
+      </form>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* LEFT SIDE: YOUR LIBRARY CODE CALENDAR */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white p-4 rounded-2xl border shadow-sm">
-            <h3 className="text-sm font-bold text-slate-400 uppercase mb-4 flex items-center gap-2">
-               <Settings2 className="h-4 w-4" /> Select Range
-            </h3>
-            {/* --- USING YOUR PROVIDED LIBRARY STRUCTURE --- */}
-            <RangeCalendar 
-              aria-label="Attendance range" 
-              firstDayOfWeek="mon"
-              value={calendarValue}
-              onChange={handleRangeChange}
-            >
-              <RangeCalendar.Header>
-                <RangeCalendar.NavButton slot="previous" />
-                <RangeCalendar.Heading className="font-bold text-slate-800" />
-                <RangeCalendar.NavButton slot="next" />
-              </RangeCalendar.Header>
-              <RangeCalendar.Grid>
-                <RangeCalendar.GridHeader>
-                  {(day) => (
-                    <RangeCalendar.HeaderCell className="text-slate-400 font-bold">
-                      {day}
-                    </RangeCalendar.HeaderCell>
-                  )}
-                </RangeCalendar.GridHeader>
-                <RangeCalendar.GridBody>
-                  {(date) => <RangeCalendar.Cell date={date} />}
-                </RangeCalendar.GridBody>
-              </RangeCalendar.Grid>
-            </RangeCalendar>
-          </div>
-        </div>
+      {/* RESULT MODAL */}
+      <Modal isOpen={openModal} onOpenChange={setOpenModal} size="lg">
+        <Modal.Container>
+          <Modal.Header>
+            Attendance ({start} → {end})
+          </Modal.Header>
 
-        {/* RIGHT SIDE: RESULTS AREA */}
-        <div className="lg:col-span-8">
-          <div className="min-h-[500px] rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/30 flex items-center justify-center">
-            {loading ? (
-              <div className="flex flex-col items-center gap-2">
-                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-                <p className="text-slate-500 font-medium">Syncing Logs...</p>
+          <Modal.Body>
+            {attendanceData.length > 0 ? (
+              <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                {attendanceData.map((item, index) => (
+                  <div key={index} className="p-4 border rounded-lg bg-slate-50">
+                    <pre className="text-xs">
+                      {JSON.stringify(item, null, 2)}
+                    </pre>
+                  </div>
+                ))}
               </div>
             ) : (
-              <div className="w-full p-6 text-center">
-                {attendanceData.length > 0 ? (
-                  <div className="bg-white border rounded-xl p-10 shadow-sm space-y-3">
-                    <div className="h-12 w-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
-                      <Search className="h-6 w-6" />
-                    </div>
-                    <h2 className="text-xl font-bold text-slate-900">{attendanceData.length} Logs Found</h2>
-                    <p className="text-slate-500">The attendance records for the selected period are ready.</p>
-                  </div>
-                ) : (
-                  <p className="text-slate-400 italic">No records found. Please adjust the calendar on the left.</p>
-                )}
-              </div>
+              <p className="text-center text-slate-400 py-6">
+                No data found
+              </p>
             )}
-          </div>
-        </div>
-      </div>
+          </Modal.Body>
+        </Modal.Container>
+      </Modal>
     </div>
-  )
+  );
 }
