@@ -24,3 +24,16 @@ export async function fetchProjectsAction(page: number = 1, limit: number = 10) 
     return { success: false, message: 'Failed to fetch projects', data: null };
   }
 }
+
+export async function deleteProjectsAction(id: string) {
+  console.log('id: ', id);
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.delete(`/projects/${id}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    return result.data || result;
+  } catch (error: any) {
+    return { success: false, message: 'Failed to delete projects', data: null };
+  }
+}

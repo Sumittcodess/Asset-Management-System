@@ -164,8 +164,14 @@ export default function SideToggler() {
       <SidebarFooter className="border-t p-2">
         <div className="flex items-center gap-3 p-2">
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
-            <span className="font-semibold text-sm">{initials}</span>
+          <div  
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
+            <Link 
+              href="/dashboard/company"
+              className="flex items-center justify-center h-full w-full rounded-full"
+            >
+              <span className="font-semibold text-sm">{initials}</span>
+            </Link>
           </div>
 
           <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:hidden">

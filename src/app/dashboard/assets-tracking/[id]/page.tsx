@@ -1,6 +1,6 @@
 import { fetchAssetsHistoryAction } from "@/action/AssestAction";
 import { redirect } from "next/navigation";
-import AssetHistoryClient from "./history/page";
+import AssetHistoryClient from "./_components/AssetHistoryClient";
 
 export default async function AssetHistoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

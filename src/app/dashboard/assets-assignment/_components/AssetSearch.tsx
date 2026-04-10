@@ -23,19 +23,20 @@ export default function AssetSearch({ value, onChange, error }: AssetSearchProps
     const [isLoading, setIsLoading] = useState(false)
     const [isOpen, setIsOpen] = useState(false)
     const [selectedAssets, setSelectedAssets] = useState<SelectedAsset[]>([])
+    const [blockNextSearch, setBlockNextSearch] = useState(false)
 
     const wrapperRef = useRef<HTMLDivElement>(null)
     const debouncedQuery = useDebounce(query, 500)
- 
+
     useEffect(() => {
         if (value === "") {
             setSelectedAssets([]);
             setQuery("");
-        } else if (value && selectedAssets.length === 0) { 
+        } else if (value && selectedAssets.length === 0) {
             const initialIds = value.split(',').map(id => id.trim()).filter(Boolean);
             setSelectedAssets(initialIds.map(id => ({ id, name: id })));
         }
-    }, [value]);  
+    }, [value]);
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -49,19 +50,21 @@ export default function AssetSearch({ value, onChange, error }: AssetSearchProps
 
     useEffect(() => {
         const fetchAssets = async () => {
-            if (!debouncedQuery.trim()) {
+            if (!debouncedQuery.trim() || blockNextSearch) {
                 setResults([])
                 setIsOpen(false)
+                // Reset the block once the debounced query finally catches up to the empty string
+                if (!debouncedQuery.trim()) setBlockNextSearch(false)
                 return
             }
 
             setIsLoading(true)
             setIsOpen(true)
 
-            try { 
+            try {
                 const response = (await SearchAssetsAction(debouncedQuery)) as any;
-                
-                let dataToProcess: SearchAssetResult[] = []; 
+
+                let dataToProcess: SearchAssetResult[] = [];
                 if (Array.isArray(response)) {
                     dataToProcess = response;
                 } else if (response?.success && response?.data) {
