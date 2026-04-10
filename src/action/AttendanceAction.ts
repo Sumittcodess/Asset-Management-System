@@ -1,3 +1,5 @@
+"use server";
+
 import axiosInstance from "@/utils/axios";
 import { getAccessCookie } from "@/utils/login-cookies";
 
