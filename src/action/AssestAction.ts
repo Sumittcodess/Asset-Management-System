@@ -71,3 +71,17 @@ export async function assignAssetAction(data: any) {
     };
   }
 }
+
+
+export async function deleteAssetAction(id: string) {
+  console.log('id: ', id);
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.delete(`/assets/${id}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    }); 
+    return result
+  } catch (error: any) {
+    return { success: false, message: 'Failed to delete assets', data: null };
+  }
+}

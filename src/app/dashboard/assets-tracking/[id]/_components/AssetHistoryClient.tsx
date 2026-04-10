@@ -1,10 +1,10 @@
 "use client"
 
-import React, { useState } from "react" 
+import { useState } from "react" 
 import { Button } from "@/components/ui/button"
-import { HistoryHeader } from "../_components/HistoryHeader"
-import { HistorySearch } from "../_components/HistorySearch"
-import { HistoryTable } from "../_components/HistoryTable"
+import { HistoryHeader } from "./HistoryHeader"
+import { HistorySearch } from "./HistorySearch"
+import { HistoryTable } from "./HistoryTable"
 
 export default function AssetHistoryClient({ initialHistory }: { initialHistory: any[] }) {
   const [searchQuery, setSearchQuery] = useState("")

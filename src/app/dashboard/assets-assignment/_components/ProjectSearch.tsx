@@ -7,7 +7,7 @@ import { useDebounce } from "@/hooks/UseDebounce";
 import { SearchProjectResult } from "@/types/ProjectType";
 
 interface ProjectSearchProps {
-  value: string; 
+  value: string;
   onChange: (value: string) => void;
   error?: boolean;
 }
@@ -23,7 +23,8 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
   const [isLoading, setIsLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [selectedProjects, setSelectedProjects] = useState<SelectedProject[]>([])
-  
+
+  const [blockNextSearch, setBlockNextSearch] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const debouncedQuery = useDebounce(query, 500)
 
@@ -32,11 +33,11 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
       // When parent calls reset(), clear the internal tags
       setSelectedProjects([]);
       setQuery("");
-    }else if (value && selectedProjects.length === 0) {
+    } else if (value && selectedProjects.length === 0) {
       const initialIds = value.split(',').map(id => id.trim()).filter(Boolean);
       setSelectedProjects(initialIds.map(id => ({ id, name: id })));
     }
-  }, [value, selectedProjects.length]) 
+  }, [value, selectedProjects.length])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -50,19 +51,20 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
 
   useEffect(() => {
     const fetchProjects = async () => {
-      if (!debouncedQuery.trim()) {
+      if (!debouncedQuery.trim() || blockNextSearch) {
         setResults([])
-        setIsOpen(false)
+        setIsOpen(false) 
+        if (!debouncedQuery.trim()) setBlockNextSearch(false)
         return
       }
 
       setIsLoading(true)
       setIsOpen(true)
-      
+
       try {
-        const response = await SearchProjectsAction(debouncedQuery) as any;  
+        const response = await SearchProjectsAction(debouncedQuery) as any;
         let dataToProcess: SearchProjectResult[] = [];
-        
+
         if (Array.isArray(response)) {
           dataToProcess = response;
         } else if (response?.success && response?.data) {
@@ -75,7 +77,7 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
         const unselected = dataToProcess.filter(
           (project: SearchProjectResult) => !selectedProjects.some((selected) => selected.id === project._id)
         )
-        
+
         setResults(unselected)
       } catch (error) {
         console.error("Error fetching projects:", error)
@@ -88,15 +90,15 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
     fetchProjects()
   }, [debouncedQuery, selectedProjects])
 
-  const handleSelect = (project: SearchProjectResult) => { 
-    const newProject: SelectedProject = { 
-      id: project._id, 
-      name: project.projectName 
+  const handleSelect = (project: SearchProjectResult) => {
+    const newProject: SelectedProject = {
+      id: project._id,
+      name: project.projectName
     }
     const updatedProjects = [...selectedProjects, newProject]
-    
+
     setSelectedProjects(updatedProjects)
-    setQuery("") 
+    setQuery("")
     setIsOpen(false)
     onChange(updatedProjects.map(p => p.id).join(', '))
   }
@@ -108,18 +110,17 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
   }
 
   return (
-    <div ref={wrapperRef} className="relative w-full flex flex-col gap-1"> 
-      <div 
-        className={`flex flex-wrap items-center gap-2 w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm transition-colors focus-within:ring-1 focus-within:ring-blue-400 min-h-[40px] ${
-          error ? 'border-red-400 focus-within:ring-red-400' : 'border-slate-200'
-        }`}
+    <div ref={wrapperRef} className="relative w-full flex flex-col gap-1">
+      <div
+        className={`flex flex-wrap items-center gap-2 w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm transition-colors focus-within:ring-1 focus-within:ring-blue-400 min-h-[40px] ${error ? 'border-red-400 focus-within:ring-red-400' : 'border-slate-200'
+          }`}
       >
         <Search className="h-4 w-4 text-slate-400 shrink-0" />
-        
+
         {/* Selected Items (Badges) */}
         {selectedProjects.map((project) => (
-          <span 
-            key={project.id} 
+          <span
+            key={project.id}
             className="flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-1 rounded-md text-xs font-medium border border-blue-100"
           >
             {project.name}
