@@ -12,7 +12,7 @@ export default async function AssetHistoryPage({ params }: { params: Promise<{ i
 
   try {
     const historyData = await fetchAssetsHistoryAction(id);
-
+    console.log('historyData: ', historyData);
     if (!historyData) {
       throw new Error("No history found");
     }
