@@ -19,36 +19,37 @@ export const EmployeeSchema = z.object({
     phone: z.string()
       .min(10, "Phone number must be at least 10 digits")
       .regex(/^\d+$/, "Phone number must contain ONLY numbers"),
-    password: z.string().min(6, "Password must be at least 6 characters"), 
-    permissions: z.array(z.string()).min(1, "At least one permission is required"), 
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    userType: z.enum(["EMPLOYEE", "ADMIN"]),
+    permissions: z.array(z.string()).min(1, "At least one permission is required"),
   }),
-  
+
   employee: z.object({
     image: z.string().optional().or(z.literal("")),
-    dateOfBirth: z.string().min(1, "Required"), 
-    gender: z.string().min(1, "Required"),      
+    dateOfBirth: z.string().min(1, "Required"),
+    gender: z.string().min(1, "Required"),
     designation: z.string()
       .min(1, "Required")
-      .regex(/^[a-zA-Z\s\-]+$/, "Invalid characters in designation"), 
+      .regex(/^[a-zA-Z\s\-]+$/, "Invalid characters in designation"),
     dateOfJoining: z.string().min(1, "Required"),
- 
+
     bankDetails: z.object({
       account_holder_name: z.string()
         .regex(/^([a-zA-Z\s]+)?$/, "Letters and spaces only")
         .or(z.literal("")),
       account_number: z.string()
         .regex(/^(\d+)?$/, "Numbers only")
-        .or(z.literal("")),      
+        .or(z.literal("")),
       ifsc: z.string()
         .regex(/^([A-Z]{4}0[A-Z0-9]{6})?$/, "Invalid IFSC format")
-        .or(z.literal("")), 
-      account_type: z.string().or(z.literal(""))         
+        .or(z.literal("")),
+      account_type: z.string().or(z.literal(""))
     }).optional(),
- 
+
     salary: z.object({
-      basic_salary: optionalNumeric, 
-      hra: optionalNumeric,          
-      da: optionalNumeric,           
+      basic_salary: optionalNumeric,
+      hra: optionalNumeric,
+      da: optionalNumeric,
       special_allowance: optionalNumeric,
       ta: optionalNumeric,
       medical_allowance: optionalNumeric,
@@ -56,10 +57,10 @@ export const EmployeeSchema = z.object({
       pt: optionalNumeric,
       tds: optionalNumeric
     }).optional(),
-    
+
     document: z.object({
-      pan_card: z.string().min(1, "Required"),    
-      aadhar_card: z.string().min(1, "Required"), 
+      pan_card: z.string().min(1, "Required"),
+      aadhar_card: z.string().min(1, "Required"),
       passport: z.string().optional().or(z.literal("")),
       driving_licence: z.string().optional().or(z.literal("")),
       other_document: z.string().optional().or(z.literal(""))

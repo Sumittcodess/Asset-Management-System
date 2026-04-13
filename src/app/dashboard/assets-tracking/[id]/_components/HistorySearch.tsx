@@ -9,7 +9,7 @@ interface HistorySearchProps {
 
 export function HistorySearch({ query, setQuery, totalRecords }: HistorySearchProps) {
   return (
-    <div className="bg-white p-4 border rounded-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <>
       <div className="relative w-full md:w-96">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
         <Input
@@ -22,6 +22,6 @@ export function HistorySearch({ query, setQuery, totalRecords }: HistorySearchPr
       <div className="text-sm text-slate-500 font-medium">
         Total Records: <span className="text-slate-900">{totalRecords}</span>
       </div>
-    </div>
+    </>
   )
 }

@@ -25,13 +25,13 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white">
         {/* Header Section */}
-        <DialogHeader className="px-6 py-5 border-b bg-slate-50 flex flex-row items-center gap-4">
+        <DialogHeader className="px-6 py-7 border-b bg-slate-50 flex flex-row items-center gap-4">
           <div className="h-14 w-14 shrink-0 rounded-xl bg-gradient-to-tr from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-700 shadow-inner border border-indigo-200">
             <Briefcase className="h-6 w-6" />
           </div>
 
           <div className="flex flex-col">
-            <DialogTitle className="text-xl text-slate-900">
+            <DialogTitle className="text-xl font-bold text-slate-900">
               {selectedProject.projectName}
             </DialogTitle>
             <span className="text-sm font-medium text-slate-500 mt-0.5 flex items-center gap-1 truncate">

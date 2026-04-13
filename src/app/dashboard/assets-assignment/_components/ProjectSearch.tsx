@@ -53,7 +53,7 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
     const fetchProjects = async () => {
       if (!debouncedQuery.trim() || blockNextSearch) {
         setResults([])
-        setIsOpen(false) 
+        setIsOpen(false)
         if (!debouncedQuery.trim()) setBlockNextSearch(false)
         return
       }
@@ -97,9 +97,10 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
     }
     const updatedProjects = [...selectedProjects, newProject]
 
+    setBlockNextSearch(true) 
     setSelectedProjects(updatedProjects)
     setQuery("")
-    setIsOpen(false)
+    setIsOpen(false) 
     onChange(updatedProjects.map(p => p.id).join(', '))
   }
 

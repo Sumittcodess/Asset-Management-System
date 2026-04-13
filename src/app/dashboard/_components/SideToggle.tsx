@@ -62,7 +62,7 @@ const items = [
     icon: CalendarCheck,
   },
   {
-    title: "AssetsAssignment",
+    title: "Assets Assignment",
     url: "/dashboard/assets-assignment",
     icon: ClipboardList,
   },

@@ -93,9 +93,10 @@ export default function AssetSearch({ value, onChange, error }: AssetSearchProps
         }
         const updatedAssets = [...selectedAssets, newSelection]
 
+        setBlockNextSearch(true) // Added block logic
         setSelectedAssets(updatedAssets)
-        setQuery("")
-        setIsOpen(false)
+        setQuery("") 
+        setIsOpen(false)  
         onChange(updatedAssets.map(u => u.id).join(', '))
     }
 

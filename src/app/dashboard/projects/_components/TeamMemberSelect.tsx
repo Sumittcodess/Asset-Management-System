@@ -6,7 +6,6 @@ import { fetchTeamMembersAction } from "@/action/SearchAction";
 import { useDebounce } from "@/hooks/UseDebounce";
 import { TeamMemberData } from "@/types/TeamMemberType";
 
-
 interface TeamMemberSelectProps {
   value: string; 
   onChange: (value: string) => void;
@@ -26,20 +25,21 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
   const [selectedUsers, setSelectedUsers] = useState<SelectedUser[]>([])
   
   const wrapperRef = useRef<HTMLDivElement>(null)
-
-  // Delay set to 500ms
+  const [blockNextSearch, setBlockNextSearch] = useState(false)
   const debouncedQuery = useDebounce(query, 500)
 
-  // Hydrate initial values if editing an existing project
+  // 1. Sync with parent value
   useEffect(() => {
-    if (value && selectedUsers.length === 0) {
+    if (!value) {
+      setSelectedUsers([])
+      setQuery("")
+    } else if (value && selectedUsers.length === 0) {
       const initialIds = value.split(',').map(id => id.trim()).filter(Boolean);
       setSelectedUsers(initialIds.map(id => ({ id, name: id })));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []) 
+  }, [value, selectedUsers.length]) 
 
-  // Handle click outside dropdown
+  // 2. Handle click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
@@ -50,12 +50,14 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  // API Fetch triggered by debouncedQuery
+  // 3. API Fetch Logic
   useEffect(() => {
     const fetchUsers = async () => {
-      if (!debouncedQuery.trim()) {
+      // BLOCK logic incorporated here
+      if (!debouncedQuery.trim() || blockNextSearch) {
         setResults([])
         setIsOpen(false)
+        if (!debouncedQuery.trim()) setBlockNextSearch(false)
         return
       }
 
@@ -64,9 +66,7 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
       
       try {
         const response = await fetchTeamMembersAction(debouncedQuery)
-        // console.log("Fetched Users:", response)
         if (response.success && response.data) {
-          // Filter out users already selected
           const unselected = response.data.filter(
             (user) => !selectedUsers.some((selected) => selected.id === user._id)
           )
@@ -83,23 +83,30 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
     }
 
     fetchUsers()
-  }, [debouncedQuery, selectedUsers])
+  }, [debouncedQuery, selectedUsers, blockNextSearch])
 
+  // 4. Handlers
   const handleSelect = (user: TeamMemberData) => {
+    // Activate block to ignore current debounced term
+    setBlockNextSearch(true)
+    
     const newUser = { id: user._id, name: `${user.firstName} ${user.lastName}` }
     const updatedUsers = [...selectedUsers, newUser]
     
     setSelectedUsers(updatedUsers)
     setQuery("") 
     setIsOpen(false)
-    // Pass comma-separated IDs back to the form
     onChange(updatedUsers.map(u => u.id).join(', '))
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setBlockNextSearch(false) // Unblock on new typing
+    setQuery(e.target.value)
   }
 
   const handleRemove = (idToRemove: string) => {
     const updatedUsers = selectedUsers.filter(user => user.id !== idToRemove)
     setSelectedUsers(updatedUsers)
-    // Pass updated comma-separated IDs back to the form
     onChange(updatedUsers.map(u => u.id).join(', '))
   }
 
@@ -119,7 +126,7 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
             <button
               type="button"
               onClick={() => handleRemove(user.id)}
-              className="text-blue-500 hover:text-blue-700 focus:outline-none ml-1"
+              className="text-blue-500 hover:text-blue-700 focus:outline-none ml-1 cursor-pointer"
             >
               <X className="h-3 w-3" />
             </button>
@@ -129,8 +136,8 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onClick={() => { if (query.trim()) setIsOpen(true) }}
+          onChange={handleInputChange}
+          onFocus={() => { if (query.trim() && !blockNextSearch) setIsOpen(true) }}
           placeholder={selectedUsers.length === 0 ? "Search for team members..." : ""}
           className="flex-1 bg-transparent outline-none min-w-[120px] placeholder:text-slate-400"
         />
@@ -148,7 +155,7 @@ export default function TeamMemberSelect({ value, onChange, error }: TeamMemberS
                 <li
                   key={user._id}
                   onClick={() => handleSelect(user)}
-                  className="px-4 py-2 hover:bg-slate-50 cursor-pointer flex flex-col transition-colors"
+                  className="px-4 py-2 hover:bg-slate-50 cursor-pointer flex flex-col transition-colors border-b last:border-0"
                 >
                   <span className="text-sm font-medium text-slate-900">{user.firstName} {user.lastName}</span>
                   <span className="text-xs text-slate-500">{user.email}</span>

@@ -91,7 +91,7 @@ export default function EmployeeSearch({ value, onChange, error }: EmployeeSearc
 
   // 4. Action Handlers
   const handleSelect = (user: TeamMemberData) => {
-    // Activate the block to ignore the current debounced search term
+   
     setBlockNextSearch(true)
     
     const newUser = { id: user._id, name: `${user.firstName} ${user.lastName}` }
@@ -104,7 +104,6 @@ export default function EmployeeSearch({ value, onChange, error }: EmployeeSearc
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // If user starts typing again, we allow searches to happen
     setBlockNextSearch(false)
     setQuery(e.target.value)
   }

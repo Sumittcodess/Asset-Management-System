@@ -16,7 +16,6 @@ export function HistoryHeader() {
           <p className="text-slate-500 text-sm">Review asset movements and logs.</p>
         </div>
       </div>
-      <Button variant="outline" className="gap-2"><Download className="h-4 w-4" /> Export</Button>
     </div>
   )
 }

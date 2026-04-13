@@ -34,8 +34,26 @@ export async function deleteProjectsAction(id: string) {
     const result = await axiosInstance.delete(`/projects/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
     });
+    console.log('result: ', result);
     return result.data || result;
   } catch (error: any) {
     return { success: false, message: 'Failed to delete projects', data: null };
+  }
+}
+
+
+export async function updateProjectAction(id: string, data: any) {
+  console.log('id: ', id);
+  console.log('data: ',JSON.stringify(data));
+  
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.patch(`/projects/${id}`, data, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    console.log('Update Response: ',result);
+    return result.data || result;
+  } catch (error: any) {
+    return { success: false, message: 'Failed to update project', data: null };
   }
 }

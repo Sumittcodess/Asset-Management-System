@@ -56,11 +56,14 @@ export default function AssetsPage() {
   })
 
   return (
-    <div className="space-y-4 px-4 md:px-5 pb-10"> 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 pt-5">
+    /* Standardized Page Layout */
+    <div className="space-y-6 px-4 md:px-6 pb-5 font-sans"> 
+      
+      {/* 1. Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Asset Tracking</h1>
-          <p className="text-slate-500 text-sm mt-1">Monitor equipment, tools, and heavy machinery.</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Asset Tracking</h1>
+          <p className="text-slate-500 text-sm mt-1">Registry for equipment, tools, and machinery assets.</p>
         </div>
         <AssetFormDialog onSuccess={() => fetchAssets(page)} />
       </div>
@@ -71,32 +74,37 @@ export default function AssetsPage() {
         setIsOpen={setIsViewDialogOpen}
       />
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 border border-slate-200 rounded-xl shadow-sm">
-        <div className="relative w-full md:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      {/* 2. Filter & Search Bar Section */}
+     
+        <div className="relative w-full md:w-96">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Search by code or name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-white border-slate-200 focus-visible:ring-blue-500 rounded-md w-full"
+            className="pl-10 bg-slate-50/50 border-slate-200 focus-visible:ring-blue-500 focus:bg-white transition-all rounded-lg w-full h-10 text-sm"
           />
         </div>
-      </div>
 
-      <div>
+      {/* 3. Data Presentation Layer */}
+      <div className="space-y-4">
         <AssetTable
           isLoading={isLoading}
           filteredAssets={filteredAssets}
           onView={(asset) => { setSelectedAsset(asset); setIsViewDialogOpen(true); }}
         />
-        <AssetPagination
-          isLoading={isLoading}
-          meta={meta}
-          page={page}
-          limit={limit}
-          onPrev={() => setPage(p => p - 1)}
-          onNext={() => setPage(p => p + 1)}
-        />
+        
+        {/* Standardized Pagination Spacing */}
+        <div className="pt-2">
+          <AssetPagination
+            isLoading={isLoading}
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPrev={() => setPage(p => p - 1)}
+            onNext={() => setPage(p => p + 1)}
+          />
+        </div>
       </div>
     </div>
   )
