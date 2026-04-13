@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { Loader2, CalendarCheck } from "lucide-react";
 import { toast } from "sonner";
-import Modal from "react-modal";
 
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -26,10 +25,8 @@ type FormData = z.infer<typeof schema>;
 
 export default function AttendancePage() {
   const [loading, setLoading] = useState(false);
-  const [attendanceData, setAttendanceData] = useState<any[]>([]);
-  const [openModal, setOpenModal] = useState(false);
+  const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
 
-  // 🔥 SEARCH STATES
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [users, setUsers] = useState<any[]>([]);
@@ -43,62 +40,69 @@ export default function AttendancePage() {
   const start = watch("start");
   const end = watch("end");
 
+  // 🔥 debounce search
   useEffect(() => {
-    Modal.setAppElement("body");
-  }, []);
-
-  // 🔥 DEBOUNCE
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-    }, 500);
-
+    const timer = setTimeout(() => setDebouncedSearch(search), 500);
     return () => clearTimeout(timer);
   }, [search]);
 
-  // 🔥 FETCH USERS
+  // 🔥 fetch users
   useEffect(() => {
     const fetchUsers = async () => {
-      if (!debouncedSearch) {
-        setUsers([]);
-        return;
-      }
+      if (!debouncedSearch) return setUsers([]);
 
-      try {
-        const res = await fetchTeamMembersAction(debouncedSearch);
-        setUsers(res?.data || []);
-      } catch (err) {
-        console.error(err);
-      }
+      const res = await fetchTeamMembersAction(debouncedSearch);
+      setUsers(res?.data || []);
     };
 
     fetchUsers();
   }, [debouncedSearch]);
 
-  // 🔥 SELECT USER
   const handleSelectUser = (user: any) => {
     setSelectedUser(user);
     setSearch(`${user.firstName} ${user.lastName}`);
     setUsers([]);
   };
 
-  // 🔥 FETCH RANGE
+
+  const mapToEvents = (data: any[]) => {
+    const grouped: Record<string, any[]> = {};
+
+    data.forEach((item) => {
+      const date = item.date.split("T")[0];
+      if (!grouped[date]) grouped[date] = [];
+      grouped[date].push(item);
+    });
+
+    return Object.keys(grouped).map((date) => {
+      const users = grouped[date];
+
+      return {
+        title: `● ${users.length} Present`,
+        date,
+        extendedProps: { users },
+        backgroundColor: "#22c55e",
+        borderColor: "#22c55e",
+      };
+    });
+  };
+
+
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
       const res = await fetchAttendanceAction(
-        selectedUser?._id, // ✅ dynamic
+        selectedUser?._id,
         data.start,
         data.end,
         1,
-        10
+        100
       );
 
       if (res?.data?.items) {
-        setAttendanceData(res.data.items);
-        setOpenModal(true);
+        setCalendarEvents(mapToEvents(res.data.items));
       } else {
-        toast.error("No attendance data");
+        toast.error("No data");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -107,12 +111,12 @@ export default function AttendancePage() {
     }
   };
 
-  // 🔥 RANGE SELECT
+  
   const handleDateSelect = (selectInfo: any) => {
     const startDate = selectInfo.startStr;
 
     const end = new Date(selectInfo.end);
-    end.setDate(end.getDate() - 1);
+    end.setDate(end.getDate() - 0);
 
     const endDate = end.toISOString().split("T")[0];
 
@@ -120,29 +124,30 @@ export default function AttendancePage() {
     setValue("end", endDate);
   };
 
-  // 🔥 CLICK DATE
+ 
   const handleDateClick = async (info: any) => {
     const clicked = new Date(info.dateStr);
 
     const startDate = clicked.toISOString().split("T")[0];
-    const endDate = startDate;
+
+    const next = new Date(clicked);
+    next.setDate(next.getDate() + 1);
+
+    const endDate = next.toISOString().split("T")[0];
 
     try {
       setLoading(true);
 
       const res = await fetchAttendanceAction(
-        selectedUser?._id, // ✅ dynamic
+        selectedUser?._id,
         startDate,
         endDate,
         1,
-        10
+        100
       );
 
       if (res?.data?.items) {
-        setAttendanceData(res.data.items);
-        setValue("start", startDate);
-        setValue("end", endDate);
-        setOpenModal(true);
+        setCalendarEvents(mapToEvents(res.data.items));
       } else {
         toast.error("No data found");
       }
@@ -164,11 +169,8 @@ export default function AttendancePage() {
           <CalendarCheck /> Attendance
         </h1>
 
-        {/* 🔍 SEARCH INPUT */}
+    
         <div className="w-full mb-4 relative">
-          <label>
-              <span className="block text-sm font-medium text-gray-700 mb-1">Search Employee</span>
-          </label>
           <input
             type="text"
             placeholder="Search employee..."
@@ -195,14 +197,7 @@ export default function AttendancePage() {
           )}
         </div>
 
-        {/* ✅ SELECTED USER */}
-        {selectedUser && (
-          <p className="text-sm text-green-600 mb-2">
-            Selected: {selectedUser.firstName} {selectedUser.lastName}
-          </p>
-        )}
-
-        {/* CALENDAR */}
+       
         <div className="w-full">
           <FullCalendar
             plugins={[dayGridPlugin, interactionPlugin]}
@@ -210,6 +205,55 @@ export default function AttendancePage() {
             selectable
             select={handleDateSelect}
             dateClick={handleDateClick}
+            events={calendarEvents}
+
+            // 🔥 TOOLTIP
+           eventDidMount={(info) => {
+  const users = info.event.extendedProps.users;
+
+  const tooltip = document.createElement("div");
+
+  tooltip.className =
+    "absolute z-50 hidden bg-blue-600 text-white text-md rounded-xl shadow-xl p-3 min-w-[200px]";
+
+  tooltip.innerHTML = users
+    .map((u: any) => {
+      const name = `${u.userId?.firstName || ""} ${u.userId?.lastName || ""}`;
+      const time = new Date(u.checkInTime).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const status = u.isWithinRadius ? "Valid" : "Out of Range";
+
+      return `
+        <div style="margin-bottom:8px; border-bottom:1px solid #444; padding-bottom:6px;">
+          <div style="font-weight:600;">👤 ${name}</div>
+          <div style="font-size:15px;">🕒 ${time}</div>
+          <div style="font-size:15  px; color:${
+            u.isWithinRadius ? "#22c55e" : "#ef4444"
+          };">
+            ${u.isWithinRadius ? "✅" : "❌"} ${status}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  info.el.addEventListener("mouseenter", () => {
+    document.body.appendChild(tooltip);
+
+    const rect = info.el.getBoundingClientRect();
+
+    tooltip.style.display = "block";
+    tooltip.style.top = rect.top + window.scrollY - 10 + "px";
+    tooltip.style.left = rect.left + "px";
+  });
+
+  info.el.addEventListener("mouseleave", () => {
+    tooltip.remove();
+  });
+}}
           />
         </div>
 
@@ -227,81 +271,6 @@ export default function AttendancePage() {
           {loading ? <Loader2 className="animate-spin" /> : "Fetch Attendance"}
         </button>
       </form>
-
-      {/* MODAL */}
-      <Modal
-        isOpen={openModal}
-        onRequestClose={() => setOpenModal(false)}
-        style={{
-          overlay: {
-            backgroundColor: "rgba(0,0,0,0.4)",
-            zIndex: 1000,
-          },
-          content: {
-            width: "70%",
-            maxWidth: "900px",
-            height: "80%",
-            margin: "auto",
-            borderRadius: "16px",
-            padding: "20px",
-            backgroundColor: "#fff",
-            border: "none",
-          },
-        }}
-      >
-        <div className="flex justify-between items-center mb-4 border-b pb-2">
-          <h2 className="text-lg font-semibold">
-            Attendance ({start} → {end})
-          </h2>
-
-          <button
-            onClick={() => setOpenModal(false)}
-            className="text-gray-500 hover:text-red-500 text-xl font-bold"
-          >
-            ✕
-          </button>
-        </div>
-
-        {attendanceData.length > 0 ? (
-          <div className="overflow-auto max-h-[85%]">
-            <table className="w-full border text-sm">
-              <thead className="bg-blue-600 text-white sticky top-0">
-                <tr>
-                  <th className="p-2">Date</th>
-                  <th className="p-2">Employee</th>
-                  <th className="p-2">Check In</th>
-                  <th className="p-2">Check Out</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {attendanceData.map((item, i) => (
-                  <tr key={i} className="border-b hover:bg-gray-50">
-                    <td className="p-2">
-                      {new Date(item.date).toLocaleDateString()}
-                    </td>
-                    <td className="p-2">
-                      {item.userId
-                        ? `${item.userId.firstName} ${item.userId.lastName}`
-                        : "-"}
-                    </td>
-                    <td className="p-2">
-                      {new Date(item.checkInTime).toLocaleTimeString()}
-                    </td>
-                    <td className="p-2">
-                      {item.checkOutTime
-                        ? new Date(item.checkOutTime).toLocaleTimeString()
-                        : "-"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="text-center text-gray-400">No data found</p>
-        )}
-      </Modal>
     </div>
   );
 }
