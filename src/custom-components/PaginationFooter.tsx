@@ -1,9 +1,9 @@
-import React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MetaData } from "@/types/UniversalType" 
 
-interface AssetPaginationProps {
+
+interface PaginationFooterProps {
   isLoading: boolean;
   meta: MetaData | null;
   page: number;
@@ -12,7 +12,8 @@ interface AssetPaginationProps {
   onNext: () => void;
 }
 
-export default function AssetPagination({ isLoading, meta, page, limit, onPrev, onNext }: AssetPaginationProps) {
+
+export default function PaginationFooter({ isLoading, meta, page, limit, onPrev, onNext }: PaginationFooterProps) {
   if (isLoading || !meta || (meta.totalPages && meta.totalPages <= 0)) return null;
 
   return (

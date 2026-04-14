@@ -1,6 +1,6 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 // Note: The import path changes because we are now inside the DashBoard folder
-import SideToggle from "./_components/SideToggle"
+import SideToggle from "../../custom-components/SideToggle"
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (

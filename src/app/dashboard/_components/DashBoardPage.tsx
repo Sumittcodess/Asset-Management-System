@@ -14,7 +14,7 @@ import { toast } from "sonner"
 import { fetchDashboardAction } from "@/action/DashBoardAction"
 import { DashboardStats } from "@/types/DashboardType"
 
-export default function Dashboard() {
+export default function DashboardPage() {
   const [ChartData, setChartData] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [showAllProjects, setShowAllProjects] = useState(false);
@@ -25,14 +25,14 @@ export default function Dashboard() {
         const result: any = await fetchDashboardAction();
         if (result.success) setChartData(result.data);
         else toast.error(result.message || 'Failed to fetch dashboard data');
-      } catch (error) { console.error('Error:', error); } 
+      } catch (error) { console.error('Error:', error); }
       finally { setLoading(false); }
     }
     fetchData();
   }, []);
 
-  const displayedProjects = showAllProjects 
-    ? ChartData?.projects.recent 
+  const displayedProjects = showAllProjects
+    ? ChartData?.projects.recent
     : ChartData?.projects.recent.slice(0, 5);
 
   return (
@@ -55,7 +55,7 @@ export default function Dashboard() {
 
       {/* 2. TOP STATS CARDS - Gaps and padding tightened */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
+
         {/* Card 1: Active Projects */}
         <Card className="relative overflow-hidden border border-slate-200 shadow-sm bg-white group transition-all hover:shadow-md rounded-xl">
           <CardContent className="p-4">
@@ -135,7 +135,7 @@ export default function Dashboard() {
 
       {/* 3. MIDDLE SECTION - Spacing tightened */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         <Card className="lg:col-span-2 border border-slate-200 shadow-sm rounded-xl overflow-hidden bg-white flex flex-col">
           <CardHeader className="border-b border-slate-200 flex flex-row items-center justify-between space-y-0">
             <CardTitle className="text-lg font-bold text-slate-900">Recent Projects</CardTitle>
@@ -145,7 +145,7 @@ export default function Dashboard() {
               </Button>
             </Link>
           </CardHeader>
-          
+
           <CardContent className="p-0">
             <div className={`divide-y divide-slate-200 ${showAllProjects ? 'max-h-[400px] overflow-y-auto' : ''}`}>
               {displayedProjects?.map((project, idx) => (
@@ -167,12 +167,12 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-            
+
             {(ChartData?.projects.recent.length ?? 0) > 5 && (
               <div className="p-2 border-t border-slate-100 bg-slate-50/30">
-                <Button 
-                  variant="ghost" 
-                  onClick={() => setShowAllProjects(!showAllProjects)} 
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowAllProjects(!showAllProjects)}
                   className="w-full h-8 text-xs font-bold text-slate-500 hover:text-blue-600"
                 >
                   {showAllProjects ? (
@@ -216,7 +216,7 @@ export default function Dashboard() {
             <div className="p-4 border-t border-slate-100 bg-slate-50/30">
               <Link href="/dashboard/attendance" className="w-full">
                 <Button className="w-full h-9 text-xs font-bold bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600" variant="outline">
-                   Attendance Analytics
+                  Attendance Analytics
                 </Button>
               </Link>
             </div>

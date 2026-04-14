@@ -89,15 +89,13 @@ export async function deleteAssetAction(id: string) {
 
 
 export async function updateAssetAction(id: string, data: any) {
-  console.log('data: ', data);
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.patch(`/assets/${id}`, data, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
-    console.log('Update Response: ', result);
     return result;
   } catch (error: any) {
-    return { success: false, message: 'Failed to update asset', data: null };
+    return { success: false, message: error.message || 'Failed to update asset' , data: null };
   }
 }

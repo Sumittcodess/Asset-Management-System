@@ -27,8 +27,7 @@ export async function fetchProjectsAction(page: number = 1, limit: number = 10) 
   }
 }
 
-export async function deleteProjectsAction(id: string) {
-  console.log('id: ', id);
+export async function deleteProjectsAction(id: string) { 
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.delete(`/projects/${id}`, {
@@ -37,6 +36,7 @@ export async function deleteProjectsAction(id: string) {
     console.log('result: ', result);
     return result.data || result;
   } catch (error: any) {
+    console.log('error: ', error);
     return { success: false, message: 'Failed to delete projects', data: null };
   }
 }

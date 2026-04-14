@@ -16,7 +16,7 @@ export type FetchedAssetItem = {
     ownedBy: string;
     vendor: string;
   };
-  siteId?: string; // Optional
+  siteId?: string; 
 }
 
 

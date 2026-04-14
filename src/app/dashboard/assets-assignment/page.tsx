@@ -1,8 +1,7 @@
 import AssetsAssignmentForm from "./_components/AssetsAssignmentForm";
 
 
-export default function AssetAssignmentPage() {
-  const assetId = "69d37e1144703161fd68a26e";
+export default function AssetAssignmentPage() { 
 
   return (
     <div className="px-5">
