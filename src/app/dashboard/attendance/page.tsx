@@ -64,7 +64,6 @@ export default function AttendancePage() {
     setUsers([]);
   };
 
-
   const mapToEvents = (data: any[]) => {
     const grouped: Record<string, any[]> = {};
 
@@ -86,7 +85,6 @@ export default function AttendancePage() {
       };
     });
   };
-
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
@@ -111,7 +109,6 @@ export default function AttendancePage() {
     }
   };
 
-  
   const handleDateSelect = (selectInfo: any) => {
     const startDate = selectInfo.startStr;
 
@@ -124,7 +121,6 @@ export default function AttendancePage() {
     setValue("end", endDate);
   };
 
- 
   const handleDateClick = async (info: any) => {
     const clicked = new Date(info.dateStr);
 
@@ -145,6 +141,7 @@ export default function AttendancePage() {
         1,
         100
       );
+      console.log('res: ', res);
 
       if (res?.data?.items) {
         setCalendarEvents(mapToEvents(res.data.items));
@@ -159,17 +156,15 @@ export default function AttendancePage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center pt-10">
-
+    <div className="w-full min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center py-6 md:py-12 px-4">
+      <h1 className="text-2xl md:text-3xl font-bold mb-8 flex items-center gap-2">
+        <CalendarCheck /> Attendance
+      </h1>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="bg-white p-10 rounded-3xl shadow-xl w-full max-w-5xl flex flex-col items-center"
+        className="bg-white p-6 rounded-3xl shadow-xl w-full max-w-6xl flex flex-col items-center"
       >
-        <h1 className="text-3xl font-bold mb-6 flex items-center gap-2">
-          <CalendarCheck /> Attendance
-        </h1>
 
-    
         <div className="w-full mb-4 relative">
           <input
             type="text"
@@ -179,16 +174,16 @@ export default function AttendancePage() {
               setSearch(e.target.value);
               setSelectedUser(null);
             }}
-            className="w-full p-3 border rounded-xl"
+            className="w-full p-4 border rounded-xl text-sm md:text-base outline-none focus:ring-2 focus:ring-blue-500 transition-all"
           />
 
           {users.length > 0 && (
-            <div className="absolute w-full bg-white border rounded-xl shadow mt-1 max-h-60 overflow-auto z-50">
+            <div className="absolute w-full bg-white border rounded-xl shadow-2xl mt-1 max-h-60 overflow-auto z-50">
               {users.map((user) => (
                 <div
                   key={user._id}
                   onClick={() => handleSelectUser(user)}
-                  className="p-2 hover:bg-gray-100 cursor-pointer"
+                  className="p-3 hover:bg-gray-100 cursor-pointer border-b last:border-0"
                 >
                   {user.firstName} {user.lastName}
                 </div>
@@ -197,79 +192,82 @@ export default function AttendancePage() {
           )}
         </div>
 
-       
-        <div className="w-full">
-          <FullCalendar
-            plugins={[dayGridPlugin, interactionPlugin]}
-            initialView="dayGridMonth"
-            selectable
-            select={handleDateSelect}
-            dateClick={handleDateClick}
-            events={calendarEvents}
+        <div className="w-full overflow-x-auto">
+          <div className="min-w-[700px]">
+            <FullCalendar
+              plugins={[dayGridPlugin, interactionPlugin]}
+              initialView="dayGridMonth"
+              selectable
+              select={handleDateSelect}
+              dateClick={handleDateClick}
+              events={calendarEvents}
+              height="auto"
+              eventDidMount={(info) => {
+                const users = info.event.extendedProps.users;
 
-            // 🔥 TOOLTIP
-           eventDidMount={(info) => {
-  const users = info.event.extendedProps.users;
+                const tooltip = document.createElement("div");
 
-  const tooltip = document.createElement("div");
+                tooltip.className =
+                  "absolute z-50 hidden bg-blue-600 text-white text-md rounded-xl shadow-xl p-3 min-w-[200px]";
 
-  tooltip.className =
-    "absolute z-50 hidden bg-blue-600 text-white text-md rounded-xl shadow-xl p-3 min-w-[200px]";
+                tooltip.innerHTML = users
+                  .map((u: any) => {
+                    const name = `${u.userId?.firstName || ""} ${u.userId?.lastName || ""}`;
+                    const time = new Date(u.checkInTime).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
 
-  tooltip.innerHTML = users
-    .map((u: any) => {
-      const name = `${u.userId?.firstName || ""} ${u.userId?.lastName || ""}`;
-      const time = new Date(u.checkInTime).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
+                    const status = u.isWithinRadius ? "Valid" : "Out of Range";
 
-      const status = u.isWithinRadius ? "Valid" : "Out of Range";
+                    return `
+                      <div style="margin-bottom:8px; border-bottom:1px solid #444; padding-bottom:6px;">
+                        <div style="font-weight:600;">👤 ${name}</div>
+                        <div style="font-size:15px;">🕒 ${time}</div>
+                        <div style="font-size:15px; color:${u.isWithinRadius ? "#22c55e" : "#ef4444"
+                      };">
+                          ${u.isWithinRadius ? "✅" : "❌"} ${status}
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("");
 
-      return `
-        <div style="margin-bottom:8px; border-bottom:1px solid #444; padding-bottom:6px;">
-          <div style="font-weight:600;">👤 ${name}</div>
-          <div style="font-size:15px;">🕒 ${time}</div>
-          <div style="font-size:15  px; color:${
-            u.isWithinRadius ? "#22c55e" : "#ef4444"
-          };">
-            ${u.isWithinRadius ? "✅" : "❌"} ${status}
+                info.el.addEventListener("mouseenter", () => {
+                  document.body.appendChild(tooltip);
+
+                  const rect = info.el.getBoundingClientRect();
+
+                  tooltip.style.display = "block";
+                  tooltip.style.top = rect.top + window.scrollY - 10 + "px";
+                  tooltip.style.left = rect.left + "px";
+                });
+
+                info.el.addEventListener("mouseleave", () => {
+                  tooltip.remove();
+                });
+              }}
+            />
           </div>
         </div>
-      `;
-    })
-    .join("");
 
-  info.el.addEventListener("mouseenter", () => {
-    document.body.appendChild(tooltip);
+        <div className="w-full flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+          <div className="flex-1 text-center md:text-left">
+            {start && end && (
+              <p className="text-blue-600 font-semibold text-sm md:text-base">
+                Selected Range: {start} → {end}
+              </p>
+            )}
+          </div>
 
-    const rect = info.el.getBoundingClientRect();
-
-    tooltip.style.display = "block";
-    tooltip.style.top = rect.top + window.scrollY - 10 + "px";
-    tooltip.style.left = rect.left + "px";
-  });
-
-  info.el.addEventListener("mouseleave", () => {
-    tooltip.remove();
-  });
-}}
-          />
+          <button
+            type="submit"
+            disabled={!start || !end || loading}
+            className="w-full md:w-auto px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            {loading ? <Loader2 className="animate-spin" /> : "Fetch Attendance"}
+          </button>
         </div>
-
-        {start && end && (
-          <p className="mt-4 text-blue-600 font-semibold">
-            {start} → {end}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={!start || !end || loading}
-          className="mt-6 px-6 py-3 bg-blue-600 text-white rounded-xl"
-        >
-          {loading ? <Loader2 className="animate-spin" /> : "Fetch Attendance"}
-        </button>
       </form>
     </div>
   );
