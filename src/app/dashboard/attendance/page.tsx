@@ -134,7 +134,7 @@ export default function AttendancePage() {
     try {
       setLoading(true);
 
-      const res = await fetchAttendanceAction(
+      const res: any = await fetchAttendanceAction(
         selectedUser?._id,
         startDate,
         endDate,
