@@ -89,7 +89,7 @@ export default function AttendancePage() {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const res = await fetchAttendanceAction(
+      const res: any = await fetchAttendanceAction(
         selectedUser?._id,
         data.start,
         data.end,
