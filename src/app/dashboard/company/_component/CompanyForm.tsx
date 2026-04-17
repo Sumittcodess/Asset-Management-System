@@ -4,9 +4,9 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useForm, SubmitHandler, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { 
-    Loader2, Building2, MapPin, PhoneCall, Globe, 
-    ShieldCheck, Target, RefreshCw, Edit3, Save, X, Plus, Trash2 
+import {
+    Loader2, Building2, MapPin, PhoneCall, Globe,
+    ShieldCheck, Target, RefreshCw, Edit3, Save, X, Plus, Trash2
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge"
 import { CompanyFormValues, companySchema } from '@/validation/CompanyFormSchema'
 import { updateFileSubmitAction, uploadFileSubmitAction } from '@/action/UploadAction'
 import { createCompanyAction, fetchCompanyAction } from '@/action/CompanyAction'
+import { ApiResponse } from '@/types/Index'
 
 export default function CompanyForm() {
     const [isEditing, setIsEditing] = useState(false);
@@ -36,7 +37,7 @@ export default function CompanyForm() {
         resolver: zodResolver(companySchema),
         defaultValues: {
             companyName: "",
-            logoUrl: "", 
+            logoUrl: "",
             address: [{
                 country: "", state: "", city: "", address_line_1: "", address_line_2: "",
                 pincode: "", latitude: "", longitude: "", attendanceRadius: "", isDefault: true
@@ -46,15 +47,16 @@ export default function CompanyForm() {
         },
     });
 
-    const { fields, append, remove } = useFieldArray({ control, name: "address" }); 
+    const { fields, append, remove } = useFieldArray({ control, name: "address" });
     const addressValues = watch("address");
 
     const loadData = useCallback(async () => {
         try {
-            const response = await fetchCompanyAction() as any;
+            const response: any = await fetchCompanyAction();
+            console.log('response: ', response);
             const resData = response?.data?.success !== undefined ? response.data : response;
             if (resData?.success && Array.isArray(resData.data) && resData.data.length > 0) {
-                reset(resData.data[0]); 
+                reset(resData.data[0]);
             }
         } catch (error) {
             console.error("Fetch error:", error);
@@ -68,16 +70,26 @@ export default function CompanyForm() {
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
+
         const formData = new FormData();
         formData.append("file", file);
         setUploading("logo");
         try {
-            const response = await uploadFileSubmitAction(formData) as any;
-            if (response?.success || response?.data) {
+            // 1. Use lowercase 'string' for the primitive type
+            const response = await uploadFileSubmitAction(formData) as ApiResponse<string>;
+            console.log('upload response: ', response);
+            if (response.success && response.data) {
                 setValue("logoUrl", response.data, { shouldValidate: true });
                 toast.success("Logo uploaded!");
+            } else {
+                // Optional: handle case where success is true but data is missing
+                toast.error(response.message || "Upload failed");
             }
-        } catch (err) { toast.error("Upload failed."); } finally { setUploading(null); }
+        } catch (err) {
+            toast.error("Upload failed.");
+        } finally {
+            setUploading(null);
+        }
     };
 
     const onSubmit: SubmitHandler<CompanyFormValues> = async (data) => {
@@ -103,7 +115,7 @@ export default function CompanyForm() {
     return (
         <div className="max-w-6xl mx-auto py-8 px-4">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 bg-white p-8 rounded-xl border border-slate-200 shadow-sm relative">
-                
+
                 <div className="border-b border-slate-100 pb-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Company Settings</h1>
@@ -122,7 +134,7 @@ export default function CompanyForm() {
                 </div>
 
                 <fieldset disabled={!isEditing || isSubmitting} className="space-y-10 disabled:opacity-100">
-                    
+
                     {/* --- 1. GENERAL INFO --- */}
                     <div className="space-y-4">
                         <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md flex items-center gap-2">

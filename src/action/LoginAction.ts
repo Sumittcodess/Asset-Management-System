@@ -16,8 +16,7 @@ interface AuthResponse {
 export async function loginAction(data: LoginFormType) {
   try {
 
-    const result = await axiosInstance.post(`/auth`, data) as AuthResponse;
-
+    const result = await axiosInstance.post(`/auth`, data) as AuthResponse; 
     if (result.success === true) {
       const token = result.data?.accessToken || result.data?.access_token;
 

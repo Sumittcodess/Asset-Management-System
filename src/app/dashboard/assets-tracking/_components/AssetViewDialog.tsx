@@ -4,7 +4,7 @@ import React from "react"
 import { Wrench, Tag, MapPin, Building, FileText, Info } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FetchedAssetItem } from "@/types/AssestType"
+import { FetchedAssetItem, SelectedViewAsset } from "@/types/AssestType"
 
 const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
   <div className="flex flex-col gap-1 min-w-0">
@@ -16,17 +16,18 @@ const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode })
 )
 
 interface AssetViewDialogProps {
-  selectedAsset: FetchedAssetItem | null;
+  selectedAsset: SelectedViewAsset;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }
 
 export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: AssetViewDialogProps) {
+  console.log('selectedAsset: ', selectedAsset);
   if (!selectedAsset) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[700px] w-[95vw] max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white border-none shadow-2xl rounded-xl">
+      <DialogContent className="sm:max-w-[700px] w-[95vw] max-h-[80vh] overflow-hidden flex flex-col p-0 bg-white border-none shadow-2xl rounded-xl">
         
         {/* Header Section - Responsive Stack */}
         <DialogHeader className="px-5 py-6 md:px-6 md:py-7 border-b bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
@@ -66,11 +67,8 @@ export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: As
               <Info className="h-4 w-4 text-blue-600" /> 1. Asset Identification & Type
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-2 gap-y-6 gap-x-4 bg-slate-50 p-4 rounded-xl border border-slate-100 shadow-sm">
-              <div className="col-span-2 md:col-span-1">
-                <DetailRow label="Asset ID" value={<span className="font-mono text-indigo-600 text-[13px] md:text-sm break-all">{selectedAsset._id}</span>} />
-              </div>
               <DetailRow label="Asset Category" value={<span className="capitalize">{selectedAsset.category}</span>} />
-              <DetailRow label="Classification" value={<span className="capitalize">{selectedAsset.type}</span>} />
+              <DetailRow label="Asset Type" value={<span className="capitalize">{selectedAsset.type}</span>} />
               <DetailRow label="Current Status" value={<span className="capitalize">{selectedAsset.status.replace('_', ' ')}</span>} />
             </div>
           </section>
@@ -82,8 +80,8 @@ export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: As
             </h3>
             <div className="space-y-6 px-1">
                <DetailRow 
-                 label="Project Site ID" 
-                 value={<span className="font-mono text-slate-700 text-[14px] md:text-sm break-all">{selectedAsset.siteId || "Unassigned / In-Store"}</span>} 
+                 label="Project Name" 
+                 value={<span className="font-mono text-slate-700 text-[14px] md:text-sm break-all">{selectedAsset.siteId.projectName || "Unassigned / In-Store"}</span>} 
                />
                {selectedAsset.description && (
                  <div className="flex flex-col gap-1">

@@ -26,6 +26,7 @@ function Form() {
     async function submitForm(data: LoginFormType) {
         // Call the Server Action
         const result = await loginAction(data);
+        console.log('Login result: ', result);
         if (result.success) {
             toast.success(result.message || 'Login successful');
             router.push('/dashboard');

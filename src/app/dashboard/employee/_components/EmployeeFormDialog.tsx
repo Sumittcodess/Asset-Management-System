@@ -44,7 +44,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
       employee: {
-        image: "jjhjjkh", 
+        image: "jjhjjkh",
         dateOfBirth: "", gender: "male", designation: "", dateOfJoining: "",
         bankDetails: { account_holder_name: "", account_number: "", ifsc: "", account_type: "Savings" },
         salary: { basic_salary: "", hra: "", da: "", special_allowance: "", ta: "", medical_allowance: "", epf: "", pt: "", tds: "" },
@@ -62,6 +62,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
     setUploading(fieldName as string);
     try {
       const response = await uploadFileSubmitAction(formData) as any;
+      console.log('response: ', response);
       const resData = response?.data?.success !== undefined ? response.data : response;
       if (resData?.success && resData?.data) {
         setDocuments((prev) => ({ ...prev, [fieldName]: resData.data }));
@@ -119,7 +120,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
         user: data.user,
         employee: {
           ...restEmployee,
-          profileImage: image || "jjhjjkh" 
+          profileImage: image || "jjhjjkh"
         }
       };
 
@@ -156,7 +157,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
       </DialogTrigger>
 
       <DialogContent
-        className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
+        className="sm:max-w-[800px] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
@@ -172,7 +173,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
                 1. Profile Photo
               </h3>
               <div className="flex flex-col gap-1.5 px-1">
-                <Label className="text-slate-700 font-semibold ml-0.5">Avatar Status</Label>
+                <Label className="text-slate-700 font-semibold ml-0.5">Profile Photo</Label>
                 <Input type="file" disabled className="cursor-not-allowed bg-slate-50 border-slate-200 text-slate-400" />
                 <span className="text-[11px] text-slate-400 font-medium italic ml-0.5">Profile image is set to default.</span>
               </div>
@@ -301,34 +302,78 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
 
             <div className="space-y-4 border-t pt-6">
               <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50">
-                6. KYC & Identity Verification <span className="text-red-500">*</span>
+                6. KYC & Identity Verification 
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 px-1">
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-slate-700 font-semibold ml-0.5">PAN Card Document <span className="text-red-500">*</span></Label>
+                  <Label className="text-slate-700 font-semibold ml-0.5">PAN Card</Label>
                   {!documents.pan_card ? (
                     <Input type="file" onChange={(e) => handleFileUpload(e, "pan_card")} className={errors.employee?.document?.pan_card ? "border-red-400" : "border-slate-200"} />
                   ) : (
                     <div className="flex justify-between items-center bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
                       <span className="text-xs text-emerald-700 font-bold ml-1 flex items-center gap-1.5"><FileText className="h-3 w-3" /> Ready</span>
                       <div className="flex gap-3">
-                         <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "pan_card")} /></label>
-                         <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
+                        <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "pan_card")} /></label>
+                        <button type="button" onClick={() => handleDeleteFile("pan_card")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
                       </div>
                     </div>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-slate-700 font-semibold ml-0.5">Government ID Card <span className="text-red-500">*</span></Label>
+                  <Label className="text-slate-700 font-semibold ml-0.5">Aadhar Card</Label>
                   {!documents.aadhar_card ? (
                     <Input type="file" onChange={(e) => handleFileUpload(e, "aadhar_card")} className={errors.employee?.document?.aadhar_card ? "border-red-400" : "border-slate-200"} />
                   ) : (
                     <div className="flex justify-between items-center bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
                       <span className="text-xs text-emerald-700 font-bold ml-1 flex items-center gap-1.5"><FileText className="h-3 w-3" /> Ready</span>
                       <div className="flex gap-3">
-                         <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "aadhar_card")} /></label>
-                         <button type="button" onClick={() => handleDeleteFile("aadhar_card")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
+                        <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "aadhar_card")} /></label>
+                        <button type="button" onClick={() => handleDeleteFile("aadhar_card")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-slate-700 font-semibold ml-0.5">PASSPORT</Label>
+                  {!documents.passport ? (
+                    <Input type="file" onChange={(e) => handleFileUpload(e, "passport")} className={errors.employee?.document?.passport ? "border-red-400" : "border-slate-200"} />
+                  ) : (
+                    <div className="flex justify-between items-center bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
+                      <span className="text-xs text-emerald-700 font-bold ml-1 flex items-center gap-1.5"><FileText className="h-3 w-3" /> Ready</span>
+                      <div className="flex gap-3">
+                        <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "passport")} /></label>
+                        <button type="button" onClick={() => handleDeleteFile("passport")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-slate-700 font-semibold ml-0.5">Driving License</Label>
+                  {!documents.driving_licence ? (
+                    <Input type="file" onChange={(e) => handleFileUpload(e, "driving_licence")} className={errors.employee?.document?.driving_licence ? "border-red-400" : "border-slate-200"} />
+                  ) : (
+                    <div className="flex justify-between items-center bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
+                      <span className="text-xs text-emerald-700 font-bold ml-1 flex items-center gap-1.5"><FileText className="h-3 w-3" /> Ready</span>
+                      <div className="flex gap-3">
+                        <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "driving_licence")} /></label>
+                        <button type="button" onClick={() => handleDeleteFile("driving_licence")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-slate-700 font-semibold ml-0.5">Other Documents</Label>
+                  {!documents.other_document ? (
+                    <Input type="file" onChange={(e) => handleFileUpload(e, "other_document")} className={errors.employee?.document?.other_document ? "border-red-400" : "border-slate-200"} />
+                  ) : (
+                    <div className="flex justify-between items-center bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
+                      <span className="text-xs text-emerald-700 font-bold ml-1 flex items-center gap-1.5"><FileText className="h-3 w-3" /> Ready</span>
+                      <div className="flex gap-3">
+                        <label className="cursor-pointer text-blue-600 text-[10px] font-black uppercase tracking-wider">Change<input type="file" className="hidden" onChange={(e) => handleReuploadFile(e, "other_document")} /></label>
+                        <button type="button" onClick={() => handleDeleteFile("other_document")} className="text-red-500 text-[10px] font-black uppercase tracking-wider">Delete</button>
                       </div>
                     </div>
                   )}

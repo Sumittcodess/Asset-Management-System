@@ -84,7 +84,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       </DialogTrigger>
       
       <DialogContent 
-        className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl" 
+        className="sm:max-w-[700px] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl" 
         onPointerDownOutside={(e) => e.preventDefault()} 
         onInteractOutside={(e) => e.preventDefault()}
       >

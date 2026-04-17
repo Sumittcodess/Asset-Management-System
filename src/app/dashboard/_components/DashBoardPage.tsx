@@ -12,19 +12,20 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
 import { fetchDashboardAction } from "@/action/DashBoardAction"
-import { DashboardStats } from "@/types/DashboardType"
+import { DashBoardData } from "@/types/DashboardType"
+import { DashboardApiResponse} from "@/types/Index"
 
 export default function DashboardPage() {
-  const [ChartData, setChartData] = useState<DashboardStats | null>(null);
+  const [ChartData, setChartData] = useState<DashBoardData | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [showAllProjects, setShowAllProjects] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const result: any = await fetchDashboardAction();
+        const result: DashboardApiResponse = await fetchDashboardAction();
         if (result.success) setChartData(result.data);
-        else toast.error(result.message || 'Failed to fetch dashboard data');
+        else toast.error('Failed to    fetch dashboard data');
       } catch (error) { console.error('Error:', error); }
       finally { setLoading(false); }
     }

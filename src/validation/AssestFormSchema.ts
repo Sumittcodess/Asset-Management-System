@@ -16,4 +16,5 @@ export const assetSchema = z.object({
     vendor: z.string().optional(),
   }),
   siteId: z.string().optional(),
+  ProjectName: z.string().optional(),
 })  

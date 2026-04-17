@@ -35,7 +35,7 @@ export default function AssetTable({ isLoading, filteredAssets, onView }: AssetT
     resolver: zodResolver(assetSchema),
   });
 
-  const handleUpdateClick = (asset: FetchedAssetItem) => {
+  const handleUpdateClick = (asset: any) => {
     setActiveAsset(asset);
     reset({
       name: asset.name,

@@ -24,7 +24,7 @@ export default function AssetsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("")
 
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
-  const [selectedAsset, setSelectedAsset] = useState<FetchedAssetItem | null>(null)
+  const [selectedAsset, setSelectedAsset] = useState<any | null>(null)
 
   const fetchAssets = async (currentPage: number) => {
     try {
