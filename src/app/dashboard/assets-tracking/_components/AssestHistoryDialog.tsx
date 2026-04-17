@@ -7,27 +7,19 @@ import {
 } from "@/components/ui/dialog"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
-import { CalendarDays, User, ArrowRight, HardHat, UserPlus } from "lucide-react"
+import { CalendarDays, ArrowRight, HardHat} from "lucide-react"
 import { format } from "date-fns"
+import { AssetHistoryItem } from "@/types/AssestType"
 
-interface HistoryItem {
-  _id: string;
-  assignedBy: { firstName: string; lastName: string };
-  toUserId: { firstName: string; lastName: string };
-  projectId: { projectName: string };
-  assignmentType: string;
-  status: string;
-  assignedAt: string;
-  returnedAt?: string;
-}
 
 interface AssetHistoryDialogProps {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  history: HistoryItem[];
+  history: AssetHistoryItem[];
   isLoading: boolean;
   assetName?: string;
 }
+
 
 export default function AssetHistoryDialog({ isOpen, setIsOpen, history, isLoading, assetName }: AssetHistoryDialogProps) {
   return (

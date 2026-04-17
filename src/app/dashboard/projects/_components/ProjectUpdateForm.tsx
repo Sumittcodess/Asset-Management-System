@@ -106,7 +106,7 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogContent
-                className="sm:max-w-[700px] w-[95vw] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
+                className="sm:max-w-[700px] w-[95vw] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
                 onPointerDownOutside={(e) => e.preventDefault()}
                 onInteractOutside={(e) => e.preventDefault()}
             >
@@ -223,7 +223,6 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                 </div>
 
                 <DialogFooter className="px-4 md:px-6 py-4 border-t bg-white flex flex-col-reverse md:flex-row gap-2">
-                    <Button variant="ghost" onClick={() => setIsOpen(false)} className="font-semibold text-slate-500 w-full md:w-auto">Cancel</Button>
                     <Button
                         form="update-project-form"
                         type="submit"

@@ -1,4 +1,4 @@
-"use server"; 
+"use server";
 
 import axiosInstance from '@/utils/axios';
 import { getAccessCookie } from '@/utils/login-cookies';
@@ -6,7 +6,7 @@ import { getAccessCookie } from '@/utils/login-cookies';
 interface UploadResponse {
   success: boolean;
   message?: string;
-  data?: string; // Assuming the API returns the file URL as a string in `data`
+  data?: string;  
 }
 
 export async function uploadFileSubmitAction(formData: FormData) {
@@ -16,29 +16,32 @@ export async function uploadFileSubmitAction(formData: FormData) {
     const result = await axiosInstance.post('/upload', formData, {
       headers: {
         'Authorization': `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data', 
+        'Content-Type': 'multipart/form-data',
       }
     }) as UploadResponse;
+    console.log('result: ', result);
 
     if (result.success === true) {
-      return { 
-          success: true, 
-          data: result.data, 
-          message: result.message || 'File uploaded successfully' 
+      return {
+        success: true,
+        data: result.data,
+        message: result.message || 'File uploaded successfully'
       };
     } else {
-      return { 
-          success: false, 
-          message: result.message || 'Failed to upload file.' 
+      return {
+        success: false,
+        data:null,
+        message: result.message || 'Failed to upload file.'
       };
     }
-    
+
   } catch (error: any) {
     console.error('Upload error:', error.message);
 
-    return { 
-        success: false, 
-        message: error.message || 'Something went wrong during the upload. Please try again.' 
+    return {
+      success: false,
+      data:null,
+      message: error.message || 'Something went wrong during the upload. Please try again.'
     };
   }
 }
@@ -56,22 +59,22 @@ export async function updateFileSubmitAction(formData: FormData) {
     }) as { success: boolean; message?: string; data?: string };
 
     if (result.success === true) {
-      return { 
-          success: true, 
-          data: result.data, 
-          message: result.message || 'File updated successfully' 
+      return {
+        success: true,
+        data: result.data,
+        message: result.message || 'File updated successfully'
       };
     } else {
-      return { 
-          success: false, 
-          message: result.message || 'Failed to update file.' 
+      return {
+        success: false,
+        message: result.message || 'Failed to update file.'
       };
     }
-    
+
   } catch (error: any) {
-    return { 
-        success: false, 
-        message: error?.response?.data?.message || error.message || 'Something went wrong during the update. Please try again.' 
+    return {
+      success: false,
+      message: error?.response?.data?.message || error.message || 'Something went wrong during the update. Please try again.'
     };
   }
 }
@@ -89,19 +92,19 @@ export async function deleteFileAction(publicId: string) {
     }) as { success?: boolean; message?: string };
 
     // Depending on your axios interceptor, 'result' might already be the data payload
-    if (result && (result.success === true || result as any === 'OK' || (result as any).status === 200)) {
-        return { success: true, message: 'File deleted successfully' };
+    if (result && result.success === true) {
+      return { success: true, message: 'File deleted successfully' };
     }
 
-    return { 
-        success: true, // Fallback to true if no strict success flag is returned but no error was thrown
-        message: 'File deleted successfully' 
+    return {
+      success: true, // Fallback to true if no strict success flag is returned but no error was thrown
+      message: 'File deleted successfully'
     };
-    
+
   } catch (error: any) {
-    return { 
-        success: false, 
-        message: error?.response?.data?.message || error.message || 'Something went wrong while deleting. Please try again.' 
+    return {
+      success: false,
+      message: error?.response?.data?.message || error.message || 'Something went wrong while deleting. Please try again.'
     };
   }
 }

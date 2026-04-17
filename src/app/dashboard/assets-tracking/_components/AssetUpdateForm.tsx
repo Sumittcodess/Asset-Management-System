@@ -15,7 +15,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { FetchedAssetItem, AssetFormType } from "@/types/AssestType"
 import { updateAssetAction } from "@/action/AssestAction"
 import { assetSchema } from "@/validation/AssestFormSchema"
-import ProjectSearch from "../../assets-assignment/_components/ProjectSearch"
+import ProjectSearch from "../../../../custom-components/ProjectSearch"
+import { ActionResponse } from "@/types/UniversalType"
 
 interface AssetUpdateFormProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
   // Sync form with activeAsset whenever it changes
   useEffect(() => {
     if (activeAsset) {
+      console.log('activeAsset: ', activeAsset.siteId?.projectName);
       reset({
         name: activeAsset.name,
         code: activeAsset.code,
@@ -41,10 +43,9 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
         status: activeAsset.status,
         description: activeAsset.description || "",
         value: activeAsset.value,
-        // Extract ID if siteId is an object, otherwise use string
-        siteId: typeof activeAsset.siteId === 'object' && activeAsset.siteId !== null 
-                ? (activeAsset.siteId as any)._id 
-                : activeAsset.siteId || "",
+        siteId: typeof activeAsset.siteId === 'object' && activeAsset.siteId !== null
+          ? (activeAsset.siteId)._id
+          : activeAsset.siteId || "",
         ownership: {
           ownedBy: activeAsset.ownership?.ownedBy || "company",
           vendor: activeAsset.ownership?.vendor || ""
@@ -59,31 +60,7 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
     setIsActionLoading(true);
 
     try {
-    // const inputvalue = typeof data.siteId === 'string'
-      //   ? data.siteId.split(',').map((val: string) => val.trim()).filter(Boolean)
-      //   : [];
-
-      // const AssetIdsArray = inputvalue.map((nameOrId: string) => {
-      //   const match = activeAsset._id.find((m: any) => m.firstName === nameOrId);
-      //   return match ? match._id : nameOrId;
-      // });
-
-      // const payload = {
-      //   name: data.name,
-      //   code: data.code,
-      //   type: data.type,
-      //   category: data.category,
-      //   status: data.status,
-      //   description: data.description || "",
-      //   value: data.value,
-      //   siteId: AssetIdsArray
-      //   ownership: {
-      //     ownedBy: data.ownership?.ownedBy || "company",
-      //     vendor: data.ownership?.vendor || ""
-      //   }
-      // }
-
-      const response: any = await updateAssetAction(activeAsset._id, data);
+      const response:any = await updateAssetAction(activeAsset._id, data) ;
       console.log('response: ', response);
 
       if (response?.success === false) {
@@ -104,7 +81,7 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent
-        className="sm:max-w-[700px] w-[95vw] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
+        className="sm:max-w-[700px] w-[95vw] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
@@ -188,7 +165,7 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
                   <Label className="text-slate-700 font-semibold ml-0.5">Project Name <span className="text-red-500">*</span></Label>
                   <Controller
                     control={control}
-                    name="siteId"
+                    name="ProjectName"
                     render={({ field }) => (
                       <ProjectSearch
                         value={field.value || ""}
@@ -230,7 +207,6 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
         </div>
 
         <DialogFooter className="px-4 md:px-6 py-4 border-t bg-white flex flex-col-reverse md:flex-row gap-2">
-          <Button variant="ghost" onClick={() => setIsOpen(false)} className="font-semibold text-slate-500 w-full md:w-auto">Cancel</Button>
           <Button
             form="update-asset-form"
             type="submit"

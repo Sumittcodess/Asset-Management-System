@@ -1,23 +1,33 @@
 "use client"
 
-import React from "react"
-import { Briefcase, Eye, Loader2, Mail, Phone, User } from "lucide-react"
+import React, { useState } from "react"
+import { Briefcase, Edit3, Eye, Loader2, Mail, Phone, User } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { FetchedEmployeeItem } from "@/types/EmployeeType"
+import { FetchedEmployeeItem, PermissionsData } from "@/types/EmployeeType"
+import EmployeeUpdateForm from "./EmployeeUpdateForm"
 
 interface EmployeeTableProps {
   isLoading: boolean;
   filteredEmployees: FetchedEmployeeItem[];
   onView: (employee: FetchedEmployeeItem) => void;
-  getInitials: (first?: string, last?: string) => string;
+  getInitials: (first?: string, last?: string) => string; 
+  permissionsMap: PermissionsData;
 }
 
-export default function EmployeeTable({ isLoading, filteredEmployees, onView, getInitials }: EmployeeTableProps) {
+export default function EmployeeTable({ isLoading, filteredEmployees, onView, getInitials ,permissionsMap }: EmployeeTableProps) {
+  const [isUpdateOpen, setIsUpdateOpen] = useState(false);
+  const [activeEmployee, setActiveEmployee] = useState<FetchedEmployeeItem | null>(null);
+
+  const handleUpdateClick = (item: FetchedEmployeeItem) => {
+    setActiveEmployee(item);
+    setIsUpdateOpen(true);
+  };
+
   return (
     <div className="bg-white md:border border-slate-200 rounded-xl md:shadow-sm overflow-hidden flex flex-col font-sans text-sm">
-      
+
       {/* DESKTOP TABLE VIEW */}
       <div className="hidden md:block overflow-x-auto">
         <Table className="min-w-[950px]">
@@ -44,7 +54,7 @@ export default function EmployeeTable({ isLoading, filteredEmployees, onView, ge
                 <TableRow key={item.user._id} className="hover:bg-slate-50/50 border-b transition-colors">
                   <TableCell className="py-4 pl-6">
                     <div className="flex items-center gap-3">
-                      {item.employee?.image ? (
+                      {item.employee?.image && item.employee.image !== "jjhjjkh" ? (
                         <img src={item.employee.image} alt="avatar" className="h-10 w-10 rounded-lg object-cover border border-slate-200" />
                       ) : (
                         <div className="p-2.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 shadow-sm">
@@ -93,10 +103,18 @@ export default function EmployeeTable({ isLoading, filteredEmployees, onView, ge
 
                   <TableCell className="py-4 pr-6 text-right">
                     <div className="flex justify-end gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => onView(item)} 
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleUpdateClick(item)}
+                        className="h-8 px-3 text-blue-600 border-blue-200 hover:bg-blue-50 transition-all"
+                      >
+                        <Edit3 className="h-3.5 w-3.5 mr-1.5" /> Update
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onView(item)}
                         className="h-8 px-3 transition-all"
                       >
                         <Eye className="h-3.5 w-3.5 mr-1.5" /> View
@@ -114,73 +132,12 @@ export default function EmployeeTable({ isLoading, filteredEmployees, onView, ge
         </Table>
       </div>
 
-      {/* MOBILE CARD VIEW */}
-      <div className="md:hidden flex flex-col gap-4 p-4">
-        {isLoading ? (
-          <div className="h-32 flex items-center justify-center text-slate-500">
-            <Loader2 className="animate-spin mr-2 text-blue-600" /> Loading...
-          </div>
-        ) : filteredEmployees.length === 0 ? (
-          <div className="h-32 flex items-center justify-center text-slate-500">No employees found.</div>
-        ) : (
-          filteredEmployees.map((item: FetchedEmployeeItem) => (
-            <div key={item.user._id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
-              <div className="flex justify-between items-start">
-                <div className="flex gap-3">
-                  {item.employee?.image ? (
-                    <img src={item.employee.image} alt="avatar" className="h-12 w-12 rounded-lg object-cover border border-slate-200" />
-                  ) : (
-                    <div className="p-3 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 h-fit">
-                      <User className="h-6 w-6" />
-                    </div>
-                  )}
-                  <div className="flex flex-col">
-                    <span className="font-bold text-slate-900 text-base">
-                      {item.user.firstName} {item.user.lastName}
-                    </span>
-                    <span className="text-xs text-slate-500 font-mono mt-0.5 uppercase tracking-tighter">
-                      #{item.user._id.slice(-5).toUpperCase()}
-                    </span>
-                    <span className="text-xs font-semibold text-blue-600 mt-1 capitalize">
-                      {item.employee?.designation || "N/A"}
-                    </span>
-                  </div>
-                </div>
-                <Badge variant="outline" className={`font-semibold capitalize border-transparent
-                  ${item.user.userType === "ADMIN" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>
-                  {item.user.userType.toLowerCase()}
-                </Badge>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2 py-3 border-y border-slate-50">
-                <div className="flex items-center gap-2 text-slate-600">
-                  <Mail className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="text-xs truncate">{item.user.email}</span>
-                </div>
-                <div className="flex items-center gap-2 text-slate-600">
-                  <Phone className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="text-xs">{item.user.phone}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wider">Basic Salary</span>
-                  <span className="font-bold text-slate-900">SAR {Number(item.employee?.salary?.basic_salary || 0).toLocaleString()}</span>
-                </div>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => onView(item)} 
-                  className="h-9 px-4 gap-2 border-slate-200"
-                >
-                  <Eye className="h-4 w-4" /> View
-                </Button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      <EmployeeUpdateForm
+        isOpen={isUpdateOpen}
+        setIsOpen={setIsUpdateOpen}
+        activeEmployee={activeEmployee}
+        permissionsMap={permissionsMap}
+      />
     </div>
   )
 }

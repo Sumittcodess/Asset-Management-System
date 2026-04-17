@@ -11,7 +11,7 @@ export type FetchedEmployeeItem = {
     permissions: string[];
     createdAt: string;
   };
-  employee?: { 
+  employee?: {
     _id: string;
     designation: string;
     dateOfJoining: string;
@@ -44,3 +44,5 @@ export type FetchedEmployeeItem = {
     };
   } | null;
 }
+
+export type gender = "male" | "female" | "other"
