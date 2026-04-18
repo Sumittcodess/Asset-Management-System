@@ -135,7 +135,6 @@ export default function CompanyForm() {
 
                 <fieldset disabled={!isEditing || isSubmitting} className="space-y-10 disabled:opacity-100">
 
-                    {/* --- 1. GENERAL INFO --- */}
                     <div className="space-y-4">
                         <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md flex items-center gap-2">
                             <Building2 className="h-4 w-4" /> 1. General Information

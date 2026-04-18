@@ -29,7 +29,7 @@ export async function fetchAttendanceAction(
     params.append("limit", limit.toString());
 
     const result = await axiosInstance.get(
-      `/attendance/user?${params.toString()}`,
+      `/attendance/calendar?${params.toString()}`,
       {
         headers: { Authorization: `Bearer ${token}` },
       }
@@ -42,4 +42,27 @@ export async function fetchAttendanceAction(
       message: error.response?.data?.message || error.message,
     };
   }
+}
+
+
+
+
+
+
+export async function HolidayEventAction(data: any) {
+    try {
+        const token = await getAccessCookie();
+        const result = await axiosInstance.post('/calendar-events', data, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            }
+        });
+        return result;
+    } catch (error: any) {
+
+        return {
+            success: false,
+            message: error.message || 'Something went wrong. Please try again.'
+        };
+    }
 }
