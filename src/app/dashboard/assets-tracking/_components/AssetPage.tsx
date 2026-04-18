@@ -25,6 +25,7 @@ export default function AssetsPage() {
 
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
   const [selectedAsset, setSelectedAsset] = useState<any | null>(null)
+  console.log('selectedAsset: ', selectedAsset);
 
   const fetchAssets = async (currentPage: number) => {
     try {

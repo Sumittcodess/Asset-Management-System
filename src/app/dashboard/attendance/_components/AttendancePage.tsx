@@ -14,6 +14,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { fetchAttendanceAction } from "@/action/AttendanceAction";
 import { fetchTeamMembersAction } from "@/action/SearchAction";
+import { Button } from "@/components/ui/button";
+import HolidayEventForm from "./HolidayEventForm";
 
 const schema = z.object({
   start: z.string().min(1),
@@ -51,10 +53,10 @@ export default function AttendancePage() {
   const start = watch("start");
   const end = watch("end");
  
-  useEffect(() => {
-    const initialData = getValues();
-    onSubmit(initialData);
-  }, []);
+  // useEffect(() => {
+  //   const initialData = getValues();
+  //   onSubmit(initialData);
+  // }, []);
 
   // 🔥 debounce search
   useEffect(() => {
@@ -162,6 +164,8 @@ export default function AttendancePage() {
       <h1 className="text-2xl md:text-3xl font-bold mb-8 flex items-center gap-2">
         <CalendarCheck /> Attendance
       </h1>
+
+      <HolidayEventForm/>
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="bg-white p-6 rounded-3xl shadow-xl w-full max-w-6xl flex flex-col items-center"

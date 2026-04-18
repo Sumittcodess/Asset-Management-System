@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { useForm, Controller, SubmitHandler } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus, Loader2, Package } from "lucide-react"
+import { Plus, Loader2} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,7 +16,7 @@ import { createAssetAction } from "@/action/AssestAction"
 import { assetSchema } from "@/validation/AssestFormSchema"
 import { AssetFormType } from "@/types/AssestType"
 import { ActionResponse } from "@/types/UniversalType"
-import ProjectSearch from "../../../../custom-components/ProjectSearch"
+import ProjectSearch from "@/custom-components/ProjectSearch"
 
 export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }) {
   const [isOpen, setIsOpen] = useState(false)
