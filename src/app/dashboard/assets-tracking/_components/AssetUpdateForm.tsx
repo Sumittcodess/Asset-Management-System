@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Save } from "lucide-react"
@@ -13,10 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 import { FetchedAssetItem, AssetFormType } from "@/types/AssestType"
-import { updateAssetAction } from "@/action/AssestAction"
 import { assetSchema } from "@/validation/AssestFormSchema"
 import ProjectSearch from "../../../../custom-components/ProjectSearch"
-import { ActionResponse } from "@/types/UniversalType"
+
+// --- ADDED TANSTACK HOOK ---
+import { useUpdateAssetQuery } from "@/action/Tanstack/TanQuery/AssetQuery"
 
 interface AssetUpdateFormProps {
   isOpen: boolean;
@@ -25,16 +26,16 @@ interface AssetUpdateFormProps {
 }
 
 export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: AssetUpdateFormProps) {
-  const [isActionLoading, setIsActionLoading] = useState(false);
+  
+  // --- TANSTACK MUTATION ---
+  const { mutateAsync, isPending } = useUpdateAssetQuery();
 
   const { register, handleSubmit, control, reset, formState: { errors } } = useForm<AssetFormType>({
     resolver: zodResolver(assetSchema),
   });
 
-  // Sync form with activeAsset whenever it changes
   useEffect(() => {
     if (activeAsset) {
-      console.log('activeAsset: ', activeAsset.siteId?.projectName);
       reset({
         name: activeAsset.name,
         code: activeAsset.code,
@@ -55,13 +56,10 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
   }, [activeAsset, reset]);
 
   const onUpdateSubmit = async (data: AssetFormType) => {
-    console.log('data: ', data);
     if (!activeAsset) return;
-    setIsActionLoading(true);
 
     try {
-      const response:any = await updateAssetAction(activeAsset._id, data) ;
-      console.log('response: ', response);
+      const response: any = await mutateAsync({ id: activeAsset._id, data }); 
 
       if (response?.success === false) {
         toast.error(response.message || "Failed to update asset");
@@ -69,10 +67,8 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
         toast.success("Asset updated successfully");
         setIsOpen(false);
       }
-    } catch (error) {
-      toast.error("Something went wrong");
-    } finally {
-      setIsActionLoading(false);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
 
@@ -162,10 +158,10 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
                 <div className="flex flex-col gap-1.5 md:col-span-2">
-                  <Label className="text-slate-700 font-semibold ml-0.5">Project Name <span className="text-red-500">*</span></Label>
+                  <Label className="text-slate-700 font-semibold ml-0.5">Project Name</Label>
                   <Controller
                     control={control}
-                    name="ProjectName"
+                    name="siteId"
                     render={({ field }) => (
                       <ProjectSearch
                         value={field.value || ""}
@@ -210,10 +206,10 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
           <Button
             form="update-asset-form"
             type="submit"
-            disabled={isActionLoading}
+            disabled={isPending}
             className="bg-blue-600 hover:bg-blue-700 h-12 text-md font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98] w-full md:min-w-[160px]"
           >
-            {isActionLoading ? (
+            {isPending ? (
               <div className="flex items-center gap-2">
                 <Loader2 className="animate-spin h-5 w-5" />
                 <span>Saving...</span>

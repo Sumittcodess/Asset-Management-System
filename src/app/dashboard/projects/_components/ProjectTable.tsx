@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { FetchedProjectItem } from "@/types/ProjectType"
-import { deleteProjectsAction } from "@/action/ProjectAction" 
 import ProjectUpdateForm from "./ProjectUpdateForm"
 import DeleteDialog from "../../../../custom-components/DeleteDialog"
+import { useDeleteProjectQuery } from "@/action/Tanstack/TanQuery/ProjectQuery"
 
 interface ProjectTableProps {
   isLoading: boolean;
@@ -25,31 +25,31 @@ export default function ProjectTable({ isLoading, filteredProjects, onView }: Pr
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<FetchedProjectItem | null>(null);
-  const [isActionLoading, setIsActionLoading] = useState(false);
 
+
+  const { mutateAsync, isPending: isDeleting } = useDeleteProjectQuery();
 
   const handleUpdateClick = (project: FetchedProjectItem) => {
     setActiveProject(project);
     setIsUpdateOpen(true);
   };
 
-
   const confirmDelete = async () => {
     if (!activeProject) return;
-    setIsActionLoading(true);
+    
     try {
-      const response = await deleteProjectsAction(activeProject._id);
+      const response = await mutateAsync(activeProject._id);
       console.log('response: ', response);
+      
       if (response) {
         toast.success(response.message || `Project deleted successfully`);
         setIsDeleteDialogOpen(false);
       } else {
-        toast.error(response.message || "Failed to delete project");
+        toast.error("Failed to delete project");
       }
-    } catch (error) {
-      toast.error("An unexpected error occurred");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "An unexpected error occurred");
     } finally {
-      setIsActionLoading(false);
       setActiveProject(null);
     }
   };
@@ -181,7 +181,8 @@ export default function ProjectTable({ isLoading, filteredProjects, onView }: Pr
         title="Delete Project"
         itemName={activeProject?.projectName || ""}
         onConfirm={confirmDelete}
-        isActionLoading={isActionLoading}
+        // Using isDeleting from useMutation instead of local state
+        isActionLoading={isDeleting}
       />
     </>
   )

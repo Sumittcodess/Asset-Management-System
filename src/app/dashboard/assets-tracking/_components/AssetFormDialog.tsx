@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { useForm, Controller, SubmitHandler } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus, Loader2} from "lucide-react"
+import { Plus, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,9 +17,12 @@ import { assetSchema } from "@/validation/AssestFormSchema"
 import { AssetFormType } from "@/types/AssestType"
 import { ActionResponse } from "@/types/UniversalType"
 import ProjectSearch from "@/custom-components/ProjectSearch"
+import { useCreateAssetQuery } from "@/action/Tanstack/TanQuery/AssetQuery"
 
 export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }) {
   const [isOpen, setIsOpen] = useState(false)
+
+  const { mutateAsync, isPending } = useCreateAssetQuery()
 
   const { register, handleSubmit, control, reset, watch, formState: { errors, isSubmitting } } = useForm<AssetFormType>({
     resolver: zodResolver(assetSchema),
@@ -45,7 +48,7 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
         delete payload.siteId;
       }
 
-      const response = await createAssetAction(payload) as ActionResponse;
+      const response = await mutateAsync(payload)
 
       if (response?.success === false) {
         toast.error(response?.message || "Failed to add asset.");

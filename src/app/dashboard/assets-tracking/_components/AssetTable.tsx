@@ -8,15 +8,16 @@ import { Wrench, History, Eye, Trash2, AlertTriangle, Loader2, Edit3 } from "luc
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button" 
+import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 import { FetchedAssetItem, AssetFormType } from "@/types/AssestType"
 import { deleteAssetAction, updateAssetAction } from "@/action/AssestAction"
-import { assetSchema } from "@/validation/AssestFormSchema" 
+import { assetSchema } from "@/validation/AssestFormSchema"
 import AssetUpdateForm from "./AssetUpdateForm"
 import DeleteDialog from "../../../../custom-components/DeleteDialog"
+import { useDeleteAssetQuery } from "@/action/Tanstack/TanQuery/AssetQuery"
 
 interface AssetTableProps {
   isLoading: boolean;
@@ -25,10 +26,11 @@ interface AssetTableProps {
 }
 
 export default function AssetTable({ isLoading, filteredAssets, onView }: AssetTableProps) {
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
   const [activeAsset, setActiveAsset] = useState<FetchedAssetItem | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const { mutateAsync, isPending } = useDeleteAssetQuery();
 
   // Form Setup
   const { reset } = useForm<AssetFormType>({
@@ -58,7 +60,7 @@ export default function AssetTable({ isLoading, filteredAssets, onView }: AssetT
     if (!activeAsset) return;
     setIsActionLoading(true);
     try {
-      const response: any = await deleteAssetAction(activeAsset._id);
+      const response: any = await mutateAsync(activeAsset._id);
       if (response.success) {
         toast.success(`Asset deleted successfully`);
         setIsDeleteDialogOpen(false);
@@ -190,13 +192,13 @@ export default function AssetTable({ isLoading, filteredAssets, onView }: AssetT
 
       {/* --- DELETE CONFIRMATION --- */}
       <DeleteDialog
-      isOpen={isDeleteDialogOpen}
-      setIsOpen={setIsDeleteDialogOpen}
-      title="Delete Asset"
-      itemName={activeAsset?.name || ""}
-      onConfirm={confirmDelete}
-      isActionLoading={isActionLoading}
-    />
+        isOpen={isDeleteDialogOpen}
+        setIsOpen={setIsDeleteDialogOpen}
+        title="Delete Asset"
+        itemName={activeAsset?.name || ""}
+        onConfirm={confirmDelete}
+        isActionLoading={isActionLoading}
+      />
     </>
   )
 }
