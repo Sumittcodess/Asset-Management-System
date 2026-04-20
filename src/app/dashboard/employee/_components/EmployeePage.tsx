@@ -5,54 +5,35 @@ import { toast } from "sonner"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
-import { fetchEmployeesAction } from "@/action/EmployeeUserAction"
+// Actions
 import { fetchPermissionsAction } from "@/action/PermissionAction"
-import { MetaData } from "@/types/UniversalType"
+
+// Types
 import { FetchedEmployeeItem, PermissionsData } from "@/types/EmployeeType"
+
+// Components
 import EmployeeFormDialog from "./EmployeeFormDialog"
 import EmployeeViewDialog from "./EmployeeViewDialog"
 import EmployeeTable from "./EmployeeTable"
 import PaginationFooter from "@/custom-components/PaginationFooter"
+import { useEmployeeQuery } from "@/action/Tanstack/TanQuery/EmployeeQuery"
 
 export default function EmployeePage() {
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
-
-  const [meta, setMeta] = useState<MetaData | null>(null);
-
-  const [employeeList, setEmployeeList] = useState<FetchedEmployeeItem[]>([])
   
   const [permissionsMap, setPermissionsMap] = useState<PermissionsData>({})
-  const [isLoading, setIsLoading] = useState<boolean>(true)
   const [searchQuery, setSearchQuery] = useState<string>("")
-  const [filterType, setFilterType] = useState<string>("all")
+  const [filterType] = useState<string>("all")
   
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
-
   const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null)
 
-  const fetchEmployees = async (currentPage: number) => {
-    try {
-      setIsLoading(true);
-      const response = (await fetchEmployeesAction(currentPage, limit)) as any;
-      const resData = response?.data?.success !== undefined ? response.data : response;
+  const { data, isLoading, refetch } = useEmployeeQuery(page, limit); 
 
-      if (resData?.success && resData?.data?.items) {
-        setEmployeeList(resData.data.items);
-        setMeta(resData.data.meta);
-      } else if (resData?.items) {
-        setEmployeeList(resData.items);
-        setMeta(resData.meta);
-      } else {
-        toast.error(resData?.message || "Failed to load records.");
-      }
-    } catch (error: unknown) {
-      console.error("Failed to fetch employees:", error);
-      toast.error("Could not load employee data.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const resData = data?.data?.success !== undefined ? data?.data : data;
+  const employeeList = resData?.items || resData?.data?.items || [];
+  const meta = resData?.meta || resData?.data?.meta || null;
 
   const fetchPermissions = async () => {
     try {
@@ -67,14 +48,11 @@ export default function EmployeePage() {
   }
 
   useEffect(() => {
-    fetchEmployees(page);
-  }, [page, limit])
-
-  useEffect(() => {
     fetchPermissions();
   }, [])
 
-  const filteredEmployees = employeeList.filter((item) => {
+  // 3. Filter the derived employee list
+  const filteredEmployees = employeeList.filter((item: FetchedEmployeeItem) => {
     const fullName = `${item.user.firstName} ${item.user.lastName}`.toLowerCase();
     const matchesSearch = fullName.includes(searchQuery.toLowerCase()) || item.user.email.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = filterType === "all" || item.user.userType === filterType;
@@ -82,6 +60,7 @@ export default function EmployeePage() {
   })
 
   const getInitials = (first?: string, last?: string) => `${first?.charAt(0) || ""}${last?.charAt(0) || ""}`.toUpperCase();
+  
   const formatDate = (dateString?: string) => {
     if (!dateString) return "-";
     return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -96,10 +75,10 @@ export default function EmployeePage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Staff Management</h1>
           <p className="text-slate-500 text-sm mt-1">Manage employee records, designations, and system access levels.</p>
         </div>
-        <EmployeeFormDialog onSuccess={() => fetchEmployees(page)} permissionsMap={permissionsMap} />
+        {/* Pass refetch to refresh the list on success */}
+        <EmployeeFormDialog onSuccess={() => refetch()} permissionsMap={permissionsMap} />
       </div>
 
-      {/* View Details Dialog */}
       <EmployeeViewDialog
         selectedEmployee={selectedEmployee}
         isOpen={isViewDialogOpen}
