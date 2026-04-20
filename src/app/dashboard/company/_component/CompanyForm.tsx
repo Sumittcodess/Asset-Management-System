@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useForm, SubmitHandler, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
@@ -16,14 +16,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 
 import { CompanyFormValues, companySchema } from '@/validation/CompanyFormSchema'
-import { updateFileSubmitAction, uploadFileSubmitAction } from '@/action/UploadAction'
-import { createCompanyAction, fetchCompanyAction } from '@/action/CompanyAction'
+import { uploadFileSubmitAction } from '@/action/UploadAction'
 import { ApiResponse } from '@/types/Index'
+
+// --- ADDED TANSTACK HOOKS ---
+import { useCompanyQuery, useUpdateCompanyQuery } from "@/action/Tanstack/TanQuery/CompanyQuery"
 
 export default function CompanyForm() {
     const [isEditing, setIsEditing] = useState(false);
     const [uploading, setUploading] = useState<string | null>(null);
-    const [isInitialLoading, setIsInitialLoading] = useState(true);
+
+    const { data: companyData, isLoading: isInitialLoading } = useCompanyQuery();
+    const { mutateAsync: updateCompany, isPending: isUpdating } = useUpdateCompanyQuery();
 
     const {
         register,
@@ -32,7 +36,7 @@ export default function CompanyForm() {
         watch,
         control,
         reset,
-        formState: { errors, isSubmitting },
+        formState: { errors },
     } = useForm<CompanyFormValues>({
         resolver: zodResolver(companySchema),
         defaultValues: {
@@ -50,22 +54,11 @@ export default function CompanyForm() {
     const { fields, append, remove } = useFieldArray({ control, name: "address" });
     const addressValues = watch("address");
 
-    const loadData = useCallback(async () => {
-        try {
-            const response: any = await fetchCompanyAction();
-            console.log('response: ', response);
-            const resData = response?.data?.success !== undefined ? response.data : response;
-            if (resData?.success && Array.isArray(resData.data) && resData.data.length > 0) {
-                reset(resData.data[0]);
-            }
-        } catch (error) {
-            console.error("Fetch error:", error);
-        } finally {
-            setIsInitialLoading(false);
+    useEffect(() => {
+        if (companyData && Array.isArray(companyData) && companyData.length > 0) {
+            reset(companyData[0]);
         }
-    }, [reset]);
-
-    useEffect(() => { loadData(); }, [loadData]);
+    }, [companyData, reset]);
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -75,14 +68,11 @@ export default function CompanyForm() {
         formData.append("file", file);
         setUploading("logo");
         try {
-            // 1. Use lowercase 'string' for the primitive type
             const response = await uploadFileSubmitAction(formData) as ApiResponse<string>;
-            console.log('upload response: ', response);
             if (response.success && response.data) {
                 setValue("logoUrl", response.data, { shouldValidate: true });
                 toast.success("Logo uploaded!");
             } else {
-                // Optional: handle case where success is true but data is missing
                 toast.error(response.message || "Upload failed");
             }
         } catch (err) {
@@ -92,18 +82,19 @@ export default function CompanyForm() {
         }
     };
 
-    const onSubmit: SubmitHandler<CompanyFormValues> = async (data) => {
+    const onSubmit: SubmitHandler<CompanyFormValues> = async (formData) => {
         try {
-            const response = await createCompanyAction(data) as any;
+            const response = await updateCompany(formData) as any;
             const resData = response?.data?.success !== undefined ? response.data : response;
-            if (resData?.success) {
+
+            if (response.success) {
                 toast.success("All settings updated successfully!");
                 setIsEditing(false);
-                await loadData();
             } else {
                 toast.error(resData?.message || "Mandatory fields missing.");
             }
         } catch (error: any) {
+            console.log('submit error: ', error);
             toast.error("An unexpected error occurred.");
         }
     };
@@ -133,7 +124,7 @@ export default function CompanyForm() {
                     )}
                 </div>
 
-                <fieldset disabled={!isEditing || isSubmitting} className="space-y-10 disabled:opacity-100">
+                <fieldset disabled={!isEditing || isUpdating} className="space-y-10 disabled:opacity-100">
 
                     <div className="space-y-4">
                         <h3 className="text-sm font-semibold text-blue-600 uppercase tracking-wider bg-blue-50/50 p-2 rounded-md flex items-center gap-2">
@@ -308,8 +299,8 @@ export default function CompanyForm() {
 
                 {isEditing && (
                     <div className="flex justify-end pt-4 border-t gap-3 animate-in fade-in slide-in-from-bottom-2">
-                        <Button type="submit" disabled={isSubmitting || !!uploading} className="bg-blue-600 hover:bg-blue-700 h-12 px-10 rounded-lg shadow-sm gap-2 text-white text-md">
-                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        <Button type="submit" disabled={isUpdating || !!uploading} className="bg-blue-600 hover:bg-blue-700 h-12 px-10 rounded-lg shadow-sm gap-2 text-white text-md">
+                            {isUpdating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                             Save All Mandatory Settings
                         </Button>
                     </div>

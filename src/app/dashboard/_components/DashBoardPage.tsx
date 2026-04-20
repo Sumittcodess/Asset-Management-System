@@ -11,26 +11,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
-import { fetchDashboardAction } from "@/action/DashBoardAction"
-import { DashBoardData } from "@/types/DashboardType"
-import { DashboardApiResponse} from "@/types/Index"
+import { useDashboardQuery } from "@/action/Tanstack/TanQuery/DashboardQuery"
 
 export default function DashboardPage() {
-  const [ChartData, setChartData] = useState<DashBoardData | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
   const [showAllProjects, setShowAllProjects] = useState(false);
 
+
+  const { data: ChartData, isLoading: loading, error  } = useDashboardQuery();
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const result: DashboardApiResponse = await fetchDashboardAction();
-        if (result.success) setChartData(result.data);
-        else toast.error('Failed to    fetch dashboard data');
-      } catch (error) { console.error('Error:', error); }
-      finally { setLoading(false); }
+    if (error) {
+      toast.error("Failed to fetch dashboard data")
     }
-    fetchData();
-  }, []);
+  }, [error])
 
   const displayedProjects = showAllProjects
     ? ChartData?.projects.recent
@@ -154,7 +147,7 @@ export default function DashboardPage() {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-4">
                       <div className="h-9 w-9 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center text-slate-500">
-                        <Briefcase className="h-5 w-5" />
+                        <Briefcase className="h-5 w-5 text-blue-600" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-slate-900 text-[15px]">{project.projectName}</h4>

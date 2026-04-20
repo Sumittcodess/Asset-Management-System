@@ -28,7 +28,7 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[700px] w-[95vw] max-h-[80vh] overflow-hidden flex flex-col p-0 bg-white border-none shadow-2xl rounded-xl">
-        
+
         {/* Header Section - Responsive Stack */}
         <DialogHeader className="px-5 py-6 md:px-6 md:py-7 border-b bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
           <div className="flex items-center gap-4 w-full sm:w-auto">
@@ -47,11 +47,10 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
           </div>
 
           <div className="sm:ml-auto">
-            <Badge variant="outline" className={`px-3 py-1 rounded-full border-none capitalize shadow-sm text-[10px] md:text-xs ${
-                selectedProject.projectStatus === 'completed' ? 'bg-emerald-100 text-emerald-800' :
+            <Badge variant="outline" className={`px-3 py-1 rounded-full border-none capitalize shadow-sm text-[10px] md:text-xs ${selectedProject.projectStatus === 'completed' ? 'bg-emerald-100 text-emerald-800' :
                 selectedProject.projectStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
-                selectedProject.projectStatus === 'planning' ? 'bg-purple-100 text-purple-800' :
-                'bg-red-100 text-red-800'
+                  selectedProject.projectStatus === 'planning' ? 'bg-purple-100 text-purple-800' :
+                    'bg-red-100 text-red-800'
               }`}>
               {selectedProject.projectStatus.replace('_', ' ')}
             </Badge>

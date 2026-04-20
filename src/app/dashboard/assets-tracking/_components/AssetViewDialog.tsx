@@ -22,7 +22,6 @@ interface AssetViewDialogProps {
 }
 
 export default function AssetViewDialog({ selectedAsset, isOpen, setIsOpen }: AssetViewDialogProps) {
-  console.log('selectedAsset: ', selectedAsset);
   if (!selectedAsset) return null;
 
   return (
