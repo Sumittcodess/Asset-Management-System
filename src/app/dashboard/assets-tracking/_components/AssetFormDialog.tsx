@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { useForm, Controller, SubmitHandler } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus, Loader2, Package } from "lucide-react"
+import { Plus, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,12 +16,15 @@ import { createAssetAction } from "@/action/AssestAction"
 import { assetSchema } from "@/validation/AssestFormSchema"
 import { AssetFormType } from "@/types/AssestType"
 import { ActionResponse } from "@/types/UniversalType"
-import ProjectSearch from "../../assets-assignment/_components/ProjectSearch"
+import ProjectSearch from "@/custom-components/ProjectSearch"
+import { useCreateAssetQuery } from "@/action/Tanstack/TanQuery/AssetQuery"
 
 export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<AssetFormType>({
+  const { mutateAsync, isPending } = useCreateAssetQuery()
+
+  const { register, handleSubmit, control, reset, watch, formState: { errors, isSubmitting } } = useForm<AssetFormType>({
     resolver: zodResolver(assetSchema),
     defaultValues: {
       name: "Bosch Rotary Hammer",
@@ -32,9 +35,11 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
       description: "",
       value: 25000,
       ownership: { ownedBy: "company", vendor: "" },
-      siteId: "" 
+      siteId: "",
     }
   })
+
+  const ownedByValue = watch("ownership.ownedBy");
 
   const onSubmit: SubmitHandler<AssetFormType> = async (data) => {
     try {
@@ -43,8 +48,8 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
         delete payload.siteId;
       }
 
-      const response = await createAssetAction(payload) as ActionResponse;
-      
+      const response = await mutateAsync(payload)
+
       if (response?.success === false) {
         toast.error(response?.message || "Failed to add asset.");
       } else {
@@ -68,9 +73,9 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
           <Plus className="h-4 w-4" /> Add Asset
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent
-        className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
+        className="sm:max-w-[700px] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
@@ -165,7 +170,7 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                     name="siteId"
                     render={({ field }) => (
                       <ProjectSearch
-                        value={field.value || ""} 
+                        value={field.value || ""}
                         onChange={(val) => field.onChange(val)}
                         error={!!errors.siteId}
                       />
@@ -197,7 +202,12 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
 
                 <div className="flex flex-col gap-1.5 md:col-span-2">
                   <Label className="text-slate-700 font-semibold ml-0.5">Vendor / Supplier Name</Label>
-                  <Input placeholder="Vendor name (Optional)" {...register("ownership.vendor")} className={errors.ownership?.vendor ? "border-red-400" : "border-slate-200"} />
+                  <Input
+                    placeholder={ownedByValue === "company" ? "N/A (Company Owned)" : "Vendor name (Optional)"}
+                    {...register("ownership.vendor")}
+                    disabled={ownedByValue === "company"}
+                    className={errors.ownership?.vendor ? "border-red-400 focus-visible:ring-red-400" : "border-slate-200"}
+                  />
                   {errors.ownership?.vendor && <span className="text-[11px] font-medium text-red-500 ml-0.5">{errors.ownership.vendor.message}</span>}
                 </div>
 

@@ -13,11 +13,9 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-import { createProjectAction } from "@/action/ProjectAction"
-import { ActionResponse } from "@/types/UniversalType"
 import { projectSchema } from "@/validation/ProjectFormSchema"
-
 import TeamMemberSelect from "./TeamMemberSelect" 
+import { useCreateProjectQuery } from "@/action/Tanstack/TanQuery/ProjectQuery"
 
 type ProjectFormValues = z.infer<typeof projectSchema>
 
@@ -28,7 +26,9 @@ interface ProjectFormDialogProps {
 export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm<ProjectFormValues>({
+  const { mutateAsync, isPending } = useCreateProjectQuery();
+
+  const { register, handleSubmit, control, reset, formState: { errors } } = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
       projectName: "",
@@ -58,8 +58,9 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
         teamMembers: data.teamMembers.split(',').map((id: string) => id.trim()).filter((id: string) => id !== "")
       }
 
-      const response = (await createProjectAction(payload)) as ActionResponse;
-      if (response?.success) {
+      const response = await mutateAsync(payload);
+      
+      if (response?.success || response) {
         toast.success("Project created successfully!");
         setIsOpen(false);
         reset();
@@ -68,7 +69,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
         toast.error(response?.message || "Failed to create project.");
       }
     } catch (error: any) {
-      toast.error(error.message || "An unexpected error occurred.");
+      toast.error(error.response?.data?.message || error.message || "An unexpected error occurred.");
     }
   }
 
@@ -84,7 +85,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       </DialogTrigger>
       
       <DialogContent 
-        className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl" 
+        className="sm:max-w-[700px] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl" 
         onPointerDownOutside={(e) => e.preventDefault()} 
         onInteractOutside={(e) => e.preventDefault()}
       >
@@ -249,10 +250,10 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
             <div className="pt-2">
               <Button 
                 type="submit" 
-                disabled={isSubmitting} 
+                disabled={isPending} 
                 className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-md font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98]"
               >
-                {isSubmitting ? (
+                {isPending ? (
                   <div className="flex items-center gap-2">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     <span>Creating Project...</span>

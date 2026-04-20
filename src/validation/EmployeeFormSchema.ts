@@ -1,9 +1,12 @@
 import z from "zod";
 
-// Helper for optional numeric fields
+// Helper for numeric strings (strict digits)
 const optionalNumeric = z.string()
   .regex(/^(\d+(\.\d{1,2})?)?$/, "Must be a valid number")
   .or(z.literal(""));
+
+// Helper for flexible strings (allows empty or text)
+const optionalString = z.string().optional().or(z.literal(""));
 
 export const EmployeeSchema = z.object({
   user: z.object({
@@ -25,7 +28,7 @@ export const EmployeeSchema = z.object({
   }),
 
   employee: z.object({
-    image: z.string().optional().or(z.literal("")),
+    image: optionalString,
     dateOfBirth: z.string().min(1, "Required"),
     gender: z.string().min(1, "Required"),
     designation: z.string()
@@ -33,37 +36,48 @@ export const EmployeeSchema = z.object({
       .regex(/^[a-zA-Z\s\-]+$/, "Invalid characters in designation"),
     dateOfJoining: z.string().min(1, "Required"),
 
-    bankDetails: z.object({
-      account_holder_name: z.string()
-        .regex(/^([a-zA-Z\s]+)?$/, "Letters and spaces only")
-        .or(z.literal("")),
-      account_number: z.string()
-        .regex(/^(\d+)?$/, "Numbers only")
-        .or(z.literal("")),
-      ifsc: z.string()
-        .regex(/^([A-Z]{4}0[A-Z0-9]{6})?$/, "Invalid IFSC format")
-        .or(z.literal("")),
-      account_type: z.string().or(z.literal(""))
-    }).optional(),
+    bankDetails: z
+      .object({
+        account_holder_name: optionalString.refine(
+          (val) => !val || /^[a-zA-Z\s]+$/.test(val),
+          { message: "Letters and spaces only" }
+        ),
+        account_number: optionalString.refine(
+          (val) => !val || /^\d+$/.test(val),
+          { message: "Numbers only" }
+        ),
+        ifsc: optionalString.refine(
+          (val) => !val || /^[A-Z]{4}0[A-Z0-9]{6}$/.test(val),
+          { message: "Invalid IFSC format" }
+        ),
+        account_type: optionalString,
+      })
+      .optional()
+      .nullable(),
 
-    salary: z.object({
-      basic_salary: optionalNumeric,
-      hra: optionalNumeric,
-      da: optionalNumeric,
-      special_allowance: optionalNumeric,
-      ta: optionalNumeric,
-      medical_allowance: optionalNumeric,
-      epf: optionalNumeric,
-      pt: optionalNumeric,
-      tds: optionalNumeric
-    }).optional(),
+    salary: z
+      .object({
+        basic_salary: optionalNumeric,
+        hra: optionalNumeric,
+        da: optionalNumeric,
+        special_allowance: optionalNumeric,
+        ta: optionalNumeric,
+        medical_allowance: optionalNumeric,
+        epf: optionalNumeric,
+        pt: optionalNumeric,
+        // CHANGED: Using optionalString instead of optionalNumeric 
+        // to allow backend values like "string" or "N/A"
+        tds: optionalString, 
+      })
+      .optional()
+      .nullable(),
 
     document: z.object({
-      pan_card: z.string().min(1, "Required"),
-      aadhar_card: z.string().min(1, "Required"),
-      passport: z.string().optional().or(z.literal("")),
-      driving_licence: z.string().optional().or(z.literal("")),
-      other_document: z.string().optional().or(z.literal(""))
+      pan_card: optionalString,
+      aadhar_card: optionalString,
+      passport: optionalString,
+      driving_licence: optionalString,
+      other_document: optionalString
     }),
   }),
 });

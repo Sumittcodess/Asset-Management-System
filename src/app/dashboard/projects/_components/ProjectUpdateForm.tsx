@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Save, MapPin, Target } from "lucide-react"
@@ -13,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 import { FetchedProjectItem } from "@/types/ProjectType"
-import { updateProjectAction } from '@/action/ProjectAction'
 import { projectSchema } from "@/validation/ProjectFormSchema"
 import TeamMemberSelect from "./TeamMemberSelect"
+import { useUpdateProjectQuery } from '@/action/Tanstack/TanQuery/ProjectQuery'
+
 
 interface ProjectUpdateFormProps {
     isOpen: boolean;
@@ -24,13 +25,14 @@ interface ProjectUpdateFormProps {
 }
 
 export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: ProjectUpdateFormProps) {
-    const [isActionLoading, setIsActionLoading] = useState(false);
+    
+    // --- TANSTACK MUTATION ---
+    const { mutateAsync, isPending } = useUpdateProjectQuery();
 
     const { register, handleSubmit, control, reset, formState: { errors } } = useForm({
         resolver: zodResolver(projectSchema),
     });
 
-    // Sync form values when activeProject changes
     useEffect(() => {
         if (activeProject) {
             const memberNamesString = Array.isArray(activeProject.teamMembers)
@@ -61,7 +63,6 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
 
     const onUpdateSubmit = async (data: any) => {
         if (!activeProject) return;
-        setIsActionLoading(true);
 
         try {
             const inputValues = typeof data.teamMembers === 'string'
@@ -87,26 +88,24 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                     attendanceRadius: Number(data.address.attendanceRadius)
                 }
             };
-
-            const response = await updateProjectAction(activeProject._id, cleanPayload);
+ 
+            const response = await mutateAsync({ id: activeProject._id, data: cleanPayload });
 
             if (response.success === false) {
-                toast.error(response.message);
+                toast.error(response.message || "Failed to update project");
             } else {
                 toast.success("Project updated successfully");
                 setIsOpen(false);
             }
-        } catch (error) {
-            toast.error("Something went wrong");
-        } finally {
-            setIsActionLoading(false);
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Something went wrong");
         }
     };
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogContent
-                className="sm:max-w-[700px] w-[95vw] max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
+                className="sm:max-w-[700px] w-[95vw] max-h-[80vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl rounded-xl"
                 onPointerDownOutside={(e) => e.preventDefault()}
                 onInteractOutside={(e) => e.preventDefault()}
             >
@@ -223,14 +222,14 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                 </div>
 
                 <DialogFooter className="px-4 md:px-6 py-4 border-t bg-white flex flex-col-reverse md:flex-row gap-2">
-                    <Button variant="ghost" onClick={() => setIsOpen(false)} className="font-semibold text-slate-500 w-full md:w-auto">Cancel</Button>
                     <Button
                         form="update-project-form"
                         type="submit"
-                        disabled={isActionLoading}
+                        // --- USING isPending FROM MUTATION ---
+                        disabled={isPending}
                         className="bg-blue-600 hover:bg-blue-700 h-12 text-md font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98] w-full md:min-w-[160px]"
                     >
-                        {isActionLoading ? (
+                        {isPending ? (
                             <div className="flex items-center gap-2">
                                 <Loader2 className="animate-spin h-5 w-5" />
                                 <span>Updating...</span>

@@ -10,6 +10,8 @@ export async function fetchAttendanceAction(
   page: number = 1,
   limit: number = 10
 ) {
+  console.log('startDate: ', startDate);
+  console.log('endDate: ', endDate);
   try {
     const token = await getAccessCookie();
 
@@ -27,7 +29,7 @@ export async function fetchAttendanceAction(
     params.append("limit", limit.toString());
 
     const result = await axiosInstance.get(
-      `/attendance/user?${params.toString()}`,
+      `/attendance/calendar?${params.toString()}`,
       {
         headers: { Authorization: `Bearer ${token}` },
       }
@@ -41,3 +43,91 @@ export async function fetchAttendanceAction(
     };
   }
 }
+
+
+
+
+
+
+export async function AllHolidayEventAction() {
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.get('/calendar-events', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      }
+    });
+    console.log('result: ', result);
+    return result;
+  } catch (error: any) {
+
+    return {
+      success: false,
+      message: error.message || 'Something went wrong. Please try again.'
+    };
+  }
+}
+
+
+export async function HolidayEventAction(data: any) {
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.post('/calendar-events', data, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      }
+    });
+    console.log('result: ', result);
+    return result;
+  } catch (error: any) {
+
+    return {
+      success: false,
+      message: error.message || 'Something went wrong. Please try again.'
+    };
+  }
+}
+
+
+
+export async function UpdateHolidayEventAction(data: any, id: String) {
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.patch(`/calendar-events/${id}`, data, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      }
+    });
+    console.log('result: ', result);
+    return result;
+  } catch (error: any) {
+
+    return {
+      success: false,
+      message: error.message || 'Something went wrong. Please try again.'
+    };
+  }
+}
+
+
+
+export async function DeleteHolidayEventAction(id: String) {
+  try {
+    const token = await getAccessCookie();
+    const result = await axiosInstance.delete(`/calendar-events/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      }
+    });
+    console.log('result: ', result);
+    return result;
+  } catch (error: any) {
+
+    return {
+      success: false,
+      message: error.message || 'Something went wrong. Please try again.'
+    };
+  }
+}
+
+

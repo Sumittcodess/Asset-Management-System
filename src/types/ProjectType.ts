@@ -27,16 +27,9 @@ export type FetchedProjectItem = {
   };
 }
 
-
-
-export type SearchProjectAPIResponse = {
-  success: boolean;
-  message: string;
-  data?: SearchProjectResult[];
-}
-
 export type SearchProjectResult = {
   _id: string;
   projectName: string;
   clientName: string;
+  teamMembers: ProjectTeamMember[]
 }

@@ -50,11 +50,8 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
   }, [])
 
   useEffect(() => {
-    const fetchProjects = async () => {
-      if (!debouncedQuery.trim() || blockNextSearch) {
-        setResults([])
-        setIsOpen(false)
-        if (!debouncedQuery.trim()) setBlockNextSearch(false)
+    const fetchProjects = async () => { 
+      if (blockNextSearch) {
         return
       }
 
@@ -62,6 +59,7 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
       setIsOpen(true)
 
       try {
+        // Now calling API even if debouncedQuery is ""
         const response = await SearchProjectsAction(debouncedQuery) as any;
         let dataToProcess: SearchProjectResult[] = [];
 
@@ -73,7 +71,6 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
           dataToProcess = response.items;
         }
 
-        // Filter out already selected projects
         const unselected = dataToProcess.filter(
           (project: SearchProjectResult) => !selectedProjects.some((selected) => selected.id === project._id)
         )
@@ -84,6 +81,8 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
         setResults([])
       } finally {
         setIsLoading(false)
+        // Reset block search so user can search again after selecting/typing
+        setBlockNextSearch(false)
       }
     }
 
@@ -97,10 +96,10 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
     }
     const updatedProjects = [...selectedProjects, newProject]
 
-    setBlockNextSearch(true) 
+    setBlockNextSearch(true)
     setSelectedProjects(updatedProjects)
     setQuery("")
-    setIsOpen(false) 
+    setIsOpen(false)
     onChange(updatedProjects.map(p => p.id).join(', '))
   }
 
@@ -139,8 +138,13 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => { if (query.trim()) setIsOpen(true) }}
+          onChange={(e) => {
+            setBlockNextSearch(false);
+            setQuery(e.target.value);
+          }}
+          onFocus={() => {
+            setIsOpen(true);
+          }}
           placeholder={selectedProjects.length === 0 ? "Search for Project..." : ""}
           className="flex-1 bg-transparent outline-none min-w-[120px] placeholder:text-slate-400"
         />

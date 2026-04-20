@@ -1,16 +1,32 @@
 import axios from 'axios';
+import { getAccessCookie } from './login-cookies';
 
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL, 
-   headers: {
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  headers: {
     'Content-Type': 'application/json',
   },
 });
-;
+
+
+axiosInstance.interceptors.request.use(
+  async (config) => {
+    const token = await getAccessCookie();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 
 axiosInstance.interceptors.response.use(
   (response) => {
-    
+
     // Automatically return the data object on success
     return response.data;
   },

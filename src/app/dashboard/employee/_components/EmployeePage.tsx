@@ -21,12 +21,12 @@ export default function EmployeePage() {
   const [meta, setMeta] = useState<MetaData | null>(null);
 
   const [employeeList, setEmployeeList] = useState<FetchedEmployeeItem[]>([])
-
+  
   const [permissionsMap, setPermissionsMap] = useState<PermissionsData>({})
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [filterType, setFilterType] = useState<string>("all")
-
+  
   const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
 
   const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null)
@@ -126,6 +126,7 @@ export default function EmployeePage() {
           filteredEmployees={filteredEmployees}
           onView={(emp: FetchedEmployeeItem) => { setSelectedEmployee(emp); setIsViewDialogOpen(true); }}
           getInitials={getInitials}
+          permissionsMap={permissionsMap}
         />
 
         <div className="pt-2">
