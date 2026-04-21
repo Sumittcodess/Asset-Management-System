@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-    Calendar, Loader2, Clock, Eye, Edit3, Trash2, Info
+    Calendar, Loader2, Clock, Eye, Edit3, Trash2
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -22,6 +22,7 @@ import { toast } from 'sonner'
 import HolidayEventView from './HolidayEventView'
 import HolidayEventUpdateForm from './HolidayEventUpdateForm'
 import DeleteDialog from '@/custom-components/DeleteDialog'
+import HolidayEventForm from '../../_components/HolidayEventForm'
 
 export default function EventTable() {
     const [events, setEvents] = useState<HolidayEventItem[]>([]);
@@ -90,9 +91,19 @@ export default function EventTable() {
     };
 
     return (
-        <>
-            <div className="bg-white md:border border-slate-200 rounded-xl md:shadow-sm overflow-hidden flex flex-col font-sans text-sm m-5">
+        <div className="flex flex-col gap-6 m-5">
+            {/* --- TOP BAR ALIGNMENT --- */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-1">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Holiday & Events</h1>
+                    <p className="text-slate-500 text-sm">Manage organization holidays and site events.</p>
+                </div>
+                <div className="shrink-0">
+                    <HolidayEventForm />
+                </div>
+            </div>
 
+            <div className="bg-white md:border border-slate-200 rounded-xl md:shadow-sm overflow-hidden flex flex-col font-sans text-sm">
                 {/* --- DESKTOP TABLE VIEW --- */}
                 <div className="hidden md:block overflow-x-auto">
                     <Table className="min-w-[950px]">
@@ -199,6 +210,6 @@ export default function EventTable() {
             <HolidayEventView isOpen={isViewOpen} setIsOpen={setIsViewOpen} activeEvent={activeEvent} />
             <HolidayEventUpdateForm isOpen={isUpdateOpen} setIsOpen={setIsUpdateOpen} activeEvent={activeEvent} />
             <DeleteDialog isOpen={isDeleteOpen} setIsOpen={setIsDeleteOpen} title="Delete Event" itemName={activeEvent?.title || "this calendar entry"} onConfirm={confirmDelete} isActionLoading={isActionLoading} />
-        </>
+        </div>
     )
 }

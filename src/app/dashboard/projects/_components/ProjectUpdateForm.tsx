@@ -25,8 +25,7 @@ interface ProjectUpdateFormProps {
 }
 
 export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: ProjectUpdateFormProps) {
-    
-    // --- TANSTACK MUTATION ---
+
     const { mutateAsync, isPending } = useUpdateProjectQuery();
 
     const { register, handleSubmit, control, reset, formState: { errors } } = useForm({
@@ -88,14 +87,15 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                     attendanceRadius: Number(data.address.attendanceRadius)
                 }
             };
- 
-            const response = await mutateAsync({ id: activeProject._id, data: cleanPayload });
 
-            if (response.success === false) {
-                toast.error(response.message || "Failed to update project");
-            } else {
+            const response:any = await mutateAsync({ id: activeProject._id, data: cleanPayload });
+            console.log('response: ', response);
+
+            if (response.success === true) {
                 toast.success("Project updated successfully");
                 setIsOpen(false);
+            } else {
+                toast.error(response.message || "Failed to update project");
             }
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Something went wrong");
@@ -135,13 +135,13 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                                     <Label className="text-slate-700 font-semibold ml-0.5">Project Status <span className="text-red-500">*</span></Label>
                                     <Controller control={control} name="projectStatus" render={({ field }) => (
                                         <Select onValueChange={field.onChange} value={field.value}>
-                                            <SelectTrigger className="border-slate-200">
+                                            <SelectTrigger className="w-full border-slate-200">
                                                 <SelectValue placeholder="Status" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="planning">Planning</SelectItem>
+                                                <SelectItem value="not_started">Not Started</SelectItem>
                                                 <SelectItem value="in_progress">In Progress</SelectItem>
-                                                <SelectItem value="on_hold">On Hold</SelectItem>
+                                                <SelectItem value="blocked">Blocked</SelectItem>
                                                 <SelectItem value="completed">Completed</SelectItem>
                                             </SelectContent>
                                         </Select>
@@ -161,7 +161,7 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                                 <div className="flex flex-col gap-1.5 md:col-span-2">
                                     <Label className="text-slate-700 font-semibold ml-0.5">Team Members <span className="text-red-500">*</span></Label>
                                     <Controller control={control} name="teamMembers" render={({ field }) => (
-                                        <TeamMemberSelect value={field.value} onChange={field.onChange} error={!!errors.teamMembers} />
+                                        <TeamMemberSelect value={field.value || ""} onChange={field.onChange} error={!!errors.teamMembers} />
                                     )} />
                                 </div>
                             </div>
@@ -181,19 +181,19 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                                     <Input {...register("address.address_line_2")} className="border-slate-200" />
                                 </div>
                                 <div className="flex flex-col gap-1.5">
-                                    <Label className="text-slate-700 font-semibold ml-0.5">City</Label>
+                                    <Label className="text-slate-700 font-semibold ml-0.5">City <span className="text-red-500">*</span></Label>
                                     <Input {...register("address.city")} className="border-slate-200" />
                                 </div>
                                 <div className="flex flex-col gap-1.5">
-                                    <Label className="text-slate-700 font-semibold ml-0.5">Pincode</Label>
+                                    <Label className="text-slate-700 font-semibold ml-0.5">Pincode <span className="text-red-500">*</span></Label>
                                     <Input {...register("address.pincode")} className="border-slate-200" />
                                 </div>
                                 <div className="flex flex-col gap-1.5">
-                                    <Label className="text-slate-700 font-semibold ml-0.5">State</Label>
+                                    <Label className="text-slate-700 font-semibold ml-0.5">State <span className="text-red-500">*</span></Label>
                                     <Input {...register("address.state")} className="border-slate-200" />
                                 </div>
                                 <div className="flex flex-col gap-1.5">
-                                    <Label className="text-slate-700 font-semibold ml-0.5">Country</Label>
+                                    <Label className="text-slate-700 font-semibold ml-0.5">Country <span className="text-red-500">*</span></Label>
                                     <Input {...register("address.country")} className="border-slate-200" />
                                 </div>
                             </div>
