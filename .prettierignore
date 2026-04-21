@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+dist
+.git
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local
+coverage
+.idea
+*.swp
+*.swo
+*~
+.vscode/settings.json
