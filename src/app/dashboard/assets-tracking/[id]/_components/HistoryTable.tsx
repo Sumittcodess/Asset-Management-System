@@ -23,7 +23,7 @@ export function HistoryTable({ data }: { data: any[] }) {
   const getStatusMeaning = (status: string) => {
     switch (status.toLowerCase()) {
       case 'active': return "Asset is currently in use at the site.";
-      case 'rejected': return "Return request was declined by the supervisor.";
+      case 'rejected': return "Return request was declined by the reciever.";
       case 'returned': return "  been successfully returned to inventory.";
       case 'pending': return "Return request is awaiting approval.";
       default: return "Current status of this assignment.";

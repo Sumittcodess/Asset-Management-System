@@ -88,14 +88,14 @@ export default function ProjectUpdateForm({ isOpen, setIsOpen, activeProject }: 
                 }
             };
 
-            const response = await mutateAsync({ id: activeProject._id, data: cleanPayload });
+            const response:any = await mutateAsync({ id: activeProject._id, data: cleanPayload });
             console.log('response: ', response);
 
-            if (response.success === false) {
-                toast.error(response.message || "Failed to update project");
-            } else {
+            if (response.success === true) {
                 toast.success("Project updated successfully");
                 setIsOpen(false);
+            } else {
+                toast.error(response.message || "Failed to update project");
             }
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Something went wrong");
