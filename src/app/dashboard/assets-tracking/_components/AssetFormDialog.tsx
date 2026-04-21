@@ -41,15 +41,14 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
 
   const ownedByValue = watch("ownership.ownedBy");
 
-  const onSubmit: SubmitHandler<AssetFormType> = async (data) => {
+  const onSubmit: SubmitHandler<AssetFormType> = async (data) => { 
     try {
       const payload = { ...data };
       if (!payload.siteId || payload.siteId.trim() === "") {
         delete payload.siteId;
       }
 
-      const response = await mutateAsync(payload)
-
+      const response = await mutateAsync(payload) 
       if (response?.success === false) {
         toast.error(response?.message || "Failed to add asset.");
       } else {
@@ -100,16 +99,15 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-slate-700 font-semibold ml-0.5">Asset Code <span className="text-red-500">*</span></Label>
-                  <Input placeholder="Ex: AST-DRL-001" {...register("code")} className={errors.code ? "border-red-400 focus-visible:ring-red-400" : "border-slate-200"} />
-                  {errors.code && <span className="text-[11px] font-medium text-red-500 ml-0.5">{errors.code.message}</span>}
+                  <Label className="text-slate-700 font-semibold ml-0.5">Asset Code</Label>
+                  <Input placeholder="Ex: AST-DRL-001" {...register("code")} className="border-slate-200" />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-slate-700 font-semibold ml-0.5">Asset Type <span className="text-red-500">*</span></Label>
                   <Controller control={control} name="type" render={({ field }) => (
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className={errors.type ? "border-red-400" : "border-slate-200"}><SelectValue placeholder="Select Type" /></SelectTrigger>
+                      <SelectTrigger className={errors.type ? "border-red-400" : "w-full border-slate-200"}><SelectValue placeholder="Select Type" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="tool">Tool</SelectItem>
                         <SelectItem value="machinery">Machinery</SelectItem>
@@ -125,22 +123,6 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
                   <Label className="text-slate-700 font-semibold ml-0.5">Category <span className="text-red-500">*</span></Label>
                   <Input placeholder="Ex: drilling" {...register("category")} className={errors.category ? "border-red-400 focus-visible:ring-red-400" : "border-slate-200"} />
                   {errors.category && <span className="text-[11px] font-medium text-red-500 ml-0.5">{errors.category.message}</span>}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <Label className="text-slate-700 font-semibold ml-0.5">Initial Status <span className="text-red-500">*</span></Label>
-                  <Controller control={control} name="status" render={({ field }) => (
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className={errors.status ? "border-red-400" : "border-slate-200"}><SelectValue placeholder="Select Status" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="available">Available</SelectItem>
-                        <SelectItem value="in_use">In Use</SelectItem>
-                        <SelectItem value="maintenance">Maintenance</SelectItem>
-                        <SelectItem value="retired">Retired</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )} />
-                  {errors.status && <span className="text-[11px] font-medium text-red-500 ml-0.5">{errors.status.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1.5 md:col-span-2">

@@ -56,10 +56,12 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
   }, [activeAsset, reset]);
 
   const onUpdateSubmit = async (data: AssetFormType) => {
+    console.log('data: ', data);
     if (!activeAsset) return;
 
     try {
       const response: any = await mutateAsync({ id: activeAsset._id, data }); 
+      console.log('response: ', response);
 
       if (response?.success === false) {
         toast.error(response.message || "Failed to update asset");
@@ -68,6 +70,7 @@ export default function AssetUpdateForm({ isOpen, setIsOpen, activeAsset }: Asse
         setIsOpen(false);
       }
     } catch (error: any) {
+      console.log('error: ', error);
       toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
