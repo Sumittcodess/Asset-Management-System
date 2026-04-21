@@ -14,7 +14,7 @@ export const createProject = async (data: any) => {
 
 export const updateProject = async ({ id, data }: { id: string; data: any }) => {
     const result = await axiosInstance.patch(`/projects/${id}`, data);
-    return result.data;
+    return result;
 };
 
 

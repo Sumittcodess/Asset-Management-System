@@ -24,9 +24,7 @@ function Form() {
     });
 
     async function submitForm(data: LoginFormType) {
-        // Call the Server Action
         const result = await loginAction(data);
-        console.log('Login result: ', result);
         if (result.success) {
             toast.success(result.message || 'Login successful');
             router.push('/dashboard');
@@ -39,8 +37,6 @@ function Form() {
         <div>
             
             <form onSubmit={handleSubmit(submitForm)} className="space-y-5">
-                {/* ... (Keep your existing JSX exactly as it was) ... */}
-                
                 {/* EMAIL FIELD */}
                 <div>
                     <label className="block text-sm font-semibold text-gray-600 mb-2">Email</label>

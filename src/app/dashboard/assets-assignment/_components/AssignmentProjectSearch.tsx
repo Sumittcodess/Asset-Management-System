@@ -48,15 +48,18 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
 
   useEffect(() => {
     const fetchProjects = async () => {
-      if (!debouncedQuery.trim() || blockNextSearch || selectedProject) {
+      if (blockNextSearch || selectedProject) {
         setResults([])
         setIsOpen(false)
-        if (!debouncedQuery.trim()) setBlockNextSearch(false)
+        return
+      }
+      if (!debouncedQuery.trim() && !isOpen) {
+        setResults([])
         return
       }
 
-      setIsLoading(true)
-      setIsOpen(true)
+      setIsLoading(true);
+      setIsOpen(true);
       try {
         const response = await SearchProjectsAction(debouncedQuery) as any;
         let dataToProcess: SearchProjectResult[] = [];
@@ -78,7 +81,7 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
       }
     }
     fetchProjects()
-  }, [debouncedQuery, selectedProject, blockNextSearch])
+  }, [debouncedQuery, selectedProject, blockNextSearch, isOpen])
 
   const handleSelect = (project: SearchProjectResult) => {
     const newProject: SelectedProject = {
@@ -144,7 +147,7 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
               type="text"
               value={query}
               onChange={(e) => { setBlockNextSearch(false); setQuery(e.target.value); }}
-              onFocus={() => { if (query.trim()) setIsOpen(true) }}
+              onFocus={() => setIsOpen(true)}
               placeholder="Search for Project..."
               className="flex-1 bg-transparent outline-none px-3 py-2 text-sm placeholder:text-slate-400 text-slate-700"
             />

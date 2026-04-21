@@ -21,7 +21,9 @@ export const useCreateProjectQuery = () => {
     return useMutation({
         mutationFn: createProject,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["GetAllProject"] });
+            queryClient.invalidateQueries({
+                queryKey: ["GetAllProject"]
+            });
         },
     });
 };
@@ -30,7 +32,7 @@ export const useCreateProjectQuery = () => {
 
 ////UPDATE PROJECT ------------------>
 
-export const useUpdateProjectQuery = () => { 
+export const useUpdateProjectQuery = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: updateProject,
@@ -50,10 +52,10 @@ export const useUpdateProjectQuery = () => {
 export const useDeleteProjectQuery = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn:deleteProject,
-        onSuccess:()=>{
+        mutationFn: deleteProject,
+        onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey:["GetAllProject"]
+                queryKey: ["GetAllProject"]
             })
         }
     })

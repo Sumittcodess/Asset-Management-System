@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import {
     Loader2, Save, Check,
-    Eye,  RefreshCw, AlertCircle
+    Eye, RefreshCw, AlertCircle
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -19,7 +19,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { uploadFileSubmitAction, updateFileSubmitAction } from "@/action/UploadAction"
 import { EmployeeSchema } from "@/validation/EmployeeFormSchema"
 import { FetchedEmployeeItem, gender, PermissionsData } from "@/types/EmployeeType"
-import { updateEmployeesAction } from "@/action/EmployeeUserAction"
+
+// --- ADDED TANSTACK HOOK ---
+import { useUpdateEmployeeQuery } from "@/action/Tanstack/TanQuery/EmployeeQuery"
 
 const UpdateEmployeeSchema = EmployeeSchema.extend({
     user: EmployeeSchema.shape.user.extend({
@@ -37,7 +39,9 @@ interface EmployeeUpdateFormProps {
 }
 
 export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, permissionsMap }: EmployeeUpdateFormProps) {
-    const [isActionLoading, setIsActionLoading] = useState(false)
+
+    const { mutateAsync, isPending } = useUpdateEmployeeQuery();
+
     const [uploading, setUploading] = useState<string | null>(null)
 
     const [documents, setDocuments] = useState<Record<string, string | null>>({
@@ -48,7 +52,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
         resolver: zodResolver(UpdateEmployeeSchema),
         mode: "onBlur"
     })
-    console.log('errors: ', errors);
 
     useEffect(() => {
         if (activeEmployee && isOpen) {
@@ -63,7 +66,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                     permissions: activeEmployee.user.permissions || [],
                 },
                 employee: {
-                    // image: activeEmployee.employee?.image || "jjhjjkh",
                     dateOfBirth: activeEmployee.employee?.dateOfBirth?.split('T')[0] || "",
                     gender: (activeEmployee.employee?.gender as gender) || "male",
                     designation: activeEmployee.employee?.designation || "",
@@ -140,28 +142,25 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
         setUploading(null);
     };
 
-    const onUpdateSubmit: SubmitHandler<UpdateStaffValues> = async (data) => {
+    const onUpdateSubmit: SubmitHandler<UpdateStaffValues> = async (formData) => {
         if (!activeEmployee) return;
-        setIsActionLoading(true);
         try {
-            const submission = { ...data };
+            const submission = { ...formData };
             if (!submission.user.password) delete (submission.user as any).password;
-            const response = await updateEmployeesAction(activeEmployee.user._id, submission) as any;
-            console.log('response: ', response);
+
+            const response = await mutateAsync({ id: activeEmployee.user._id, data: submission }) as any;
+
             if (response?.success) {
                 toast.success("Employee profile updated successfully");
                 setIsOpen(false);
             } else {
                 toast.error(response?.message || "Check required fields");
             }
-        } catch (error) {
-            console.log('error: ', error);
-            toast.error("An unexpected error occurred");
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "An unexpected error occurred");
         }
-        finally { setIsActionLoading(false); }
     }
 
-    // Standard Field Wrapper for Red borders and clean error messaging
     const FieldWrapper = ({ label, error, children, required }: { label: string, error?: any, children: React.ReactNode, required?: boolean }) => (
         <div className="flex flex-col gap-1.5 w-full">
             <Label className={`text-[13px] font-bold ml-0.5 ${error ? "text-red-500" : "text-slate-700"}`}>
@@ -188,7 +187,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                 <div className="overflow-y-auto px-4 md:px-6 py-6 flex-1 bg-slate-50/20">
                     <form id="update-employee-form" onSubmit={handleSubmit(onUpdateSubmit)} className="grid gap-6 md:gap-8 pb-4">
 
-                        {/* SECTION 1: Account */}
                         <div className="space-y-4">
                             <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50 flex items-center gap-2">
                                 1. User Account Details
@@ -209,7 +207,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                             </div>
                         </div>
 
-                        {/* SECTION 2: Employment */}
                         <div className="space-y-4 border-t pt-6">
                             <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50 flex items-center gap-2">
                                 2. Employment Information
@@ -236,7 +233,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                             </div>
                         </div>
 
-                        {/* SECTION 3: Bank */}
                         <div className="space-y-4 border-t pt-6">
                             <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50 flex items-center gap-2">
                                 3. Bank Account Details
@@ -256,7 +252,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                             </div>
                         </div>
 
-                        {/* SECTION 4: Salary */}
                         <div className="space-y-4 border-t pt-6">
                             <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50 flex items-center gap-2">
                                 4. Salary Structure
@@ -274,7 +269,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                             </div>
                         </div>
 
-                        {/* SECTION 5: Documents */}
                         <div className="space-y-4 border-t pt-6">
                             <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50 flex items-center gap-2">
                                 5. KYC Documents
@@ -310,7 +304,6 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                             </div>
                         </div>
 
-                        {/* SECTION 6: Permissions */}
                         <div className="space-y-4 border-t pt-6">
                             <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/50">
                                 6. System Permissions
@@ -358,10 +351,11 @@ export default function EmployeeUpdateForm({ isOpen, setIsOpen, activeEmployee, 
                     <Button
                         form="update-employee-form"
                         type="submit"
-                        disabled={isActionLoading || !!uploading}
+                        // --- USING isPending FROM MUTATION ---
+                        disabled={isPending || !!uploading}
                         className="w-full md:min-w-[180px] bg-blue-600 hover:bg-blue-700 h-12 text-sm font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-[0.98]"
                     >
-                        {isActionLoading ? (
+                        {isPending ? (
                             <div className="flex items-center gap-2"><Loader2 className="animate-spin h-5 w-5" /> <span>Saving...</span></div>
                         ) : (
                             <div className="flex items-center gap-2"><Save className="h-5 w-5" /> <span>Update Profile</span></div>
