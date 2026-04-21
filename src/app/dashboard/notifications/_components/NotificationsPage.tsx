@@ -19,7 +19,7 @@ export default function NotificationsPage() {
   const fetchData = async () => {
     setLoading(true)
 
-    const res = await fetchReturnedRequestsAction()
+    const res:any = await fetchReturnedRequestsAction()
 
     if (res?.success && Array.isArray(res.data)) {
       const formatted = res.data.map((item: any) => ({

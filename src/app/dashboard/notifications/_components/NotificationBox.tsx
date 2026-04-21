@@ -23,7 +23,7 @@ function NotificationBox() {
     const fetchData = async () => {
       setLoading(true)
 
-      const res = await fetchReturnedRequestsAction()
+      const res:any = await fetchReturnedRequestsAction()
       console.log("FULL RESPONSE:", res)
 
       if (res?.success && Array.isArray(res.data)) {
