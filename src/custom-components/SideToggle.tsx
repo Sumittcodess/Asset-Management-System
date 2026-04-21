@@ -1,8 +1,8 @@
-"use client"
+'use client';
 
-import React, { useState, useEffect } from "react"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutGrid,
   UserCog,
@@ -12,8 +12,8 @@ import {
   Users,
   X,
   LogOut,
-  ClipboardList 
-} from "lucide-react"
+  ClipboardList,
+} from 'lucide-react';
 
 import {
   Sidebar,
@@ -24,21 +24,20 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
+} from '@/components/ui/sidebar';
 
-import { deleteAccessCookie } from "@/utils/login-cookies"
-import UserInfoAction from "@/action/UserInfoAction"
-
+import { deleteAccessCookie } from '@/utils/login-cookies';
+import UserInfoAction from '@/action/UserInfoAction';
 
 const items = [
   {
-    title: "Dashboard",
-    url: "/dashboard",
+    title: 'Dashboard',
+    url: '/dashboard',
     icon: LayoutGrid,
   },
   {
-    title: "Projects",
-    url: "/dashboard/projects",
+    title: 'Projects',
+    url: '/dashboard/projects',
     icon: Folder,
   },
   // {
@@ -47,26 +46,26 @@ const items = [
   //   icon: UserCog,
   // },
   {
-    title: "Assets",
-    url: "/dashboard/assets-tracking",
+    title: 'Assets',
+    url: '/dashboard/assets-tracking',
     icon: Package,
   },
   {
-    title: "Employee",
-    url: "/dashboard/employee",
+    title: 'Employee',
+    url: '/dashboard/employee',
     icon: Users,
   },
   {
-    title: "Attendance",
-    url: "/dashboard/attendance",
+    title: 'Attendance',
+    url: '/dashboard/attendance',
     icon: CalendarCheck,
   },
   {
-    title: "Assets Assignment",
-    url: "/dashboard/assets-assignment",
+    title: 'Assets Assignment',
+    url: '/dashboard/assets-assignment',
     icon: ClipboardList,
   },
-]
+];
 
 export interface UserProfile {
   firstName: string;
@@ -75,11 +74,11 @@ export interface UserProfile {
 }
 
 export default function SideToggler() {
-  const { isMobile, setOpenMobile } = useSidebar()
-  const pathname = usePathname()
-  const router = useRouter()
+  const { isMobile, setOpenMobile } = useSidebar();
+  const pathname = usePathname();
+  const router = useRouter();
 
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -88,35 +87,36 @@ export default function SideToggler() {
         if ('firstName' in response && response.firstName) {
           // console.log("User Profile Data:", response._id);
           setUserProfile({
-          firstName: response.firstName,
-          lastName: response.lastName,
-          designation: response.userType 
-        });
-      }
+            firstName: response.firstName,
+            lastName: response.lastName,
+            designation: response.userType,
+          });
+        }
       } catch (error) {
-        console.error("Failed to fetch user profile:", error);
+        console.error('Failed to fetch user profile:', error);
       }
-    }
+    };
 
     fetchUserData();
-  }, [])
-
+  }, []);
 
   const handleLogout = () => {
-    deleteAccessCookie().then(() => {
-      router.push('/signin');
-    }).catch((error) => {
-      console.error('Error during logout:', error);
-      router.push('/signin');
-    });
-  }
+    deleteAccessCookie()
+      .then(() => {
+        router.push('/signin');
+      })
+      .catch((error) => {
+        console.error('Error during logout:', error);
+        router.push('/signin');
+      });
+  };
 
   const initials = userProfile
     ? `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase()
-    : "U"; 
+    : 'U';
 
   return (
-    <Sidebar variant="sidebar" collapsible="icon" >
+    <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center justify-between px-4 py-4">
           <span className="text-xl font-bold text-slate-900 truncate group-data-[collapsible=icon]:hidden">
@@ -133,7 +133,7 @@ export default function SideToggler() {
       <SidebarContent>
         <SidebarMenu className="px-2">
           {items.map((item) => {
-            const isActive = pathname === item.url
+            const isActive = pathname === item.url;
 
             return (
               <SidebarMenuItem key={item.title}>
@@ -156,17 +156,15 @@ export default function SideToggler() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-            )
+            );
           })}
         </SidebarMenu>
       </SidebarContent>
 
       <SidebarFooter className="border-t p-2">
         <div className="flex items-center gap-3 p-2">
-
-          <div  
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
-            <Link 
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white">
+            <Link
               href="/dashboard/company"
               className="flex items-center justify-center h-full w-full rounded-full"
             >
@@ -176,22 +174,22 @@ export default function SideToggler() {
 
           <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-semibold text-slate-900 truncate">
-              {userProfile ? `${userProfile.firstName} ${userProfile.lastName}` : "Loading..."}
+              {userProfile ? `${userProfile.firstName} ${userProfile.lastName}` : 'Loading...'}
             </span>
             <span className="text-xs text-slate-500 truncate capitalize">
-              {userProfile ? userProfile.designation.toLowerCase() : "..."}
+              {userProfile ? userProfile.designation.toLowerCase() : '...'}
             </span>
           </div>
 
           <SidebarMenuButton
             onClick={handleLogout}
             tooltip="Logout"
-            className="flex h-9 w-9 shrink-0 items-center justify-center p-0 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors group-data-[collapsible=icon]:hidden">
+            className="flex h-9 w-9 shrink-0 items-center justify-center p-0 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors group-data-[collapsible=icon]:hidden"
+          >
             <LogOut className="h-5 w-5" />
           </SidebarMenuButton>
-
         </div>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }

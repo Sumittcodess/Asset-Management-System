@@ -1,124 +1,126 @@
-"use client"
+'use client';
 
-import React, { useState, useEffect, useRef } from "react"
-import { X, Search, Loader2 } from "lucide-react"
-import { fetchTeamMembersAction } from "@/action/SearchAction"
-import { useDebounce } from "@/hooks/UseDebounce"
-import { TeamMemberData } from "@/types/TeamMemberType"
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Search, Loader2 } from 'lucide-react';
+import { fetchTeamMembersAction } from '@/action/SearchAction';
+import { useDebounce } from '@/hooks/UseDebounce';
+import { TeamMemberData } from '@/types/TeamMemberType';
 
 interface EmployeeSearchProps {
-  value: string
-  onChange: (value: string) => void
-  error?: boolean
+  value: string;
+  onChange: (value: string) => void;
+  error?: boolean;
 }
 
 interface SelectedUser {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 
 export default function EmployeeSearch({ value, onChange, error }: EmployeeSearchProps) {
-  const [query, setQuery] = useState("")
-  const [results, setResults] = useState<TeamMemberData[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
-  const [selectedUsers, setSelectedUsers] = useState<SelectedUser[]>([])
-   
-  const [blockNextSearch, setBlockNextSearch] = useState(false)
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<TeamMemberData[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedUsers, setSelectedUsers] = useState<SelectedUser[]>([]);
 
-  const wrapperRef = useRef<HTMLDivElement>(null)
-  const debouncedQuery = useDebounce(query, 500)
+  const [blockNextSearch, setBlockNextSearch] = useState(false);
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const debouncedQuery = useDebounce(query, 500);
 
   // 1. Sync internal state with external value (Handles Form Resets & Hydration)
   useEffect(() => {
     if (!value) {
-      setSelectedUsers([])
-      setIsOpen(false)
-      setQuery("")
+      setSelectedUsers([]);
+      setIsOpen(false);
+      setQuery('');
     } else {
-      const currentIds = selectedUsers.map((u) => u.id).join(", ")
+      const currentIds = selectedUsers.map((u) => u.id).join(', ');
       if (value !== currentIds) {
-        const initialIds = value.split(",").map((id) => id.trim()).filter(Boolean)
-        setSelectedUsers(initialIds.map((id) => ({ id, name: id })))
+        const initialIds = value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean);
+        setSelectedUsers(initialIds.map((id) => ({ id, name: id })));
       }
     }
-  }, [value])
- 
+  }, [value]);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
+        setIsOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // 3. API Fetch Logic
   useEffect(() => {
-    const fetchUsers = async () => { 
+    const fetchUsers = async () => {
       if (!debouncedQuery.trim() || blockNextSearch) {
-        setResults([])
-        setIsOpen(false) 
-        if (!debouncedQuery.trim()) setBlockNextSearch(false)
-        return
+        setResults([]);
+        setIsOpen(false);
+        if (!debouncedQuery.trim()) setBlockNextSearch(false);
+        return;
       }
 
-      setIsLoading(true)
-      setIsOpen(true)
+      setIsLoading(true);
+      setIsOpen(true);
 
       try {
-        const response = await fetchTeamMembersAction(debouncedQuery)
+        const response = await fetchTeamMembersAction(debouncedQuery);
         if (response.success && response.data) {
           // Filter out users who are already in the selected list
           const unselected = response.data.filter(
             (user) => !selectedUsers.some((selected) => selected.id === user._id)
-          )
-          setResults(unselected)
+          );
+          setResults(unselected);
         } else {
-          setResults([])
+          setResults([]);
         }
       } catch (error) {
-        console.error("Error fetching users:", error)
-        setResults([])
+        console.error('Error fetching users:', error);
+        setResults([]);
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }
+    };
 
-    fetchUsers()
-  }, [debouncedQuery, selectedUsers.length, blockNextSearch])
+    fetchUsers();
+  }, [debouncedQuery, selectedUsers.length, blockNextSearch]);
 
   // 4. Action Handlers
   const handleSelect = (user: TeamMemberData) => {
-   
-    setBlockNextSearch(true)
-    
-    const newUser = { id: user._id, name: `${user.firstName} ${user.lastName}` }
-    const updatedUsers = [...selectedUsers, newUser]
+    setBlockNextSearch(true);
 
-    setSelectedUsers(updatedUsers)
-    setQuery("") // Clear input
-    setIsOpen(false) // Close dropdown
-    onChange(updatedUsers.map((u) => u.id).join(", "))
-  }
+    const newUser = { id: user._id, name: `${user.firstName} ${user.lastName}` };
+    const updatedUsers = [...selectedUsers, newUser];
+
+    setSelectedUsers(updatedUsers);
+    setQuery(''); // Clear input
+    setIsOpen(false); // Close dropdown
+    onChange(updatedUsers.map((u) => u.id).join(', '));
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setBlockNextSearch(false)
-    setQuery(e.target.value)
-  }
+    setBlockNextSearch(false);
+    setQuery(e.target.value);
+  };
 
   const handleRemove = (idToRemove: string) => {
-    const updatedUsers = selectedUsers.filter((user) => user.id !== idToRemove)
-    setSelectedUsers(updatedUsers)
-    onChange(updatedUsers.map((u) => u.id).join(", "))
-  }
+    const updatedUsers = selectedUsers.filter((user) => user.id !== idToRemove);
+    setSelectedUsers(updatedUsers);
+    onChange(updatedUsers.map((u) => u.id).join(', '));
+  };
 
   return (
     <div ref={wrapperRef} className="relative w-full flex flex-col gap-1">
       <div
         className={`flex flex-wrap items-center gap-2 w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm transition-colors focus-within:ring-1 focus-within:ring-blue-400 min-h-[40px] ${
-          error ? "border-red-400 focus-within:ring-red-400" : "border-slate-200"
+          error ? 'border-red-400 focus-within:ring-red-400' : 'border-slate-200'
         }`}
       >
         <Search className="h-4 w-4 text-slate-400 shrink-0" />
@@ -144,8 +146,10 @@ export default function EmployeeSearch({ value, onChange, error }: EmployeeSearc
           type="text"
           value={query}
           onChange={handleInputChange}
-          onFocus={() => { if (query.trim()) setIsOpen(true) }}
-          placeholder={selectedUsers.length === 0 ? "Search for Employee..." : ""}
+          onFocus={() => {
+            if (query.trim()) setIsOpen(true);
+          }}
+          placeholder={selectedUsers.length === 0 ? 'Search for Employee...' : ''}
           className="flex-1 bg-transparent outline-none min-w-[120px] placeholder:text-slate-400"
         />
       </div>
@@ -172,13 +176,11 @@ export default function EmployeeSearch({ value, onChange, error }: EmployeeSearc
                 </li>
               ))}
             </ul>
-          ) : query.trim() !== "" ? (
-            <div className="p-4 text-center text-sm text-slate-500">
-              No Employee found.
-            </div>
+          ) : query.trim() !== '' ? (
+            <div className="p-4 text-center text-sm text-slate-500">No Employee found.</div>
           ) : null}
         </div>
       )}
     </div>
-  )
+  );
 }

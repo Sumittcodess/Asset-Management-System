@@ -1,17 +1,16 @@
-
-import AttendancePage from './_components/AttendancePage'
+import AttendancePage from './_components/AttendancePage';
 
 export const metadata = {
-  title: "Attendance",
-  description: "Welcome to my website",
-}
+  title: 'Attendance',
+  description: 'Welcome to my website',
+};
 
 function page() {
   return (
     <div>
-      <AttendancePage/>
+      <AttendancePage />
     </div>
-  )
+  );
 }
 
-export default page
+export default page;

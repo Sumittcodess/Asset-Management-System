@@ -1,5 +1,5 @@
-import { fetchAttendanceAction } from "@/action/AttendanceAction";
-import { useQuery } from "@tanstack/react-query";
+import { fetchAttendanceAction } from '@/action/AttendanceAction';
+import { useQuery } from '@tanstack/react-query';
 
 export const useAttendanceQuery = (
   id?: string,
@@ -9,8 +9,8 @@ export const useAttendanceQuery = (
   limit: number = 10
 ) => {
   return useQuery({
-    queryKey: ["GetAllAttendance", id, startDate, endDate, page, limit],
+    queryKey: ['GetAllAttendance', id, startDate, endDate, page, limit],
     queryFn: () => fetchAttendanceAction(id, startDate, endDate, page, limit),
-    staleTime: 1000 * 60, 
+    staleTime: 1000 * 60,
   });
 };

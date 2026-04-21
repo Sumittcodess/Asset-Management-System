@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import React, { useState, useEffect, useRef } from "react"
-import { X, Search, Loader2 } from "lucide-react"
-import { SearchProjectsAction } from "@/action/SearchAction";
-import { useDebounce } from "@/hooks/UseDebounce";
-import { SearchProjectResult } from "@/types/ProjectType";
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Search, Loader2 } from 'lucide-react';
+import { SearchProjectsAction } from '@/action/SearchAction';
+import { useDebounce } from '@/hooks/UseDebounce';
+import { SearchProjectResult } from '@/types/ProjectType';
 
 interface ProjectSearchProps {
   value: string;
@@ -18,49 +18,52 @@ interface SelectedProject {
 }
 
 export default function ProjectSearch({ value, onChange, error }: ProjectSearchProps) {
-  const [query, setQuery] = useState("")
-  const [results, setResults] = useState<SearchProjectResult[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
-  const [selectedProjects, setSelectedProjects] = useState<SelectedProject[]>([])
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchProjectResult[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedProjects, setSelectedProjects] = useState<SelectedProject[]>([]);
 
-  const [blockNextSearch, setBlockNextSearch] = useState(false)
-  const wrapperRef = useRef<HTMLDivElement>(null)
-  const debouncedQuery = useDebounce(query, 500)
+  const [blockNextSearch, setBlockNextSearch] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const debouncedQuery = useDebounce(query, 500);
 
   useEffect(() => {
-    if (value === "") {
+    if (value === '') {
       // When parent calls reset(), clear the internal tags
       setSelectedProjects([]);
-      setQuery("");
+      setQuery('');
     } else if (value && selectedProjects.length === 0) {
-      const initialIds = value.split(',').map(id => id.trim()).filter(Boolean);
-      setSelectedProjects(initialIds.map(id => ({ id, name: id })));
+      const initialIds = value
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean);
+      setSelectedProjects(initialIds.map((id) => ({ id, name: id })));
     }
-  }, [value, selectedProjects.length])
+  }, [value, selectedProjects.length]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
+        setIsOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
-    const fetchProjects = async () => { 
+    const fetchProjects = async () => {
       if (blockNextSearch) {
-        return
+        return;
       }
 
-      setIsLoading(true)
-      setIsOpen(true)
+      setIsLoading(true);
+      setIsOpen(true);
 
       try {
         // Now calling API even if debouncedQuery is ""
-        const response = await SearchProjectsAction(debouncedQuery) as any;
+        const response = (await SearchProjectsAction(debouncedQuery)) as any;
         let dataToProcess: SearchProjectResult[] = [];
 
         if (Array.isArray(response)) {
@@ -72,48 +75,50 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
         }
 
         const unselected = dataToProcess.filter(
-          (project: SearchProjectResult) => !selectedProjects.some((selected) => selected.id === project._id)
-        )
+          (project: SearchProjectResult) =>
+            !selectedProjects.some((selected) => selected.id === project._id)
+        );
 
-        setResults(unselected)
+        setResults(unselected);
       } catch (error) {
-        console.error("Error fetching projects:", error)
-        setResults([])
+        console.error('Error fetching projects:', error);
+        setResults([]);
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
         // Reset block search so user can search again after selecting/typing
-        setBlockNextSearch(false)
+        setBlockNextSearch(false);
       }
-    }
+    };
 
-    fetchProjects()
-  }, [debouncedQuery, selectedProjects])
+    fetchProjects();
+  }, [debouncedQuery, selectedProjects]);
 
   const handleSelect = (project: SearchProjectResult) => {
     const newProject: SelectedProject = {
       id: project._id,
-      name: project.projectName
-    }
-    const updatedProjects = [...selectedProjects, newProject]
+      name: project.projectName,
+    };
+    const updatedProjects = [...selectedProjects, newProject];
 
-    setBlockNextSearch(true)
-    setSelectedProjects(updatedProjects)
-    setQuery("")
-    setIsOpen(false)
-    onChange(updatedProjects.map(p => p.id).join(', '))
-  }
+    setBlockNextSearch(true);
+    setSelectedProjects(updatedProjects);
+    setQuery('');
+    setIsOpen(false);
+    onChange(updatedProjects.map((p) => p.id).join(', '));
+  };
 
   const handleRemove = (idToRemove: string) => {
-    const updatedProjects = selectedProjects.filter(p => p.id !== idToRemove)
-    setSelectedProjects(updatedProjects)
-    onChange(updatedProjects.map(p => p.id).join(', '))
-  }
+    const updatedProjects = selectedProjects.filter((p) => p.id !== idToRemove);
+    setSelectedProjects(updatedProjects);
+    onChange(updatedProjects.map((p) => p.id).join(', '));
+  };
 
   return (
     <div ref={wrapperRef} className="relative w-full flex flex-col gap-1">
       <div
-        className={`flex flex-wrap items-center gap-2 w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm transition-colors focus-within:ring-1 focus-within:ring-blue-400 min-h-[40px] ${error ? 'border-red-400 focus-within:ring-red-400' : 'border-slate-200'
-          }`}
+        className={`flex flex-wrap items-center gap-2 w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm transition-colors focus-within:ring-1 focus-within:ring-blue-400 min-h-[40px] ${
+          error ? 'border-red-400 focus-within:ring-red-400' : 'border-slate-200'
+        }`}
       >
         <Search className="h-4 w-4 text-slate-400 shrink-0" />
 
@@ -145,7 +150,7 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
           onFocus={() => {
             setIsOpen(true);
           }}
-          placeholder={selectedProjects.length === 0 ? "Search for Project..." : ""}
+          placeholder={selectedProjects.length === 0 ? 'Search for Project...' : ''}
           className="flex-1 bg-transparent outline-none min-w-[120px] placeholder:text-slate-400"
         />
       </div>
@@ -170,7 +175,7 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
                 </li>
               ))}
             </ul>
-          ) : query.trim() !== "" ? (
+          ) : query.trim() !== '' ? (
             <div className="p-4 text-center text-sm text-slate-500 font-medium">
               No Project found.
             </div>
@@ -178,5 +183,5 @@ export default function ProjectSearch({ value, onChange, error }: ProjectSearchP
         </div>
       )}
     </div>
-  )
+  );
 }

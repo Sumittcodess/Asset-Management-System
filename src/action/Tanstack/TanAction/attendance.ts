@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import axiosInstance from "@/utils/axios";
+import { useQuery } from '@tanstack/react-query';
+import axiosInstance from '@/utils/axios';
 
 const fetchAttendance = async (
   id?: string,
@@ -10,16 +10,16 @@ const fetchAttendance = async (
 ) => {
   const params = new URLSearchParams();
 
-  if (id && id !== "null" && id !== "undefined") {
-    params.append("userId", id);
+  if (id && id !== 'null' && id !== 'undefined') {
+    params.append('userId', id);
   }
 
-  if (startDate) params.append("startDate", startDate);
-  if (endDate) params.append("endDate", endDate);
+  if (startDate) params.append('startDate', startDate);
+  if (endDate) params.append('endDate', endDate);
 
-  params.append("page", page.toString());
-  params.append("limit", limit.toString());
+  params.append('page', page.toString());
+  params.append('limit', limit.toString());
 
   const result = await axiosInstance.get(`/attendance/calendar?${params.toString()}`);
-  return result.data; 
+  return result.data;
 };

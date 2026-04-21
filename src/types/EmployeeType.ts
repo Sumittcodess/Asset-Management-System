@@ -43,6 +43,6 @@ export type FetchedEmployeeItem = {
       other_document: string;
     };
   } | null;
-}
+};
 
-export type gender = "male" | "female" | "other"
+export type gender = 'male' | 'female' | 'other';

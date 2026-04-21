@@ -1,4 +1,4 @@
-"use server";
+'use server';
 
 import axiosInstance from '@/utils/axios';
 import { getAccessCookie } from '@/utils/login-cookies';
@@ -6,42 +6,41 @@ import { getAccessCookie } from '@/utils/login-cookies';
 interface UploadResponse {
   success: boolean;
   message?: string;
-  data?: string;  
+  data?: string;
 }
 
 export async function uploadFileSubmitAction(formData: FormData) {
   try {
     const token = await getAccessCookie();
 
-    const result = await axiosInstance.post('/upload', formData, {
+    const result = (await axiosInstance.post('/upload', formData, {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         'Content-Type': 'multipart/form-data',
-      }
-    }) as UploadResponse;
+      },
+    })) as UploadResponse;
     console.log('result: ', result);
 
     if (result.success === true) {
       return {
         success: true,
         data: result.data,
-        message: result.message || 'File uploaded successfully'
+        message: result.message || 'File uploaded successfully',
       };
     } else {
       return {
         success: false,
-        data:null,
-        message: result.message || 'Failed to upload file.'
+        data: null,
+        message: result.message || 'Failed to upload file.',
       };
     }
-
   } catch (error: any) {
     console.error('Upload error:', error.message);
 
     return {
       success: false,
-      data:null,
-      message: error.message || 'Something went wrong during the upload. Please try again.'
+      data: null,
+      message: error.message || 'Something went wrong during the upload. Please try again.',
     };
   }
 }
@@ -51,30 +50,32 @@ export async function updateFileSubmitAction(formData: FormData) {
     const token = await getAccessCookie();
 
     // Send the FormData (which contains both the file and the publicId) to your backend
-    const result = await axiosInstance.post('/update', formData, {
+    const result = (await axiosInstance.post('/update', formData, {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         'Content-Type': 'multipart/form-data',
-      }
-    }) as { success: boolean; message?: string; data?: string };
+      },
+    })) as { success: boolean; message?: string; data?: string };
 
     if (result.success === true) {
       return {
         success: true,
         data: result.data,
-        message: result.message || 'File updated successfully'
+        message: result.message || 'File updated successfully',
       };
     } else {
       return {
         success: false,
-        message: result.message || 'Failed to update file.'
+        message: result.message || 'Failed to update file.',
       };
     }
-
   } catch (error: any) {
     return {
       success: false,
-      message: error?.response?.data?.message || error.message || 'Something went wrong during the update. Please try again.'
+      message:
+        error?.response?.data?.message ||
+        error.message ||
+        'Something went wrong during the update. Please try again.',
     };
   }
 }
@@ -84,12 +85,12 @@ export async function deleteFileAction(publicId: string) {
     const token = await getAccessCookie();
 
     // Axios allows sending a body in a DELETE request via the 'data' property in the config
-    const result = await axiosInstance.delete('/delete', {
+    const result = (await axiosInstance.delete('/delete', {
       data: { publicId },
       headers: {
-        'Authorization': `Bearer ${token}`,
-      }
-    }) as { success?: boolean; message?: string };
+        Authorization: `Bearer ${token}`,
+      },
+    })) as { success?: boolean; message?: string };
 
     // Depending on your axios interceptor, 'result' might already be the data payload
     if (result && result.success === true) {
@@ -98,13 +99,15 @@ export async function deleteFileAction(publicId: string) {
 
     return {
       success: true, // Fallback to true if no strict success flag is returned but no error was thrown
-      message: 'File deleted successfully'
+      message: 'File deleted successfully',
     };
-
   } catch (error: any) {
     return {
       success: false,
-      message: error?.response?.data?.message || error.message || 'Something went wrong while deleting. Please try again.'
+      message:
+        error?.response?.data?.message ||
+        error.message ||
+        'Something went wrong while deleting. Please try again.',
     };
   }
 }
