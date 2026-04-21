@@ -4,7 +4,7 @@ import axiosInstance from "@/utils/axios";
 import { getAccessCookie } from "@/utils/login-cookies";
 
 export async function fetchAttendanceAction(
-  id?: string, // ✅ optional
+  id?: string,
   startDate?: string,
   endDate?: string,
   page: number = 1,
@@ -15,7 +15,6 @@ export async function fetchAttendanceAction(
   try {
     const token = await getAccessCookie();
 
-    // ✅ Build params safely
     const params = new URLSearchParams();
 
     if (id && id !== "null" && id !== "undefined") {
@@ -67,6 +66,7 @@ export async function AllHolidayEventAction() {
     };
   }
 }
+
 
 
 export async function HolidayEventAction(data: any) {

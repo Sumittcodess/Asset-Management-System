@@ -36,7 +36,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       startDate: "",
       endDate: "",
       teamMembers: "",  
-      projectStatus: "planning",
+      projectStatus: "not_started",
       address: {
         address_line_1: "",
         address_line_2: "",
@@ -150,9 +150,9 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
                         <SelectValue placeholder="Status" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="planning">Planning</SelectItem>
+                        <SelectItem value="not_started">Not Started</SelectItem>
                         <SelectItem value="in_progress">In Progress</SelectItem>
-                        <SelectItem value="on_hold">On Hold</SelectItem>
+                        <SelectItem value="blocked">Blocked</SelectItem>
                         <SelectItem value="completed">Completed</SelectItem>
                       </SelectContent>
                     </Select>

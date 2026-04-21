@@ -5,30 +5,32 @@ import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { Loader2 } from "lucide-react"
+import { useState } from "react"
 
 // UI Components
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-// Actions & Logic
-import { assignAssetAction } from "@/action/AssestAction"
+// Logic & Types
 import { assignmentSchema } from "@/validation/AssignAssetSchema"
 import AssignmentProjectSearch from "./AssignmentProjectSearch"
 import AssignmentAssetSearch from "./AssignmentAssetSearch"
 import AssignmentEmployeeSearch from "./AssignmentEmployeeSearch"
-import { useState } from "react"
 import { ProjectTeamMember, SearchProjectResult } from "@/types/ProjectType"
-import { AssetAssignmentApiResponse } from "@/types/Index"
+
+// --- ADDED TANSTACK HOOK ---
+import { useCreateAssetAssignmentQuery } from "@/action/Tanstack/TanQuery/AssetAssignmentQuery"
 
 export type AssignmentFormType = z.infer<typeof assignmentSchema>;
 
-
 export default function AssetsAssignmentForm() {
     const [projectMembers, setProjectMembers] = useState<ProjectTeamMember[]>([]);
-    console.log('projectMembers: ', projectMembers);
 
-    const { handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm<AssignmentFormType>({
+    // --- INITIALIZE TANSTACK MUTATION ---
+    const { mutateAsync: assignAsset, isPending } = useCreateAssetAssignmentQuery();
+
+    const { handleSubmit, control, reset, setValue, formState: { errors } } = useForm<AssignmentFormType>({
         resolver: zodResolver(assignmentSchema),
         defaultValues: {
             employeeId: "",
@@ -39,10 +41,14 @@ export default function AssetsAssignmentForm() {
     })
 
     const onSubmit: SubmitHandler<AssignmentFormType> = async (data) => {
-        try {
-            const response = await assignAssetAction(data) as AssetAssignmentApiResponse;
-            console.log('response: ', response);
-            if (response.success) {
+        try { 
+            const { assetId, ...payload } = data;
+            const response = await assignAsset({
+                assetId: assetId,
+                data: payload
+            }) as any;
+
+            if (response.success || response) {
                 toast.success("Asset assigned successfully!");
                 setProjectMembers([]);
                 reset();
@@ -50,7 +56,7 @@ export default function AssetsAssignmentForm() {
                 toast.error(response?.message || "Failed to assign asset.");
             }
         } catch (error: any) {
-            toast.error(error.message || "An unexpected error occurred.");
+            toast.error(error.response?.data?.message || error.message || "An unexpected error occurred.");
         }
     }
 
@@ -133,8 +139,13 @@ export default function AssetsAssignmentForm() {
             </div>
 
             <div className="flex justify-end gap-3 pt-6 border-t mt-4">
-                <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700 text-white min-w-[140px] shadow-md transition-all active:scale-95">
-                    {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Processing</> : "Confirm Assignment"}
+                <Button
+                    type="submit"
+                    // --- USED isPending FROM MUTATION ---
+                    disabled={isPending}
+                    className="bg-blue-600 hover:bg-blue-700 text-white min-w-[140px] shadow-md transition-all active:scale-95"
+                >
+                    {isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Processing</> : "Confirm Assignment"}
                 </Button>
             </div>
         </form>

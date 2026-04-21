@@ -41,7 +41,17 @@ export type AssetAssignment = {
   employeeId: string;
   projectId: string;
   assetId: string;
-  assignmentType: "dedicated" | "shared";
+  assignmentType: "exclusive" | "shared";
+}
+
+
+export interface AssetAssignmentInput {
+    assetId: string;
+    data: {
+        employeeId: string;
+        projectId: string;
+        assignmentType: "exclusive" | "shared";
+    };
 }
 
 

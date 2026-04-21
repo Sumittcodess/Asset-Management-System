@@ -5,7 +5,7 @@ import { useForm, Controller, SubmitHandler } from "react-hook-form"
 import z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Eye, EyeOff, Plus, Loader2, User, Landmark, IndianRupee, ShieldAlert, FileText } from "lucide-react"
+import { Eye, EyeOff, Plus, Loader2, FileText } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,11 +13,13 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-import { createEmployeeAction } from "@/action/EmployeeUserAction"
 import { uploadFileSubmitAction, updateFileSubmitAction, deleteFileAction } from "@/action/UploadAction"
 import { EmployeeSchema } from "@/validation/EmployeeFormSchema"
 import { PermissionsData } from "@/types/EmployeeType"
 import { ActionResponse } from "@/types/UniversalType"
+
+// --- ADDED TANSTACK HOOK ---
+import { useCreateEmployeeQuery } from "@/action/Tanstack/TanQuery/EmployeeQuery"
 
 type StaffFormValues = z.infer<typeof EmployeeSchema>
 
@@ -31,6 +33,8 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
   const [showPassword, setShowPassword] = useState(false)
   const [uploading, setUploading] = useState<string | null>(null)
 
+  const { mutateAsync , isPending } = useCreateEmployeeQuery();
+
   const [documents, setDocuments] = useState<Record<string, string | null>>({
     pan_card: null,
     aadhar_card: null,
@@ -39,7 +43,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
     other_document: null,
   });
 
-  const { register, handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
+  const { register, handleSubmit, control, reset, setValue, formState: { errors } } = useForm<StaffFormValues>({
     resolver: zodResolver(EmployeeSchema),
     defaultValues: {
       user: { firstName: "", lastName: "", email: "", phone: "", password: "", userType: "EMPLOYEE", permissions: [] },
@@ -53,7 +57,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
     }
   })
 
-  // FILE HANDLERS
+  // FILE HANDLERS (UNCHANGED)
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: keyof typeof documents) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -62,7 +66,6 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
     setUploading(fieldName as string);
     try {
       const response = await uploadFileSubmitAction(formData) as any;
-      console.log('response: ', response);
       const resData = response?.data?.success !== undefined ? response.data : response;
       if (resData?.success && resData?.data) {
         setDocuments((prev) => ({ ...prev, [fieldName]: resData.data }));
@@ -112,9 +115,7 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
   };
 
   const onSubmit: SubmitHandler<StaffFormValues> = async (data) => {
-    console.log('data: ', data);
     try {
-      // Transformation to send profileImage instead of image
       const { image, ...restEmployee } = data.employee;
       const submissionData = {
         user: data.user,
@@ -124,9 +125,8 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
         }
       };
 
-      const response = (await createEmployeeAction(submissionData)) as ActionResponse;
-      console.log('submissionData: ', submissionData);
-      console.log('response: ', response);
+      const response = (await mutateAsync(submissionData)) as ActionResponse;
+      
       if (response?.success) {
         toast.success("Staff member added successfully!");
         setIsOpen(false);
@@ -420,10 +420,11 @@ export default function EmployeeFormDialog({ onSuccess, permissionsMap }: Employ
             <div className="pt-2">
               <Button
                 type="submit"
-                disabled={isSubmitting || !!uploading}
+                // --- USED isPending FROM MUTATION ---
+                disabled={isPending || !!uploading}
                 className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-md font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98]"
               >
-                {isSubmitting ? (
+                {isPending ? (
                   <div className="flex items-center gap-2">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     <span>Processing profile...</span>
