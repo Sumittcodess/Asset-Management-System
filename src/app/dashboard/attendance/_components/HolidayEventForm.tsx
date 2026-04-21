@@ -68,7 +68,7 @@ export default function HolidayEventForm() {
         }}>
             <DialogTrigger asChild>
                 <Button className="w-full md:w-auto gap-2 bg-blue-600 text-white hover:bg-blue-700 shadow-sm rounded-md h-10 px-5 font-bold transition-all">
-                    <Plus className="h-4 w-4" /> Add Holiday
+                    <Plus className="h-4 w-4" /> Add Event
                 </Button>
             </DialogTrigger>
 

@@ -10,6 +10,12 @@ interface AuthResponse {
   data?: {
     accessToken?: string;
     access_token?: string;
+    user?:{
+      _id:string,
+      name:string,
+      email:string,
+      userType:string
+    }
   };
 }
 
@@ -17,7 +23,7 @@ export async function loginAction(data: LoginFormType) {
   try {
 
     const result = await axiosInstance.post(`/auth`, data) as AuthResponse; 
-    if (result.success === true) {
+    if (result.success && result?.data?.user?.userType === "EMPLOYER") {
       const token = result.data?.accessToken || result.data?.access_token;
 
       if (token) {
