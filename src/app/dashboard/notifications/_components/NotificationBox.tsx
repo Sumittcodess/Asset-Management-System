@@ -1,54 +1,48 @@
-"use client"
+'use client';
 
-import React, { useEffect, useState } from 'react'
-import { Bell, Package, ArrowRight } from "lucide-react"
-import { useRouter } from "next/navigation"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { fetchReturnedRequestsAction } from '@/action/AcceptAssetReturn'
+import React, { useEffect, useState } from 'react';
+import { Bell, Package, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { fetchReturnedRequestsAction } from '@/action/AcceptAssetReturn';
 
 function NotificationBox() {
-  const router = useRouter()
+  const router = useRouter();
 
-  const [notifications, setNotifications] = useState<any[]>([])
-  const [loading, setLoading] = useState(false)
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
 
   // 🔥 FETCH DATA
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true)
+      setLoading(true);
 
-      const res:any = await fetchReturnedRequestsAction()
-      console.log("FULL RESPONSE:", res)
+      const res: any = await fetchReturnedRequestsAction();
+      console.log('FULL RESPONSE:', res);
 
       if (res?.success && Array.isArray(res.data)) {
         // 🔥 FORMAT DATA FOR UI
         const formatted = res.data.map((item: any) => ({
           id: item._id,
-          title: "Asset Return Requested",
-          employee: `${item.assignedBy?.firstName || ""} ${item.assignedBy?.lastName || ""}`,
-          asset: item.assetId?.name || "Unknown Asset",
-          date: new Date(
-            item.returnRequestedAt || item.createdAt
-          ).toLocaleString(),
-        }))
+          title: 'Asset Return Requested',
+          employee: `${item.assignedBy?.firstName || ''} ${item.assignedBy?.lastName || ''}`,
+          asset: item.assetId?.name || 'Unknown Asset',
+          date: new Date(item.returnRequestedAt || item.createdAt).toLocaleString(),
+        }));
 
         // 👉 Show only latest 5
-        setNotifications(formatted.slice(0, 5))
+        setNotifications(formatted.slice(0, 5));
       } else {
-        setNotifications([])
+        setNotifications([]);
       }
 
-      setLoading(false)
-    }
+      setLoading(false);
+    };
 
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   return (
     <div className="mt-5 mr-5">
@@ -68,32 +62,20 @@ function NotificationBox() {
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent
-          className="w-80 p-0 shadow-2xl border-slate-200"
-          align="end"
-        >
+        <PopoverContent className="w-80 p-0 shadow-2xl border-slate-200" align="end">
           {/* HEADER */}
           <div className="p-4 border-b bg-slate-50/50">
-            <h4 className="font-bold text-slate-800">
-              Notifications
-            </h4>
+            <h4 className="font-bold text-slate-800">Notifications</h4>
           </div>
 
           {/* BODY */}
           <div className="max-h-80 overflow-y-auto">
-
             {/* LOADING */}
-            {loading && (
-              <p className="p-4 text-sm text-gray-400">
-                Loading...
-              </p>
-            )}
+            {loading && <p className="p-4 text-sm text-gray-400">Loading...</p>}
 
             {/* EMPTY */}
             {!loading && notifications.length === 0 && (
-              <p className="p-4 text-sm text-gray-400">
-                No return requests
-              </p>
+              <p className="p-4 text-sm text-gray-400">No return requests</p>
             )}
 
             {/* LIST */}
@@ -109,20 +91,13 @@ function NotificationBox() {
                     </div>
 
                     <div className="flex flex-col gap-0.5">
-                      <p className="text-xs font-bold text-slate-900">
-                        {notif.title}
-                      </p>
+                      <p className="text-xs font-bold text-slate-900">{notif.title}</p>
 
                       <p className="text-[11px] text-slate-600">
-                        <span className="font-semibold">
-                          {notif.employee}
-                        </span>{" "}
-                        for {notif.asset}
+                        <span className="font-semibold">{notif.employee}</span> for {notif.asset}
                       </p>
 
-                      <p className="text-[10px] text-slate-400 mt-1">
-                        {notif.date}
-                      </p>
+                      <p className="text-[10px] text-slate-400 mt-1">{notif.date}</p>
                     </div>
                   </div>
                 </div>
@@ -134,9 +109,7 @@ function NotificationBox() {
             <Button
               variant="ghost"
               className="w-full text-xs font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 py-4"
-              onClick={() =>
-                router.push('/dashboard/notifications')
-              }
+              onClick={() => router.push('/dashboard/notifications')}
             >
               View All Notifications
               <ArrowRight className="ml-2 h-3 w-3" />
@@ -145,7 +118,7 @@ function NotificationBox() {
         </PopoverContent>
       </Popover>
     </div>
-  )
+  );
 }
 
-export default NotificationBox
+export default NotificationBox;

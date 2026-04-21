@@ -1,4 +1,3 @@
-
 export type ProjectTeamMember = {
   _id: string;
   firstName: string;
@@ -25,11 +24,11 @@ export type FetchedProjectItem = {
     longitude: number;
     attendanceRadius: number;
   };
-}
+};
 
 export type SearchProjectResult = {
   _id: string;
   projectName: string;
   clientName: string;
-  teamMembers: ProjectTeamMember[]
-}
+  teamMembers: ProjectTeamMember[];
+};

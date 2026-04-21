@@ -1,19 +1,19 @@
-"use client"
+'use client';
 
-import React from "react"
-import { Briefcase, Building, Calendar, Users, MapPin, Navigation, Radio } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FetchedProjectItem, ProjectTeamMember } from "@/types/ProjectType"
+import React from 'react';
+import { Briefcase, Building, Calendar, Users, MapPin, Navigation, Radio } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FetchedProjectItem, ProjectTeamMember } from '@/types/ProjectType';
 
-const DetailRow = ({ label, value }: { label: string, value?: React.ReactNode }) => (
+const DetailRow = ({ label, value }: { label: string; value?: React.ReactNode }) => (
   <div className="flex flex-col gap-1 min-w-0">
-    <span className="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-tight">{label}</span>
-    <div className="text-sm font-semibold text-slate-900 break-words">
-      {value || "-"}
-    </div>
+    <span className="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-tight">
+      {label}
+    </span>
+    <div className="text-sm font-semibold text-slate-900 break-words">{value || '-'}</div>
   </div>
-)
+);
 
 interface ProjectViewDialogProps {
   selectedProject: FetchedProjectItem | null;
@@ -22,13 +22,17 @@ interface ProjectViewDialogProps {
   formatDate: (dateString?: string) => string;
 }
 
-export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, formatDate }: ProjectViewDialogProps) {
+export default function ProjectViewDialog({
+  selectedProject,
+  isOpen,
+  setIsOpen,
+  formatDate,
+}: ProjectViewDialogProps) {
   if (!selectedProject) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[700px] w-[95vw] max-h-[80vh] overflow-hidden flex flex-col p-0 bg-white border-none shadow-2xl rounded-xl">
-
         {/* Header Section - Responsive Stack */}
         <DialogHeader className="px-5 py-6 md:px-6 md:py-7 border-b bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
           <div className="flex items-center gap-4 w-full sm:w-auto">
@@ -47,11 +51,18 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
           </div>
 
           <div className="sm:ml-auto">
-            <Badge variant="outline" className={`px-3 py-1 rounded-full border-none capitalize shadow-sm text-[10px] md:text-xs ${selectedProject.projectStatus === 'completed' ? 'bg-emerald-100 text-emerald-800' :
-                selectedProject.projectStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
-                  selectedProject.projectStatus === 'planning' ? 'bg-purple-100 text-purple-800' :
-                    'bg-red-100 text-red-800'
-              }`}>
+            <Badge
+              variant="outline"
+              className={`px-3 py-1 rounded-full border-none capitalize shadow-sm text-[10px] md:text-xs ${
+                selectedProject.projectStatus === 'completed'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : selectedProject.projectStatus === 'in_progress'
+                    ? 'bg-blue-100 text-blue-800'
+                    : selectedProject.projectStatus === 'planning'
+                      ? 'bg-purple-100 text-purple-800'
+                      : 'bg-red-100 text-red-800'
+              }`}
+            >
               {selectedProject.projectStatus.replace('_', ' ')}
             </Badge>
           </div>
@@ -59,7 +70,6 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
 
         {/* Scrollable Content */}
         <div className="overflow-y-auto px-5 md:px-6 md:py-8 flex-1 space-y-8">
-
           {/* 1. Project Timeline & ID */}
           <section>
             <h3 className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4">
@@ -67,9 +77,23 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-2 gap-y-6 gap-x-4 bg-slate-50 p-4 rounded-xl border border-slate-100 shadow-sm">
               <div className="col-span-2 md:col-span-1">
-                <DetailRow label="Project ID" value={<span className="font-mono text-indigo-600 text-[13px] md:text-sm break-all">{selectedProject._id}</span>} />
+                <DetailRow
+                  label="Project ID"
+                  value={
+                    <span className="font-mono text-indigo-600 text-[13px] md:text-sm break-all">
+                      {selectedProject._id}
+                    </span>
+                  }
+                />
               </div>
-              <DetailRow label="Status" value={<span className="capitalize">{selectedProject.projectStatus.replace('_', ' ')}</span>} />
+              <DetailRow
+                label="Status"
+                value={
+                  <span className="capitalize">
+                    {selectedProject.projectStatus.replace('_', ' ')}
+                  </span>
+                }
+              />
               <DetailRow label="Start Date" value={formatDate(selectedProject.startDate)} />
               <DetailRow label="End Date" value={formatDate(selectedProject.endDate)} />
             </div>
@@ -105,7 +129,13 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-2 gap-y-6 gap-x-4 mb-6">
               <div className="col-span-2">
-                <DetailRow label="Street Address" value={`${selectedProject.address?.address_line_1 || ''} ${selectedProject.address?.address_line_2 || ''}`.trim() || "-"} />
+                <DetailRow
+                  label="Street Address"
+                  value={
+                    `${selectedProject.address?.address_line_1 || ''} ${selectedProject.address?.address_line_2 || ''}`.trim() ||
+                    '-'
+                  }
+                />
               </div>
               <DetailRow label="City" value={selectedProject.address?.city} />
               <DetailRow label="State" value={selectedProject.address?.state} />
@@ -128,7 +158,10 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
                 <DetailRow
                   label="Geofence Radius"
                   value={
-                    <Badge variant="outline" className="bg-white border-blue-200 text-blue-700 font-bold text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="bg-white border-blue-200 text-blue-700 font-bold text-[10px]"
+                    >
                       {selectedProject.address?.attendanceRadius} meters
                     </Badge>
                   }
@@ -139,5 +172,5 @@ export default function ProjectViewDialog({ selectedProject, isOpen, setIsOpen, 
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

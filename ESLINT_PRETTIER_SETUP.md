@@ -1,7 +1,9 @@
 # ESLint and Prettier Setup Guide
 
 ## Overview
+
 This project is configured with ESLint and Prettier for consistent code formatting and linting. The setup ensures:
+
 - Automatic code formatting on save
 - Consistent code style across the team
 - Linting errors are caught and reported
@@ -10,14 +12,18 @@ This project is configured with ESLint and Prettier for consistent code formatti
 ## Configuration Files
 
 ### 1. **eslint.config.mjs**
+
 Main ESLint configuration file using the new Flat Config format (ESLint 9+). It includes:
+
 - Next.js recommended rules
 - TypeScript support
 - Prettier integration
 - Custom formatting rules for consistency
 
 ### 2. **.prettierrc.json**
+
 Prettier configuration file that defines code formatting rules:
+
 - Single quotes for strings
 - 2-space indentation
 - Line width of 100 characters
@@ -25,12 +31,15 @@ Prettier configuration file that defines code formatting rules:
 - Semicolons at the end of statements
 
 ### 3. **.prettierignore**
+
 Files and folders excluded from Prettier formatting.
 
 ### 4. **.vscode/settings.json**
+
 VS Code workspace settings for automatic formatting and linting on save.
 
 ### 5. **.vscode/extensions.json**
+
 Recommended VS Code extensions for the project.
 
 ## NPM Scripts
@@ -129,6 +138,7 @@ The ESLint configuration includes:
 ### Issue: Files not formatting on save
 
 **Solution:**
+
 1. Check if Prettier extension is installed
 2. Verify `.vscode/settings.json` exists and has `"editor.formatOnSave": true`
 3. Reload VS Code window (Cmd+R / Ctrl+R)
@@ -137,6 +147,7 @@ The ESLint configuration includes:
 ### Issue: ESLint showing errors in IDE but not in terminal
 
 **Solution:**
+
 1. Make sure ESLint extension is installed
 2. Check `eslint.validate` in `.vscode/settings.json`
 3. Restart the ESLint server: Command Palette → "ESLint: Restart ESLint Server"
@@ -145,6 +156,7 @@ The ESLint configuration includes:
 
 **Solution:**
 This setup uses `eslint-config-prettier` and `eslint-plugin-prettier` to prevent conflicts. If issues persist:
+
 1. Verify both are installed: `npm list eslint-config-prettier eslint-plugin-prettier`
 2. Check that `prettier` config is last in ESLint config array
 3. Ensure disabled rules in ESLint config match your setup
@@ -152,6 +164,7 @@ This setup uses `eslint-config-prettier` and `eslint-plugin-prettier` to prevent
 ### Issue: Slow formatting
 
 **Solution:**
+
 1. Check if you have too many files in the project root
 2. Verify `.prettierignore` and `.eslintignore` exclude unnecessary folders
 3. Disable format on save temporarily if it's causing slowness
@@ -204,6 +217,7 @@ Add to your workflow before running tests or building.
 When working with this project:
 
 1. **Before committing:**
+
    ```bash
    npm run lint:fix
    npm run format

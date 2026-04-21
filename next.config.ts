@@ -1,12 +1,12 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
   redirects: async () => {
     return [
       {
-        source: "/",
-        destination: "/signin",
+        source: '/',
+        destination: '/signin',
         permanent: true,
       },
     ];

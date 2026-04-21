@@ -1,45 +1,45 @@
-"use client"
+'use client';
 
-import React, { useState } from "react"
-import { Search } from "lucide-react"
-import { Input } from "@/components/ui/input" 
+import React, { useState } from 'react';
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 // Components
-import ProjectFormDialog from "./ProjectFormDialog"
-import ProjectViewDialog from "./ProjectViewDialog"
-import ProjectTable from "./ProjectTable"
-import PaginationFooter from "@/custom-components/PaginationFooter"
-import { useProjectQuery } from "@/action/Tanstack/TanQuery/ProjectQuery"
+import ProjectFormDialog from './ProjectFormDialog';
+import ProjectViewDialog from './ProjectViewDialog';
+import ProjectTable from './ProjectTable';
+import PaginationFooter from '@/custom-components/PaginationFooter';
+import { useProjectQuery } from '@/action/Tanstack/TanQuery/ProjectQuery';
 
 export default function ProjectPage() {
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
-  const [searchQuery, setSearchQuery] = useState("")
-  const [filterStatus] = useState("all")
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus] = useState('all');
 
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
-  const [selectedProject, setSelectedProject] = useState<any>(null)
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<any>(null);
 
-  const { data, isLoading, refetch } = useProjectQuery(page, limit); 
+  const { data, isLoading, refetch } = useProjectQuery(page, limit);
 
   const rawData = data?.data?.success !== undefined ? data.data : data;
   const projects = rawData?.items || rawData?.data?.items || [];
   const meta = rawData?.meta || rawData?.data?.meta || null;
 
   const formatDate = (dateString?: string) => {
-    if (!dateString) return "-";
+    if (!dateString) return '-';
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  }
+  };
 
   // 3. Filter the derived projects array
   const filteredProjects = projects.filter((project: any) => {
     const query = searchQuery.toLowerCase();
-    const matchesSearch = 
+    const matchesSearch =
       project.projectName?.toLowerCase().includes(query) ||
       project.clientName?.toLowerCase().includes(query) ||
       project._id?.toLowerCase().includes(query);
-    const matchesStatus = filterStatus === "all" || project.projectStatus === filterStatus;
+    const matchesStatus = filterStatus === 'all' || project.projectStatus === filterStatus;
     return matchesSearch && matchesStatus;
   });
 
@@ -48,7 +48,9 @@ export default function ProjectPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
         <div className="flex flex-col">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Project Management</h1>
-          <p className="text-slate-500 text-sm mt-1">Track projects lifecycle and workforce assignments.</p>
+          <p className="text-slate-500 text-sm mt-1">
+            Track projects lifecycle and workforce assignments.
+          </p>
         </div>
         <ProjectFormDialog onSuccess={() => refetch()} />
       </div>
@@ -74,7 +76,10 @@ export default function ProjectPage() {
         <ProjectTable
           isLoading={isLoading}
           filteredProjects={filteredProjects}
-          onView={(project: any) => { setSelectedProject(project); setIsViewDialogOpen(true); }}
+          onView={(project: any) => {
+            setSelectedProject(project);
+            setIsViewDialogOpen(true);
+          }}
         />
 
         <div className="pt-2">
@@ -83,11 +88,11 @@ export default function ProjectPage() {
             meta={meta}
             page={page}
             limit={limit}
-            onPrev={() => setPage(p => p - 1)}
-            onNext={() => setPage(p => p + 1)}
+            onPrev={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
           />
         </div>
       </div>
     </div>
-  )
+  );
 }

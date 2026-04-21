@@ -1,92 +1,80 @@
-"use client"
+'use client';
 
-import React, { useEffect, useState } from 'react'
-import { Check, X, Package } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import {
-  fetchReturnedRequestsAction,
-  approveReturnAction,
-} from '@/action/AcceptAssetReturn'
+import React, { useEffect, useState } from 'react';
+import { Check, X, Package } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { fetchReturnedRequestsAction, approveReturnAction } from '@/action/AcceptAssetReturn';
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<any[]>([])
-  const [loading, setLoading] = useState(false)
-  const [processingId, setProcessingId] = useState<string | null>(null)
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [processingId, setProcessingId] = useState<string | null>(null);
 
   // 🔥 FETCH DATA
   const fetchData = async () => {
-    setLoading(true)
+    setLoading(true);
 
-    const res:any = await fetchReturnedRequestsAction()
+    const res: any = await fetchReturnedRequestsAction();
 
     if (res?.success && Array.isArray(res.data)) {
       const formatted = res.data.map((item: any) => ({
         id: item._id,
-        employee: `${item.assignedBy?.firstName || ""} ${item.assignedBy?.lastName || ""}`,
-        asset: item.assetId?.name || "Unknown Asset",
-        serial: item.assetId?.code || "N/A",
-        type: "RETURN",
-      }))
+        employee: `${item.assignedBy?.firstName || ''} ${item.assignedBy?.lastName || ''}`,
+        asset: item.assetId?.name || 'Unknown Asset',
+        serial: item.assetId?.code || 'N/A',
+        type: 'RETURN',
+      }));
 
-      setNotifications(formatted)
+      setNotifications(formatted);
     } else {
-      setNotifications([])
+      setNotifications([]);
     }
 
-    setLoading(false)
-  }
+    setLoading(false);
+  };
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   // 🔥 ACTION HANDLER
   const handleAction = async (id: string, action: 'accept' | 'reject') => {
     if (action === 'accept') {
-      setProcessingId(id)
+      setProcessingId(id);
 
-      const res = await approveReturnAction(id)
+      const res = await approveReturnAction(id);
 
       if (res?.success) {
         // 🔥 REMOVE FROM UI
-        setNotifications((prev) => prev.filter((n) => n.id !== id))
+        setNotifications((prev) => prev.filter((n) => n.id !== id));
       } else {
-        alert(res.message)
+        alert(res.message);
       }
 
-      setProcessingId(null)
+      setProcessingId(null);
     }
 
     if (action === 'reject') {
-      console.log("Reject API here")
+      console.log('Reject API here');
     }
-  }
+  };
 
   return (
     <div className="p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Asset Management Notifications
-        </h1>
-        <p className="text-slate-500">
-          Review and process employee asset requests or returns.
-        </p>
+        <h1 className="text-2xl font-bold text-slate-900">Asset Management Notifications</h1>
+        <p className="text-slate-500">Review and process employee asset requests or returns.</p>
       </div>
 
       <div className="grid gap-4">
-
         {/* LOADING */}
-        {loading && (
-          <p className="text-sm text-gray-400">Loading...</p>
-        )}
+        {loading && <p className="text-sm text-gray-400">Loading...</p>}
 
         {/* EMPTY */}
         {!loading && notifications.length === 0 && (
-          <p className="text-sm text-gray-400">
-            No notifications available
-          </p>
+          <p className="text-sm text-gray-400">No notifications available</p>
         )}
 
         {/* LIST */}
@@ -98,21 +86,20 @@ export default function NotificationsPage() {
             >
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-
                   <div className="flex items-start gap-4">
-                    <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
-                      n.type === 'RETURN'
-                        ? 'bg-amber-100 text-amber-700'
-                        : 'bg-blue-100 text-blue-700'
-                    }`}>
+                    <div
+                      className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
+                        n.type === 'RETURN'
+                          ? 'bg-amber-100 text-amber-700'
+                          : 'bg-blue-100 text-blue-700'
+                      }`}
+                    >
                       <Package className="h-6 w-6" />
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900">
-                          {n.employee}
-                        </h3>
+                        <h3 className="font-bold text-slate-900">{n.employee}</h3>
 
                         <Badge
                           variant="outline"
@@ -149,15 +136,14 @@ export default function NotificationsPage() {
                       disabled={processingId === n.id}
                     >
                       <Check className="h-4 w-4" />
-                      {processingId === n.id ? "Processing..." : "Accept"}
+                      {processingId === n.id ? 'Processing...' : 'Accept'}
                     </Button>
                   </div>
-
                 </div>
               </CardContent>
             </Card>
           ))}
       </div>
     </div>
-  )
+  );
 }

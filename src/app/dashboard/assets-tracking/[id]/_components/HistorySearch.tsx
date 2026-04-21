@@ -1,10 +1,10 @@
-import { Search } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 interface HistorySearchProps {
-  query: string
-  setQuery: (val: string) => void
-  totalRecords: number
+  query: string;
+  setQuery: (val: string) => void;
+  totalRecords: number;
 }
 
 export function HistorySearch({ query, setQuery, totalRecords }: HistorySearchProps) {
@@ -23,5 +23,5 @@ export function HistorySearch({ query, setQuery, totalRecords }: HistorySearchPr
         Total Records: <span className="text-slate-900">{totalRecords}</span>
       </div>
     </>
-  )
+  );
 }

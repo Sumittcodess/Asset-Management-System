@@ -1,15 +1,13 @@
-"use server";
+'use server';
 
-import axiosInstance from "@/utils/axios";
-import { getAccessCookie } from "@/utils/login-cookies";
-
-
+import axiosInstance from '@/utils/axios';
+import { getAccessCookie } from '@/utils/login-cookies';
 
 export async function createProjectAction(data: any) {
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.post('/projects', data, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     return result;
   } catch (error: any) {
@@ -21,7 +19,7 @@ export async function fetchProjectsAction(page: number = 1, limit: number = 10) 
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.get(`/projects?page=${page}&limit=${limit}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     return result.data || result;
   } catch (error: any) {
@@ -29,13 +27,11 @@ export async function fetchProjectsAction(page: number = 1, limit: number = 10) 
   }
 }
 
-
-
-export async function deleteProjectsAction(id: string) { 
+export async function deleteProjectsAction(id: string) {
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.delete(`/projects/${id}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     console.log('result: ', result);
     return result.data || result;
@@ -45,17 +41,16 @@ export async function deleteProjectsAction(id: string) {
   }
 }
 
-
 export async function updateProjectAction(id: string, data: any) {
   console.log('id: ', id);
-  console.log('data: ',JSON.stringify(data));
-  
+  console.log('data: ', JSON.stringify(data));
+
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.patch(`/projects/${id}`, data, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
-    console.log('Update Response: ',result);
+    console.log('Update Response: ', result);
     return result.data || result;
   } catch (error: any) {
     return { success: false, message: 'Failed to update project', data: null };

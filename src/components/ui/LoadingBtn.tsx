@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface LoaderProps {
   /** If true, the loader will cover the entire screen. If false, it will cover its parent container. */
@@ -9,7 +9,9 @@ export default function Loader({ fullScreen = false }: LoaderProps) {
   return (
     <div
       className={`flex items-center justify-center z-50 ${
-        fullScreen ? "fixed inset-0 bg-[#F9F4EE]/80" : "absolute inset-0 bg-white/60 backdrop-blur-sm"
+        fullScreen
+          ? 'fixed inset-0 bg-[#F9F4EE]/80'
+          : 'absolute inset-0 bg-white/60 backdrop-blur-sm'
       }`}
     >
       {/* Injecting the custom Uiverse CSS directly here ensures 

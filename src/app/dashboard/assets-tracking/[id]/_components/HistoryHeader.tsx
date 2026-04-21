@@ -1,14 +1,19 @@
-"use client"
-import { ChevronLeft, Download } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
+'use client';
+import { ChevronLeft, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 export function HistoryHeader() {
-  const router = useRouter()
+  const router = useRouter();
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => router.back()}
+          className="rounded-full"
+        >
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <div>
@@ -17,5 +22,5 @@ export function HistoryHeader() {
         </div>
       </div>
     </div>
-  )
+  );
 }

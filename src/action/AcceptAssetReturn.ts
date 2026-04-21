@@ -1,20 +1,17 @@
-"use server";
+'use server';
 
-import axiosInstance from "@/utils/axios";
-import { getAccessCookie } from "@/utils/login-cookies";
+import axiosInstance from '@/utils/axios';
+import { getAccessCookie } from '@/utils/login-cookies';
 
 export async function fetchReturnedRequestsAction() {
   try {
     const token = await getAccessCookie();
 
-    const result = await axiosInstance.get(
-      '/asset-assignments/requests/returned',
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    const result = await axiosInstance.get('/asset-assignments/requests/returned', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
     return result;
   } catch (error: any) {

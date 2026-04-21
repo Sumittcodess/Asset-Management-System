@@ -1,35 +1,35 @@
-"use client"
+'use client';
 
-import React, { useState, useEffect } from "react"
-import { toast } from "sonner"
-import { Search } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 // Actions
-import { fetchPermissionsAction } from "@/action/PermissionAction"
+import { fetchPermissionsAction } from '@/action/PermissionAction';
 
 // Types
-import { FetchedEmployeeItem, PermissionsData } from "@/types/EmployeeType"
+import { FetchedEmployeeItem, PermissionsData } from '@/types/EmployeeType';
 
 // Components
-import EmployeeFormDialog from "./EmployeeFormDialog"
-import EmployeeViewDialog from "./EmployeeViewDialog"
-import EmployeeTable from "./EmployeeTable"
-import PaginationFooter from "@/custom-components/PaginationFooter"
-import { useEmployeeQuery } from "@/action/Tanstack/TanQuery/EmployeeQuery"
+import EmployeeFormDialog from './EmployeeFormDialog';
+import EmployeeViewDialog from './EmployeeViewDialog';
+import EmployeeTable from './EmployeeTable';
+import PaginationFooter from '@/custom-components/PaginationFooter';
+import { useEmployeeQuery } from '@/action/Tanstack/TanQuery/EmployeeQuery';
 
 export default function EmployeePage() {
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
-  
-  const [permissionsMap, setPermissionsMap] = useState<PermissionsData>({})
-  const [searchQuery, setSearchQuery] = useState<string>("")
-  const [filterType] = useState<string>("all")
-  
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
-  const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null)
 
-  const { data, isLoading, refetch } = useEmployeeQuery(page, limit); 
+  const [permissionsMap, setPermissionsMap] = useState<PermissionsData>({});
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [filterType] = useState<string>('all');
+
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<FetchedEmployeeItem | null>(null);
+
+  const { data, isLoading, refetch } = useEmployeeQuery(page, limit);
 
   const resData = data?.data?.success !== undefined ? data?.data : data;
   const employeeList = resData?.items || resData?.data?.items || [];
@@ -43,37 +43,45 @@ export default function EmployeePage() {
         setPermissionsMap(resData.data);
       }
     } catch (error: unknown) {
-      console.error("Failed to fetch permissions:", error);
+      console.error('Failed to fetch permissions:', error);
     }
-  }
+  };
 
   useEffect(() => {
     fetchPermissions();
-  }, [])
+  }, []);
 
   // 3. Filter the derived employee list
   const filteredEmployees = employeeList.filter((item: FetchedEmployeeItem) => {
     const fullName = `${item.user.firstName} ${item.user.lastName}`.toLowerCase();
-    const matchesSearch = fullName.includes(searchQuery.toLowerCase()) || item.user.email.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = filterType === "all" || item.user.userType === filterType;
+    const matchesSearch =
+      fullName.includes(searchQuery.toLowerCase()) ||
+      item.user.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesType = filterType === 'all' || item.user.userType === filterType;
     return matchesSearch && matchesType;
-  })
+  });
 
-  const getInitials = (first?: string, last?: string) => `${first?.charAt(0) || ""}${last?.charAt(0) || ""}`.toUpperCase();
-  
+  const getInitials = (first?: string, last?: string) =>
+    `${first?.charAt(0) || ''}${last?.charAt(0) || ''}`.toUpperCase();
+
   const formatDate = (dateString?: string) => {
-    if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  }
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
 
   return (
     <div className="space-y-6 px-4 md:px-6 pb-10 font-sans">
-
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
         <div className="flex flex-col">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Staff Management</h1>
-          <p className="text-slate-500 text-sm mt-1">Manage employee records, designations, and system access levels.</p>
+          <p className="text-slate-500 text-sm mt-1">
+            Manage employee records, designations, and system access levels.
+          </p>
         </div>
         {/* Pass refetch to refresh the list on success */}
         <EmployeeFormDialog onSuccess={() => refetch()} permissionsMap={permissionsMap} />
@@ -103,7 +111,10 @@ export default function EmployeePage() {
         <EmployeeTable
           isLoading={isLoading}
           filteredEmployees={filteredEmployees}
-          onView={(emp: FetchedEmployeeItem) => { setSelectedEmployee(emp); setIsViewDialogOpen(true); }}
+          onView={(emp: FetchedEmployeeItem) => {
+            setSelectedEmployee(emp);
+            setIsViewDialogOpen(true);
+          }}
           getInitials={getInitials}
           permissionsMap={permissionsMap}
         />
@@ -114,11 +125,11 @@ export default function EmployeePage() {
             meta={meta}
             page={page}
             limit={limit}
-            onPrev={() => setPage(p => p - 1)}
-            onNext={() => setPage(p => p + 1)}
+            onPrev={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
           />
         </div>
       </div>
     </div>
-  )
+  );
 }
