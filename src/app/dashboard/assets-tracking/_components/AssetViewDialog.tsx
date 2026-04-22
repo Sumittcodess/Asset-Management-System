@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
-import { Wrench, Tag, MapPin, Building, FileText, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FetchedAssetItem, SelectedViewAsset } from '@/types/AssestType';
+import { SelectedViewAsset } from '@/types/AssestType';
+import { Building, Info, MapPin, Tag, Wrench } from 'lucide-react';
+import React from 'react';
 
 const DetailRow = ({ label, value }: { label: string; value?: React.ReactNode }) => (
   <div className="flex flex-col gap-1 min-w-0">
@@ -99,7 +99,7 @@ export default function AssetViewDialog({
                 label="Project Name"
                 value={
                   <span className="font-mono text-slate-700 text-[14px] md:text-sm break-all">
-                    {selectedAsset.siteId.projectName || 'Unassigned / In-Store'}
+                    {selectedAsset.siteId?.projectName || 'Unassigned'}
                   </span>
                 }
               />

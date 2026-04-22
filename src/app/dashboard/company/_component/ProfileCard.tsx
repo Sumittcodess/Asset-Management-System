@@ -1,7 +1,7 @@
 'use client';
 
 import UserInfoAction from '@/action/UserInfoAction';
-import { Edit3, Loader2, Mail, Save, ShieldCheck, X } from 'lucide-react';
+import { Edit3, Loader2, Mail, Save, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -103,15 +103,15 @@ function ProfileCard() {
           <div className="flex  items-start justify-between gap-4">
             <div className="flex flex-col md:flex-row justify-around gap-2 items-center">
               <h2 className="text-2xl font-bold text-slate-900">
-                {/* {watchedName[0]} {watchedName[1]} */} Account
+                {/* {watchedName[0]} {watchedName[1]} */} Account Details
               </h2>
 
-              <div className="flex items-center gap-1.5 bg-blue-50 w-fit px-2 py-0.5 rounded-md border border-blue-100 mt-2">
+              {/* <div className="flex items-center gap-1.5 bg-blue-50 w-fit px-2 py-0.5 rounded-md border border-blue-100 mt-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
                 <span className="text-[10px] font-bold text-blue-700 uppercase tracking-widest">
                   {watch('designation') || 'System User'}
                 </span>
-              </div>
+              </div> */}
             </div>
 
             {/* <div className="h-11 w-11 rounded-xl bg-slate-50 flex items-center justify-center border">
