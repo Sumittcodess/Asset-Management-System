@@ -66,7 +66,7 @@ function ProfileCard() {
     const initials = `${watchedName[0]?.charAt(0) || ""}${watchedName[1]?.charAt(0) || ""}`.toUpperCase();
 
     return (
-        <div className="mx-auto px-4 ml-5 w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg group">
+        <div className="mx-auto px-4  w-full max-w-6xl py-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg group">
             <form onSubmit={handleSubmit(onSubmit)}>
                 {/* Top Accent Header */}
                 <div className="h-20 relative">
@@ -155,7 +155,7 @@ function ProfileCard() {
                                 >
                                     <Save className="h-4 w-4" />
                                     Update Profile
-                                </Button>w
+                                </Button>
 
                                 {/* THE TOOLTIP COMPONENT */}
                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/tooltip:block bg-slate-900 text-white text-[10px] font-bold py-1.5 px-3 rounded whitespace-nowrap shadow-2xl z-50">
