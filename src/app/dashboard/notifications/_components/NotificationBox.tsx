@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Bell, Package, ArrowRight } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { fetchReturnedRequestsAction } from '@/action/AcceptAssetReturn';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ArrowRight, Bell, Package } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 function NotificationBox() {
   const router = useRouter();
@@ -14,34 +14,36 @@ function NotificationBox() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // 🔥 FETCH DATA
+  // 🔥 FETCH FUNCTION (separate for reuse)
+  const fetchData = async () => {
+    setLoading(true);
+
+    const res: any = await fetchReturnedRequestsAction();
+    console.log('FULL RESPONSE:', res);
+
+    if (res?.success && Array.isArray(res.data)) {
+      const formatted = res.data.map((item: any) => ({
+        id: item._id,
+        title: 'Asset Return Requested',
+        employee: `${item.assignedBy?.firstName || ''} ${item.assignedBy?.lastName || ''}`,
+        asset: item.assetId?.name || 'Unknown Asset',
+        date: new Date(item.returnRequestedAt || item.createdAt).toLocaleString(),
+      }));
+
+      setNotifications(formatted.slice(0, 5));
+    } else {
+      setNotifications([]);
+    }
+
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-
-      const res: any = await fetchReturnedRequestsAction();
-      console.log('FULL RESPONSE:', res);
-
-      if (res?.success && Array.isArray(res.data)) {
-        // 🔥 FORMAT DATA FOR UI
-        const formatted = res.data.map((item: any) => ({
-          id: item._id,
-          title: 'Asset Return Requested',
-          employee: `${item.assignedBy?.firstName || ''} ${item.assignedBy?.lastName || ''}`,
-          asset: item.assetId?.name || 'Unknown Asset',
-          date: new Date(item.returnRequestedAt || item.createdAt).toLocaleString(),
-        }));
-
-        // 👉 Show only latest 5
-        setNotifications(formatted.slice(0, 5));
-      } else {
-        setNotifications([]);
-      }
-
-      setLoading(false);
-    };
-
     fetchData();
+    const interval = setInterval(() => {
+      fetchData();
+    }, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   return (
@@ -55,7 +57,6 @@ function NotificationBox() {
           >
             <Bell className="h-5 w-5 text-slate-600" />
 
-            {/* 🔥 COUNT BADGE */}
             <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 border-2 border-white">
               {notifications.length}
             </Badge>
@@ -63,22 +64,17 @@ function NotificationBox() {
         </PopoverTrigger>
 
         <PopoverContent className="w-80 p-0 shadow-2xl border-slate-200" align="end">
-          {/* HEADER */}
           <div className="p-4 border-b bg-slate-50/50">
             <h4 className="font-bold text-slate-800">Notifications</h4>
           </div>
 
-          {/* BODY */}
           <div className="max-h-80 overflow-y-auto">
-            {/* LOADING */}
             {loading && <p className="p-4 text-sm text-gray-400">Loading...</p>}
 
-            {/* EMPTY */}
             {!loading && notifications.length === 0 && (
               <p className="p-4 text-sm text-gray-400">No return requests</p>
             )}
 
-            {/* LIST */}
             {!loading &&
               notifications.map((notif) => (
                 <div
@@ -104,7 +100,6 @@ function NotificationBox() {
               ))}
           </div>
 
-          {/* FOOTER */}
           <div className="p-2 bg-slate-50">
             <Button
               variant="ghost"
