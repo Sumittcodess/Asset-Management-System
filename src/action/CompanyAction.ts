@@ -1,13 +1,13 @@
-"use server";
+'use server';
 
-import axiosInstance from "@/utils/axios";
-import { getAccessCookie } from "@/utils/login-cookies";
+import axiosInstance from '@/utils/axios';
+import { getAccessCookie } from '@/utils/login-cookies';
 
 export async function createCompanyAction(data: any) {
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.post('/company', data, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     return result;
   } catch (error: any) {
@@ -15,12 +15,11 @@ export async function createCompanyAction(data: any) {
   }
 }
 
-
-export async function fetchCompanyAction( ) {
+export async function fetchCompanyAction() {
   try {
     const token = await getAccessCookie();
     const result = await axiosInstance.get('/company', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     return result;
   } catch (error: any) {

@@ -1,10 +1,10 @@
-import z from "zod";
-import { assetSchema } from "@/validation/AssestFormSchema";
+import z from 'zod';
+import { assetSchema } from '@/validation/AssestFormSchema';
 
 export type AssetFormType = z.infer<typeof assetSchema>;
 
 export type FetchedAssetItem = {
-  _id: string;  
+  _id: string;
   name: string;
   code: string;
   type: string;
@@ -16,59 +16,56 @@ export type FetchedAssetItem = {
     ownedBy: string;
     vendor: string;
   };
-  siteId?: AssetProjectSiteId  ;
-  projectName?: string
-}
+  siteId?: AssetProjectSiteId;
+  projectName?: string;
+};
 
-export  type AssetProjectSiteId = {
+export type AssetProjectSiteId = {
   _id: string;
-  projectName:string;
-}
+  projectName: string;
+};
 
 export type SearchAssetAPIResponse = {
   success: boolean;
   message: string;
   data?: SearchAssetResult[];
-}
+};
 
 export type SearchAssetResult = {
   _id: string;
   name: string;
   code: string;
-}
+};
 
 export type AssetAssignment = {
   employeeId: string;
   projectId: string;
   assetId: string;
-  assignmentType: "exclusive" | "shared";
-}
-
+  assignmentType: 'exclusive' | 'shared';
+};
 
 export interface AssetAssignmentInput {
-    assetId: string;
-    data: {
-        employeeId: string;
-        projectId: string;
-        assignmentType: "exclusive" | "shared";
-    };
+  assetId: string;
+  data: {
+    employeeId: string;
+    projectId: string;
+    assignmentType: 'exclusive' | 'shared';
+  };
 }
-
 
 export interface AssetAssingnmentResponse {
-  assignedBy: string
-  toUserId: string
-  projectId: string
-  assetId: string
-  assignmentType: string
-  status: string
-  _id: string
-  assignedAt: string
-  createdAt: string
-  updatedAt: string
-  __v: number
+  assignedBy: string;
+  toUserId: string;
+  projectId: string;
+  assetId: string;
+  assignmentType: string;
+  status: string;
+  _id: string;
+  assignedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
 }
-
 
 export interface AssetHistoryItem {
   _id: string;
@@ -81,22 +78,21 @@ export interface AssetHistoryItem {
   returnedAt?: string;
 }
 
-
 export interface SelectedViewAsset {
-  _id: string
-  name: string
-  code: string
-  description: string
-  type: string
-  category: string
-  value: number
-  ownership:{
+  _id: string;
+  name: string;
+  code: string;
+  description: string;
+  type: string;
+  category: string;
+  value: number;
+  ownership: {
     ownedBy: string;
     vendor: string;
   };
-  status: string
-  siteId: AssetProjectSiteId
-  createdAt?: string
-  updatedAt?: string
-  __v?: number
+  status: string;
+  siteId: AssetProjectSiteId;
+  createdAt?: string;
+  updatedAt?: string;
+  __v?: number;
 }

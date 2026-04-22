@@ -11,9 +11,7 @@ export interface UserProfileData {
   __v: number;
 }
 
-
 export type UserInfoAPIResponse = UserProfileData | IAPIErrorResponse;
-
 
 // export type UserInfoAPIResponse = IAPISuccessResponse<UserProfileData> | IAPIErrorResponse;
 
@@ -27,7 +25,6 @@ export interface IAPIErrorResponse {
   success: false;
   message: string;
 }
-
 
 export interface UserProfile {
   firstName: string;

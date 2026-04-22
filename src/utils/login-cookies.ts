@@ -1,11 +1,11 @@
-"use server"; 
+'use server';
 
 import { cookies } from 'next/headers';
 
 // Function to set the token
 export async function setAccessCookie(token: string) {
   const cookieStore = await cookies();
-  
+
   cookieStore.set('Access_token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

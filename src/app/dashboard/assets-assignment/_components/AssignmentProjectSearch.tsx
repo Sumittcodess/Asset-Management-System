@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import React, { useState, useEffect, useRef } from "react"
-import { X, Search, Loader2, Briefcase, Building2 } from "lucide-react"
-import { SearchProjectsAction } from "@/action/SearchAction";
-import { useDebounce } from "@/hooks/UseDebounce";
-import { SearchProjectResult } from "@/types/ProjectType";
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Search, Loader2, Briefcase, Building2 } from 'lucide-react';
+import { SearchProjectsAction } from '@/action/SearchAction';
+import { useDebounce } from '@/hooks/UseDebounce';
+import { SearchProjectResult } from '@/types/ProjectType';
 
 interface AssignmentProjectSearchProps {
   value: string;
@@ -18,47 +18,54 @@ interface SelectedProject {
   client?: string;
 }
 
-export default function AssignmentProjectSearch({ value, onChange, error }: AssignmentProjectSearchProps) {
-  const [query, setQuery] = useState("")
-  const [results, setResults] = useState<SearchProjectResult[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
-  const [selectedProject, setSelectedProject] = useState<SelectedProject | null>(null)
+export default function AssignmentProjectSearch({
+  value,
+  onChange,
+  error,
+}: AssignmentProjectSearchProps) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchProjectResult[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<SelectedProject | null>(null);
 
-  const [blockNextSearch, setBlockNextSearch] = useState(false)
-  const wrapperRef = useRef<HTMLDivElement>(null)
-  const debouncedQuery = useDebounce(query, 500)
+  const [blockNextSearch, setBlockNextSearch] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const debouncedQuery = useDebounce(query, 500);
 
   useEffect(() => {
-    if (value === "") {
+    if (value === '') {
       setSelectedProject(null);
-      setQuery("");
+      setQuery('');
     }
-  }, [value])
+  }, [value]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
+        setIsOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const fetchProjects = async () => {
-      if (!debouncedQuery.trim() || blockNextSearch || selectedProject) {
-        setResults([])
-        setIsOpen(false)
-        if (!debouncedQuery.trim()) setBlockNextSearch(false)
-        return
+      if (blockNextSearch || selectedProject) {
+        setResults([]);
+        setIsOpen(false);
+        return;
+      }
+      if (!debouncedQuery.trim() && !isOpen) {
+        setResults([]);
+        return;
       }
 
-      setIsLoading(true)
-      setIsOpen(true)
+      setIsLoading(true);
+      setIsOpen(true);
       try {
-        const response = await SearchProjectsAction(debouncedQuery) as any;
+        const response = (await SearchProjectsAction(debouncedQuery)) as any;
         let dataToProcess: SearchProjectResult[] = [];
 
         if (Array.isArray(response)) {
@@ -69,47 +76,48 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
           dataToProcess = response.items;
         }
 
-        setResults(dataToProcess)
+        setResults(dataToProcess);
       } catch (error) {
-        console.error("Error fetching projects:", error)
-        setResults([])
+        console.error('Error fetching projects:', error);
+        setResults([]);
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }
-    fetchProjects()
-  }, [debouncedQuery, selectedProject, blockNextSearch])
+    };
+    fetchProjects();
+  }, [debouncedQuery, selectedProject, blockNextSearch, isOpen]);
 
   const handleSelect = (project: SearchProjectResult) => {
     const newProject: SelectedProject = {
       id: project._id,
       name: project.projectName,
-      client: project.clientName
-    }
+      client: project.clientName,
+    };
 
-    setBlockNextSearch(true)
-    setSelectedProject(newProject)
-    setQuery("")
-    setIsOpen(false)
-    onChange(newProject.id, project)
-  }
+    setBlockNextSearch(true);
+    setSelectedProject(newProject);
+    setQuery('');
+    setIsOpen(false);
+    onChange(newProject.id, project);
+  };
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent re-opening dropdown
-    setSelectedProject(null)
-    setBlockNextSearch(false)
-    onChange("", null)
-  }
+    setSelectedProject(null);
+    setBlockNextSearch(false);
+    onChange('', null);
+  };
 
   return (
     <div ref={wrapperRef} className="relative w-full flex flex-col gap-1">
-      <div className={`
+      <div
+        className={`
         relative flex items-center min-h-[48px] w-full rounded-xl border bg-white transition-all duration-200
         ${isOpen && !selectedProject ? 'ring-2 ring-blue-500/20 border-blue-500' : 'border-slate-200'}
         ${error ? 'border-red-400 bg-red-50/10' : 'hover:border-slate-300'}
         ${selectedProject ? 'bg-slate-50/50 px-3' : 'px-4'}
-      `}>
-        
+      `}
+      >
         {selectedProject ? (
           // Better Selected State UI
           <div className="flex items-center justify-between w-full group animate-in fade-in zoom-in-95 duration-200">
@@ -139,12 +147,17 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
         ) : (
           // Input State UI
           <>
-            <Search className={`h-4 w-4 shrink-0 transition-colors ${isOpen ? 'text-blue-500' : 'text-slate-400'}`} />
+            <Search
+              className={`h-4 w-4 shrink-0 transition-colors ${isOpen ? 'text-blue-500' : 'text-slate-400'}`}
+            />
             <input
               type="text"
               value={query}
-              onChange={(e) => { setBlockNextSearch(false); setQuery(e.target.value); }}
-              onFocus={() => { if (query.trim()) setIsOpen(true) }}
+              onChange={(e) => {
+                setBlockNextSearch(false);
+                setQuery(e.target.value);
+              }}
+              onFocus={() => setIsOpen(true)}
               placeholder="Search for Project..."
               className="flex-1 bg-transparent outline-none px-3 py-2 text-sm placeholder:text-slate-400 text-slate-700"
             />
@@ -158,7 +171,9 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
           {isLoading ? (
             <div className="flex items-center justify-center p-6 text-slate-500 text-sm gap-3">
               <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-              <span className="font-medium tracking-wide uppercase text-[10px]">Fetching Projects...</span>
+              <span className="font-medium tracking-wide uppercase text-[10px]">
+                Fetching Projects...
+              </span>
             </div>
           ) : results.length > 0 ? (
             <ul className="p-1.5 space-y-1">
@@ -180,14 +195,16 @@ export default function AssignmentProjectSearch({ value, onChange, error }: Assi
                 </li>
               ))}
             </ul>
-          ) : query.trim() !== "" ? (
+          ) : query.trim() !== '' ? (
             <div className="p-8 text-center">
               <p className="text-sm font-bold text-slate-400 italic">No project found</p>
-              <p className="text-[10px] uppercase tracking-widest text-slate-300 font-black mt-1">Try a different keyword</p>
+              <p className="text-[10px] uppercase tracking-widest text-slate-300 font-black mt-1">
+                Try a different keyword
+              </p>
             </div>
           ) : null}
         </div>
       )}
     </div>
-  )
+  );
 }

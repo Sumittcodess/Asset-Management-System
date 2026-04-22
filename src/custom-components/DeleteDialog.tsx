@@ -1,8 +1,8 @@
-"use client"
+'use client';
 
-import React from "react"
-import { AlertTriangle } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import React from 'react';
+import { AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -10,13 +10,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog" 
+} from '@/components/ui/dialog';
 
 interface DeleteDialogProps {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  title: string;      
-  itemName: string;    
+  title: string;
+  itemName: string;
   onConfirm: () => void;
   isActionLoading: boolean;
 }
@@ -28,7 +28,7 @@ export default function DeleteDialog({
   itemName,
   onConfirm,
   isActionLoading,
-}: DeleteDialogProps) { 
+}: DeleteDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[425px] w-[90vw] rounded-xl p-6 border-none">
@@ -45,8 +45,13 @@ export default function DeleteDialog({
           <Button variant="outline" onClick={() => setIsOpen(false)} disabled={isActionLoading}>
             Cancel
           </Button>
-          <Button variant="destructive" className="bg-red-600 font-bold" onClick={onConfirm} disabled={isActionLoading}>
-            {isActionLoading ? "Deleting..." : "Yes, Delete"}
+          <Button
+            variant="destructive"
+            className="bg-red-600 font-bold"
+            onClick={onConfirm}
+            disabled={isActionLoading}
+          >
+            {isActionLoading ? 'Deleting...' : 'Yes, Delete'}
           </Button>
         </DialogFooter>
       </DialogContent>

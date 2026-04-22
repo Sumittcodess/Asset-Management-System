@@ -1,46 +1,46 @@
-"use client"
+'use client';
 
-import React, { useState } from "react"
-import { Search } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import React, { useState } from 'react';
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 // Components
-import AssetFormDialog from "./AssetFormDialog"
-import AssetViewDialog from "./AssetViewDialog"
-import AssetTable from "./AssetTable"
-import PaginationFooter from "@/custom-components/PaginationFooter"
-import { useAssetQuery } from "@/action/Tanstack/TanQuery/AssetQuery"
+import AssetFormDialog from './AssetFormDialog';
+import AssetViewDialog from './AssetViewDialog';
+import AssetTable from './AssetTable';
+import PaginationFooter from '@/custom-components/PaginationFooter';
+import { useAssetQuery } from '@/action/Tanstack/TanQuery/AssetQuery';
 
 export default function AssetsPage() {
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
-  const [searchQuery, setSearchQuery] = useState<string>("")
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false)
-  const [selectedAsset, setSelectedAsset] = useState<any | null>(null)
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState<boolean>(false);
+  const [selectedAsset, setSelectedAsset] = useState<any | null>(null);
 
-  const { data, isLoading, refetch } = useAssetQuery(page, limit)
+  const { data, isLoading, refetch } = useAssetQuery(page, limit);
 
   const response = data as any;
   const resData = response?.data?.success !== undefined ? response.data : response;
-  
+
   const assets = resData?.data?.items || resData?.items || [];
   const meta = resData?.data?.meta || resData?.meta || null;
 
   const filteredAssets = assets.filter((item: any) => {
     const query = searchQuery.toLowerCase();
-    return item.name?.toLowerCase().includes(query) ||
-      item.code?.toLowerCase().includes(query);
-  })
+    return item.name?.toLowerCase().includes(query) || item.code?.toLowerCase().includes(query);
+  });
 
   return (
     <div className="space-y-6 px-4 md:px-6 pb-5 font-sans">
-
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Asset Tracking</h1>
-          <p className="text-slate-500 text-sm mt-1">Registry for equipment, tools, and machinery assets.</p>
+          <p className="text-slate-500 text-sm mt-1">
+            Registry for equipment, tools, and machinery assets.
+          </p>
         </div>
         {/* Pass refetch to refresh the list on success */}
         <AssetFormDialog onSuccess={() => refetch()} />
@@ -68,7 +68,10 @@ export default function AssetsPage() {
         <AssetTable
           isLoading={isLoading}
           filteredAssets={filteredAssets}
-          onView={(asset) => { setSelectedAsset(asset); setIsViewDialogOpen(true); }}
+          onView={(asset) => {
+            setSelectedAsset(asset);
+            setIsViewDialogOpen(true);
+          }}
         />
 
         <div className="pt-2">
@@ -77,11 +80,11 @@ export default function AssetsPage() {
             meta={meta}
             page={page}
             limit={limit}
-            onPrev={() => setPage(p => p - 1)}
-            onNext={() => setPage(p => p + 1)}
+            onPrev={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
           />
         </div>
       </div>
     </div>
-  )
+  );
 }

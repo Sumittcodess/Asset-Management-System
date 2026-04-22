@@ -8,7 +8,6 @@ const axiosInstance = axios.create({
   },
 });
 
-
 axiosInstance.interceptors.request.use(
   async (config) => {
     const token = await getAccessCookie();
@@ -23,10 +22,8 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-
 axiosInstance.interceptors.response.use(
   (response) => {
-
     // Automatically return the data object on success
     return response.data;
   },
