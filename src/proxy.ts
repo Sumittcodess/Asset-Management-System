@@ -1,12 +1,12 @@
-import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
 
 export default function proxy(request: NextRequest) {
   const token = request.cookies.get('Access_token')?.value;
   const isLoginPage = request.nextUrl.pathname === '/signin';
 
   // If trying to access protected route without token -> Redirect to login
-  if (!token && !isLoginPage) {
+  if (!token && request.nextUrl.pathname.startsWith('/dashboard')) {
     return NextResponse.redirect(new URL('/signin', request.url));
   }
 
