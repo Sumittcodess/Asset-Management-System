@@ -57,7 +57,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
     handleSubmit,
     control,
     reset,
-    setValue, // ✅ REQUIRED
+    setValue,
     formState: { errors },
   } = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
@@ -81,6 +81,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       },
     },
   });
+  console.log('errors: ', errors);
 
   const lat = useWatch({ control, name: 'address.latitude' });
   const lng = useWatch({ control, name: 'address.longitude' });
@@ -99,6 +100,7 @@ export default function ProjectFormDialog({ onSuccess }: ProjectFormDialogProps)
       };
 
       const response = await mutateAsync(payload);
+      console.log('response: ', response);
 
       if (response?.success || response) {
         toast.success('Project created successfully!');

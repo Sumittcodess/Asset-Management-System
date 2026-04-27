@@ -25,7 +25,7 @@ import AssignmentAssetSearch from './AssignmentAssetSearch';
 import AssignmentEmployeeSearch from './AssignmentEmployeeSearch';
 import { ProjectTeamMember, SearchProjectResult } from '@/types/ProjectType';
 
-// --- ADDED TANSTACK HOOK ---
+
 import { useCreateAssetAssignmentQuery } from '@/action/Tanstack/TanQuery/AssetAssignmentQuery';
 
 export type AssignmentFormType = z.infer<typeof assignmentSchema>;
@@ -68,6 +68,7 @@ export default function AssetsAssignmentForm() {
         toast.error(response?.message || 'Failed to assign asset.');
       }
     } catch (error: any) {
+      console.log('error: ', error);
       toast.error(
         error.response?.data?.message || error.message || 'An unexpected error occurred.'
       );
