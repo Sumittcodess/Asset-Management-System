@@ -1,5 +1,5 @@
-import z from 'zod';
 import { assetSchema } from '@/validation/AssestFormSchema';
+import z from 'zod';
 
 export type AssetFormType = z.infer<typeof assetSchema>;
 
@@ -21,8 +21,8 @@ export type FetchedAssetItem = {
 };
 
 export type AssetProjectSiteId = {
-  _id: string;
-  projectName: string;
+  _id?: string;
+  projectName?: string;
 };
 
 export type SearchAssetAPIResponse = {
@@ -91,7 +91,7 @@ export interface SelectedViewAsset {
     vendor: string;
   };
   status: string;
-  siteId: AssetProjectSiteId;
+  siteId?: AssetProjectSiteId;
   createdAt?: string;
   updatedAt?: string;
   __v?: number;

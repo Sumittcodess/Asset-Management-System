@@ -1,8 +1,8 @@
 'use server';
 
-import { LoginFormType } from '@/validation/LoginSchema';
 import axiosInstance from '@/utils/axios';
 import { setAccessCookie } from '@/utils/login-cookies';
+import { LoginFormType } from '@/validation/LoginSchema';
 
 interface AuthResponse {
   success: boolean;
@@ -30,10 +30,7 @@ export async function loginAction(data: LoginFormType) {
       }
       return { success: true, message: result.message };
     } else {
-      return {
-        success: false,
-        message: result.message || 'Something went wrong. Please try again.',
-      };
+      return { success: false, message: 'Only Employer can login.' };
     }
   } catch (error: any) {
     return {

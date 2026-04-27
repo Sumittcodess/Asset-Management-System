@@ -57,6 +57,7 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
       siteId: '',
     },
   });
+  console.log('errors: ', errors);
 
   const ownedByValue = watch('ownership.ownedBy');
 

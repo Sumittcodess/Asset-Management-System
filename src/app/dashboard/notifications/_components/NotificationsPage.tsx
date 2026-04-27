@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Check, X, Package } from 'lucide-react';
+import { approveReturnAction, fetchReturnedRequestsAction } from '@/action/AcceptAssetReturn';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { fetchReturnedRequestsAction, approveReturnAction } from '@/action/AcceptAssetReturn';
+import { Check, Package } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -37,6 +37,10 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     fetchData();
+    const interval = setInterval(() => {
+      fetchData();
+    }, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   // 🔥 ACTION HANDLER

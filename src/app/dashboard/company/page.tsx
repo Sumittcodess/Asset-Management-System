@@ -10,7 +10,7 @@ function page() {
   return (
     <div className="max-w-6xl mx-5 py-5">
       <div className="flex flex-col gap-2 items-center md:items-stretch">
-        <div className="w-full flex justify-center ">
+        <div className="">
           <ProfileCard />
         </div>
         <div className="">
