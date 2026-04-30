@@ -10,9 +10,7 @@ import construction from '@/assets/svg/construction-logo-design.svg';
 export default function Index() {
   return (
     <div className="flex min-h-screen w-full bg-gray-100 font-sans">
-      {/* Left Side - Blue Background */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#6383fa] relative flex-col justify-center px-16 text-white overflow-hidden">
-        {/* <img src="\construction-logo-design.svg" alt="logo" /> */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#6383fa] relative flex-col justify-center px-16 text-white overflow-hidden"> 
         <Image src={construction} alt="logo" width={600} height={600} />
       </div>
 
