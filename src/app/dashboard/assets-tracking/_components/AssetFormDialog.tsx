@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm, Controller, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -24,10 +24,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-import { createAssetAction } from '@/action/AssestAction';
 import { assetSchema } from '@/validation/AssestFormSchema';
 import { AssetFormType } from '@/types/AssestType';
-import { ActionResponse } from '@/types/UniversalType';
 import ProjectSearch from '@/custom-components/ProjectSearch';
 import { useCreateAssetQuery } from '@/action/Tanstack/TanQuery/AssetQuery';
 
@@ -57,8 +55,6 @@ export default function AssetFormDialog({ onSuccess }: { onSuccess: () => void }
       siteId: '',
     },
   });
-  console.log('errors: ', errors);
-
   const ownedByValue = watch('ownership.ownedBy');
 
   const onSubmit: SubmitHandler<AssetFormType> = async (data) => {
