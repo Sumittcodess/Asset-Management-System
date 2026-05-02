@@ -8,7 +8,7 @@ export async function createAssetAction(data: any) {
     const token = await getAccessCookie();
     const result = await axiosInstance.post('/assets', data, {
       headers: { Authorization: `Bearer ${token}` },
-    }); 
+    });
     return result.data || result;
   } catch (error: any) {
     return { success: false, message: error.response?.data?.message || error.message };
@@ -43,7 +43,6 @@ export async function assignAssetAction(data: any) {
   try {
     const token = await getAccessCookie();
     const { assetId, ...body } = data;
-    console.log('assetId: ', assetId);
 
     const result = await axiosInstance.post(`assets/${assetId}/assign`, body, {
       headers: {
@@ -53,7 +52,6 @@ export async function assignAssetAction(data: any) {
 
     return result;
   } catch (error: any) {
-    console.error('Assign Asset Error Details:', error?.response?.data || error.message);
     return {
       success: false,
       message: error?.message,
