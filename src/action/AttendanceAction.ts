@@ -46,7 +46,6 @@ export async function AllHolidayEventAction() {
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log('result: ', result);
     return result;
   } catch (error: any) {
     return {
