@@ -10,8 +10,6 @@ export async function fetchAttendanceAction(
   page: number = 1,
   limit: number = 10
 ) {
-  console.log('startDate: ', startDate);
-  console.log('endDate: ', endDate);
   try {
     const token = await getAccessCookie();
 
