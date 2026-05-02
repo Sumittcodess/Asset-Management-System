@@ -8,8 +8,7 @@ export async function createAssetAction(data: any) {
     const token = await getAccessCookie();
     const result = await axiosInstance.post('/assets', data, {
       headers: { Authorization: `Bearer ${token}` },
-    });
-    console.log('result: ', result);
+    }); 
     return result.data || result;
   } catch (error: any) {
     return { success: false, message: error.response?.data?.message || error.message };
