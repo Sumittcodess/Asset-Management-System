@@ -63,7 +63,7 @@ export async function HolidayEventAction(data: any) {
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log('result: ', result);
+
     return result;
   } catch (error: any) {
     return {
@@ -81,7 +81,6 @@ export async function UpdateHolidayEventAction(data: any, id: String) {
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log('result: ', result);
     return result;
   } catch (error: any) {
     return {
@@ -98,8 +97,7 @@ export async function DeleteHolidayEventAction(id: String) {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    });
-    console.log('result: ', result);
+    }); 
     return result;
   } catch (error: any) {
     return {
