@@ -18,7 +18,9 @@ export const useCreateEmployeeQuery = () => {
   return useMutation({
     mutationFn: createEmployee,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['GetAllEmployee'] });
+      queryClient.invalidateQueries({
+         queryKey: ['GetAllEmployee']
+        });
     },
   });
 };
